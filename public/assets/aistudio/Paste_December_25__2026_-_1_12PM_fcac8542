@@ -1,0 +1,409 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OMNI — Translator</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="ff5cac6cd32c0f6c===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#34D399',
+        'warning': '#FBBF24',
+        'light-primary': '#18181B',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#F4F4F5',
+        'light-on-primary-container': '#18181B',
+        'light-secondary': '#52525B',
+        'light-on-secondary': '#FFFFFF',
+        'light-surface': '#FAFAFA',
+        'light-surface-container-low': '#F4F4F5',
+        'light-surface-container': '#E4E4E7',
+        'light-surface-container-high': '#D4D4D8',
+        'light-on-surface': '#09090B',
+        'light-on-surface-variant': '#52525B',
+        'light-outline': '#71717A',
+        'light-outline-variant': '#E4E4E7',
+        'light-error': '#DC2626',
+        'light-on-error': '#FFFFFF',
+        'dark-primary': '#FFFFFF',
+        'dark-on-primary': '#0A0A0C',
+        'dark-primary-container': '#27272A',
+        'dark-on-primary-container': '#F4F4F5',
+        'dark-secondary': '#D4D4D8',
+        'dark-on-secondary': '#0A0A0C',
+        'dark-surface': '#0A0A0C',
+        'dark-surface-container-low': '#141417',
+        'dark-surface-container': '#1B1B1F',
+        'dark-surface-container-high': '#242429',
+        'dark-on-surface': '#F4F4F5',
+        'dark-on-surface-variant': '#A1A1AA',
+        'dark-outline': '#71717A',
+        'dark-outline-variant': '#27272A',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Display"', 'sans-serif'],
+        'headline': ['"Red Hat Display"', 'sans-serif'],
+        'title': ['"Commissioner"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '64px', letterSpacing: '-1.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '500' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased selection:bg-light-primary selection:text-light-on-primary dark:selection:bg-dark-primary dark:selection:text-dark-on-primary">
+
+  <div class="min-h-[1024px] flex flex-col justify-between px-gutter-md sm:px-gutter-lg lg:px-gutter-xl py-gutter-lg max-w-6xl mx-auto gap-section" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Floating Pill Header (Shell Parity with Home) -->
+    <header class="w-full">
+      <nav aria-label="Primary navigation" class="flex items-center justify-between gap-gutter-md px-gutter-md py-gutter-sm rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
+        <!-- Brand + Live Clock -->
+        <div class="flex items-center gap-gutter-md">
+          <a href="../omni-search-home/OmniSearchHome.html" class="flex items-center gap-gutter-sm text-light-on-surface dark:text-dark-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary rounded-full pr-gutter-xs">
+            <svg class="w-7 h-7 text-light-on-surface dark:text-dark-on-surface shrink-0" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+              <path d="M32 32c0-2.8 2.2-5 5-5 4.4 0 8 3.6 8 8 0 6.6-5.4 12-12 12-9.4 0-17-7.6-17-17 0-12.2 9.8-22 22-22 14.9 0 27 12.1 27 27 0 13.8-10.3 25.2-23.7 26.8" stroke="currentColor" stroke-width="4" stroke-linecap="round"></path>
+            </svg>
+            <span class="font-display text-title-lg tracking-tight" data-design-text-token="title-lg">OMNI</span>
+          </a>
+
+          <div class="hidden sm:inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant">
+            <span class="material-symbols-outlined text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant" aria-hidden="true">schedule</span>
+            <span id="live-clock" class="font-mono text-mono-md tabular-nums text-light-on-surface dark:text-dark-on-surface" data-design-text-token="mono-md">12:25:00 PM</span>
+          </div>
+        </div>
+
+        <!-- Global Controls -->
+        <div class="flex items-center gap-gutter-xs sm:gap-gutter-sm">
+          <button data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="with-icon" type="button" aria-label="Select language" class="hidden md:inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant" aria-hidden="true">language</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">EN</span>
+          </button>
+
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Notifications" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">notifications</span>
+          </button>
+
+          <button type="button" aria-label="User account" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:border-light-primary dark:hover:border-dark-primary transition-colors duration-state-change">
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">G</span>
+          </button>
+
+          <a href="../omni-search-home/OmniSearchHome.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="hidden sm:inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-xs min-h-9 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:bg-light-secondary dark:hover:bg-dark-secondary transition-colors duration-state-change">
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Search Home</span>
+          </a>
+        </div>
+      </nav>
+    </header>
+
+    <!-- Main Translator Workspace -->
+    <main class="flex-1 flex flex-col gap-gutter-xl py-gutter-md">
+
+      <!-- Suite Eyebrow + Heading + Subtitle -->
+      <section aria-labelledby="translator-heading" class="flex flex-col items-start gap-gutter-md">
+        <div class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
+          <span class="material-symbols-outlined text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" aria-hidden="true">language</span>
+          <span class="font-label text-label-sm tracking-wide uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">OMNI INTELLIGENT SUITE • TRANSLATOR</span>
+        </div>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <h1 id="translator-heading" data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="display-lg" class="font-display text-display-lg-mobile md:text-display-lg text-light-on-surface dark:text-dark-on-surface tracking-tight uppercase">TRANSLATOR</h1>
+          <p class="font-body text-body-lg text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty" data-design-text-token="body-lg">
+            Translate text between supported languages.
+          </p>
+        </div>
+
+        <!-- Supported Language Chips -->
+        <div id="language-chips" class="flex flex-wrap items-center gap-gutter-sm" role="group" aria-label="Target language quick select">
+          <button data-component-id="chip-selected" data-component-type="chip" data-component-variant="filter" aria-pressed="true" data-lang-label="Telugu (తెలుగు)" data-lang-badge="TELUGU" data-sample-result="స్వాతి ఎలా ఉంది" type="button" class="lang-chip inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary transition-colors duration-state-change">
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">తెలుగు (Telugu)</span>
+          </button>
+
+          <button data-component-id="chip-action" data-component-type="chip" data-component-variant="filter" aria-pressed="false" data-lang-label="Hindi (हिन्दी)" data-lang-badge="HINDI" data-sample-result="स्वाति कैसी है" type="button" class="lang-chip inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors duration-state-change">
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">हिन्दी (Hindi)</span>
+          </button>
+
+          <button data-component-id="chip-action" data-component-type="chip" data-component-variant="filter" aria-pressed="false" data-lang-label="Tamil (தமிழ்)" data-lang-badge="TAMIL" data-sample-result="ஸ்வாதி எப்படி இருக்கிறாள்" type="button" class="lang-chip inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors duration-state-change">
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">தமிழ் (Tamil)</span>
+          </button>
+
+          <button data-component-id="chip-action" data-component-type="chip" data-component-variant="filter" aria-pressed="false" data-lang-label="English" data-lang-badge="ENGLISH" data-sample-result="How is Swathi?" type="button" class="lang-chip inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors duration-state-change">
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">English</span>
+          </button>
+
+          <button data-component-id="chip-action" data-component-type="chip" data-component-variant="filter" aria-pressed="false" data-lang-label="Español" data-lang-badge="ESPAÑOL" data-sample-result="¿Cómo está Swathi?" type="button" class="lang-chip inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors duration-state-change">
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Español</span>
+          </button>
+
+          <button data-component-id="chip-action" data-component-type="chip" data-component-variant="filter" aria-pressed="false" data-lang-label="Français" data-lang-badge="FRANÇAIS" data-sample-result="Comment va Swathi ?" type="button" class="lang-chip inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors duration-state-change">
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Français</span>
+          </button>
+
+          <button data-component-id="chip-action" data-component-type="chip" data-component-variant="filter" aria-pressed="false" data-lang-label="Deutsch" data-lang-badge="DEUTSCH" data-sample-result="Wie geht es Swathi?" type="button" class="lang-chip inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors duration-state-change">
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Deutsch</span>
+          </button>
+
+          <button data-component-id="chip-action" data-component-type="chip" data-component-variant="filter" aria-pressed="false" data-lang-label="日本語" data-lang-badge="日本語" data-sample-result="スワティは元気ですか？" type="button" class="lang-chip inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors duration-state-change">
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">日本語</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Dual-Pane Translator Card -->
+      <section aria-label="Translation workspace" class="w-full rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant overflow-hidden flex flex-col">
+
+        <!-- Language Selector Bar -->
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-gutter-sm p-gutter-md border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container">
+          <div class="flex-1 flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
+            <span class="material-symbols-outlined text-title-md text-light-on-surface-variant dark:text-dark-on-surface-variant" aria-hidden="true">auto_awesome</span>
+            <label for="source-lang-select" class="sr-only">Source language</label>
+            <select id="source-lang-select" class="flex-1 bg-transparent border-none focus:ring-0 p-0 font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">
+              <option value="auto" class="bg-dark-surface-container text-dark-on-surface">Auto Detect Language</option>
+              <option value="en" class="bg-dark-surface-container text-dark-on-surface">English</option>
+              <option value="te" class="bg-dark-surface-container text-dark-on-surface">Telugu (తెలుగు)</option>
+              <option value="hi" class="bg-dark-surface-container text-dark-on-surface">Hindi (हिन्दी)</option>
+            </select>
+          </div>
+
+          <button id="swap-languages" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Swap languages" class="self-center inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high transition-colors duration-state-change shrink-0">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">swap_horiz</span>
+          </button>
+
+          <div class="flex-1 flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
+            <label for="target-lang-select" class="sr-only">Target language</label>
+            <select id="target-lang-select" class="flex-1 bg-transparent border-none focus:ring-0 p-0 font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">
+              <option value="Telugu (తెలుగు)" class="bg-dark-surface-container text-dark-on-surface">Telugu (తెలుగు)</option>
+              <option value="Hindi (हिन्दी)" class="bg-dark-surface-container text-dark-on-surface">Hindi (हिन्दी)</option>
+              <option value="Tamil (தமிழ்)" class="bg-dark-surface-container text-dark-on-surface">Tamil (தமிழ்)</option>
+              <option value="English" class="bg-dark-surface-container text-dark-on-surface">English</option>
+              <option value="Español" class="bg-dark-surface-container text-dark-on-surface">Español</option>
+              <option value="Français" class="bg-dark-surface-container text-dark-on-surface">Français</option>
+              <option value="Deutsch" class="bg-dark-surface-container text-dark-on-surface">Deutsch</option>
+              <option value="日本語" class="bg-dark-surface-container text-dark-on-surface">日本語</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Source & Result Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-light-outline-variant dark:divide-dark-outline-variant">
+
+          <!-- Source Text Pane -->
+          <div class="p-gutter-lg flex flex-col justify-between gap-gutter-md min-h-64">
+            <div class="flex flex-col gap-gutter-md flex-1">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span class="font-label text-label-sm tracking-wider uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">SOURCE TEXT</span>
+                <button id="clear-source" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-body-md" aria-hidden="true">delete</span>
+                  <span class="font-label text-label-sm" data-design-text-token="label-sm">Clear</span>
+                </button>
+              </div>
+
+              <label for="source-textarea" class="sr-only">Source text to translate</label>
+              <textarea id="source-textarea" rows="5" placeholder="Enter text to translate..." class="w-full flex-1 bg-transparent border-none focus:ring-0 p-0 resize-none font-body text-title-lg text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant">Swathi ela undhi</textarea>
+            </div>
+
+            <div class="flex items-center justify-between gap-gutter-md pt-gutter-sm border-t border-light-outline-variant dark:border-dark-outline-variant">
+              <span id="char-count" class="font-mono text-mono-md tabular-nums text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="mono-md">15 chars</span>
+              <button id="translate-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm min-h-10 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:bg-light-secondary dark:hover:bg-dark-secondary active:scale-95 transition-colors duration-state-change">
+                <span class="font-label text-label-lg" data-design-text-token="label-lg">Translate</span>
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Translation Result Pane -->
+          <div class="p-gutter-lg flex flex-col justify-between gap-gutter-md min-h-64 bg-light-surface-container-low dark:bg-dark-surface-container-low">
+            <div class="flex flex-col gap-gutter-md flex-1">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <div class="flex items-center gap-gutter-sm">
+                  <span class="font-label text-label-sm tracking-wider uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">TRANSLATION RESULT</span>
+                  <span id="result-lang-badge" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-sm">TELUGU</span>
+                </div>
+                <svg class="w-5 h-5 text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                  <path d="M32 32c0-2.8 2.2-5 5-5 4.4 0 8 3.6 8 8 0 6.6-5.4 12-12 12-9.4 0-17-7.6-17-17 0-12.2 9.8-22 22-22 14.9 0 27 12.1 27 27 0 13.8-10.3 25.2-23.7 26.8" stroke="currentColor" stroke-width="4" stroke-linecap="round"></path>
+                </svg>
+              </div>
+
+              <p id="translation-output" class="font-body text-title-lg text-light-on-surface dark:text-dark-on-surface text-pretty" data-design-text-token="title-lg">
+                స్వాతి ఎలా ఉంది
+              </p>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant dark:border-dark-outline-variant">
+              <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">Detected: Telugu (Romanized)</span>
+              <button id="copy-result-btn" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="shrink-0 inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-xs min-h-10 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:bg-light-secondary dark:hover:bg-dark-secondary transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">content_copy</span>
+                <span id="copy-label" class="font-label text-label-lg" data-design-text-token="label-lg">Copy Result</span>
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Minimal Footer (Shell Parity with Home) -->
+    <footer class="w-full pt-gutter-lg border-t border-light-outline-variant dark:border-dark-outline-variant flex flex-col sm:flex-row items-center justify-between gap-gutter-md">
+      <p class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">
+        OMNI Intelligent Search &amp; Discovery
+      </p>
+      <div class="flex items-center gap-gutter-lg">
+        <a href="#privacy" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change" data-design-text-token="label-sm">Privacy</a>
+        <a href="#terms" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change" data-design-text-token="label-sm">Terms</a>
+        <a href="#status" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change" data-design-text-token="label-sm">Status</a>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    (function () {
+      const clockEl = document.getElementById('live-clock');
+      function updateClock() {
+        if (!clockEl) return;
+        const now = new Date();
+        clockEl.textContent = now.toLocaleTimeString('en-US', {
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hour12: true
+        });
+      }
+      updateClock();
+      setInterval(updateClock, 1000);
+
+      const sourceTextarea = document.getElementById('source-textarea');
+      const charCount = document.getElementById('char-count');
+      const clearBtn = document.getElementById('clear-source');
+      const targetSelect = document.getElementById('target-lang-select');
+      const resultBadge = document.getElementById('result-lang-badge');
+      const translationOutput = document.getElementById('translation-output');
+      const copyBtn = document.getElementById('copy-result-btn');
+      const copyLabel = document.getElementById('copy-label');
+
+      function updateCharCount() {
+        if (!sourceTextarea || !charCount) return;
+        charCount.textContent = sourceTextarea.value.length + ' chars';
+      }
+      if (sourceTextarea) {
+        sourceTextarea.addEventListener('input', updateCharCount);
+        updateCharCount();
+      }
+
+      if (clearBtn && sourceTextarea && translationOutput) {
+        clearBtn.addEventListener('click', function () {
+          sourceTextarea.value = '';
+          translationOutput.textContent = 'Enter text to translate.';
+          updateCharCount();
+          sourceTextarea.focus();
+        });
+      }
+
+      const activeClasses = ['bg-light-primary', 'dark:bg-dark-primary', 'text-light-on-primary', 'dark:text-dark-on-primary'];
+      const inactiveClasses = ['bg-light-surface-container-low', 'dark:bg-dark-surface-container-low', 'border', 'border-light-outline-variant', 'dark:border-dark-outline-variant', 'text-light-on-surface', 'dark:text-dark-on-surface', 'hover:bg-light-surface-container', 'dark:hover:bg-dark-surface-container'];
+
+      document.querySelectorAll('.lang-chip').forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          document.querySelectorAll('.lang-chip').forEach(function (c) {
+            c.setAttribute('aria-pressed', 'false');
+            activeClasses.forEach(function (cls) { c.classList.remove(cls); });
+            inactiveClasses.forEach(function (cls) { c.classList.add(cls); });
+          });
+          chip.setAttribute('aria-pressed', 'true');
+          inactiveClasses.forEach(function (cls) { chip.classList.remove(cls); });
+          activeClasses.forEach(function (cls) { chip.classList.add(cls); });
+
+          const langLabel = chip.getAttribute('data-lang-label');
+          const langBadge = chip.getAttribute('data-lang-badge');
+          const sampleResult = chip.getAttribute('data-sample-result');
+          if (targetSelect && langLabel) targetSelect.value = langLabel;
+          if (resultBadge && langBadge) resultBadge.textContent = langBadge;
+          if (translationOutput && sampleResult) translationOutput.textContent = sampleResult;
+        });
+      });
+
+      if (copyBtn && copyLabel && translationOutput) {
+        copyBtn.addEventListener('click', function () {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(translationOutput.textContent || '').catch(function () {});
+          }
+          copyLabel.textContent = 'Copied';
+          setTimeout(function () {
+            copyLabel.textContent = 'Copy Result';
+          }, 1500);
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

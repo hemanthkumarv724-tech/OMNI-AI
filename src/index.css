@@ -1,0 +1,225 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Red Hat Display", ui-sans-serif, system-ui, sans-serif;
+  --font-headline: "Red Hat Display", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Commissioner", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Commissioner", ui-sans-serif, system-ui, sans-serif;
+  --font-title: "Commissioner", ui-sans-serif, system-ui, sans-serif;
+  --font-label: "Commissioner", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Source Code Pro", ui-monospace, SFMono-Regular, monospace;
+
+  /* OMNI Minimal Monochrome Color System */
+  --color-success: #34D399;
+  --color-warning: #FBBF24;
+
+  --color-light-primary: #18181B;
+  --color-light-on-primary: #FFFFFF;
+  --color-light-primary-container: #F4F4F5;
+  --color-light-on-primary-container: #18181B;
+  --color-light-secondary: #52525B;
+  --color-light-on-secondary: #FFFFFF;
+  --color-light-surface: #FAFAFA;
+  --color-light-surface-container-low: #F4F4F5;
+  --color-light-surface-container: #E4E4E7;
+  --color-light-surface-container-high: #D4D4D8;
+  --color-light-on-surface: #09090B;
+  --color-light-on-surface-variant: #52525B;
+  --color-light-outline: #71717A;
+  --color-light-outline-variant: #E4E4E7;
+  --color-light-error: #DC2626;
+  --color-light-on-error: #FFFFFF;
+
+  --color-dark-primary: #FFFFFF;
+  --color-dark-on-primary: #0A0A0C;
+  --color-dark-primary-container: #27272A;
+  --color-dark-on-primary-container: #F4F4F5;
+  --color-dark-secondary: #D4D4D8;
+  --color-dark-on-secondary: #0A0A0C;
+  --color-dark-surface: #0A0A0C;
+  --color-dark-surface-container-low: #141417;
+  --color-dark-surface-container: #1B1B1F;
+  --color-dark-surface-container-high: #242429;
+  --color-dark-on-surface: #F4F4F5;
+  --color-dark-on-surface-variant: #A1A1AA;
+  --color-dark-outline: #71717A;
+  --color-dark-outline-variant: #27272A;
+  --color-dark-error: #FFB4AB;
+  --color-dark-on-error: #690005;
+
+  /* Compatibility tokens mapped to crisp monochrome neutrals */
+  --color-galaxy-primary: #0A0A0C;
+  --color-galaxy-secondary: #141417;
+  --color-galaxy-purple-deep: #1B1B1F;
+  --color-galaxy-electric-blue: #FFFFFF;
+  --color-galaxy-cyan: #F4F4F5;
+  --color-galaxy-violet: #A1A1AA;
+  --color-galaxy-magenta: #D4D4D8;
+  --color-galaxy-pink: #E4E4E7;
+  --color-galaxy-white: #FAFAFA;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: #FAFAFA;
+    color: #09090B;
+  }
+
+  .dark body {
+    background-color: #0A0A0C;
+    color: #F4F4F5;
+  }
+}
+
+@layer utilities {
+  /* Monochrome glass & surface utilities (backwards-compatible class names) */
+  .galaxy-glass {
+    background: rgba(244, 244, 245, 0.85);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid #E4E4E7;
+  }
+
+  .dark .galaxy-glass {
+    background: rgba(20, 20, 23, 0.85);
+    border: 1px solid #27272A;
+  }
+
+  .galaxy-glass-card {
+    background: #F4F4F5;
+    border: 1px solid #E4E4E7;
+  }
+
+  .dark .galaxy-glass-card {
+    background: #141417;
+    border: 1px solid #27272A;
+  }
+
+  .galaxy-glass-card:hover {
+    border-color: #D4D4D8;
+  }
+
+  .dark .galaxy-glass-card:hover {
+    border-color: #3F3F46;
+  }
+
+  .galaxy-border-glow {
+    border: 1px solid #E4E4E7;
+  }
+
+  .dark .galaxy-border-glow {
+    border: 1px solid #27272A;
+  }
+
+  .galaxy-border-gradient {
+    position: relative;
+    border-radius: 1rem;
+    background: #F4F4F5;
+    border: 1px solid #E4E4E7;
+  }
+
+  .dark .galaxy-border-gradient {
+    background: #141417;
+    border: 1px solid #27272A;
+  }
+
+  .portal-glow {
+    box-shadow: none;
+  }
+
+  .portal-glow-focus {
+    box-shadow: none;
+  }
+
+  .galaxy-gradient-text {
+    color: #09090B;
+  }
+
+  .dark .galaxy-gradient-text {
+    color: #FFFFFF;
+  }
+
+  .galaxy-gradient-text-subtle {
+    color: #18181B;
+  }
+
+  .dark .galaxy-gradient-text-subtle {
+    color: #F4F4F5;
+  }
+}
+
+@keyframes omni-spiral-rotate {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.omni-spiral-spinning,
+.omni-spiral-rotating {
+  animation: omni-spiral-rotate 6s linear infinite;
+  transform-origin: 50% 50%;
+}
+
+/* OMNI Master Spiral Loading Animation (1.75s per rotation, seamless center rotation) */
+.omni-spiral-loader-spinning {
+  animation: omni-spiral-rotate 1.75s linear infinite;
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+
+@keyframes omni-dot-pulse {
+  0%, 80%, 100% {
+    transform: scale(0.68);
+    opacity: 0.35;
+  }
+  40% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.omni-dot-pulse {
+  animation: omni-dot-pulse 1s infinite ease-in-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-spin,
+  .animate-pulse,
+  .animate-ping,
+  .omni-spiral-spinning,
+  .omni-spiral-rotating,
+  .omni-spiral-loader-spinning {
+    animation: none !important;
+  }
+  .omni-dot-pulse {
+    animation: none !important;
+    opacity: 0.75;
+    transform: none !important;
+  }
+}
+
+/* Minimal monochrome scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(113, 113, 122, 0.35);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(113, 113, 122, 0.6);
+}

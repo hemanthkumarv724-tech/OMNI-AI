@@ -1,0 +1,391 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OMNI — AI Search Engine</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="ff5cac6cd32c0f6c===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#34D399',
+        'warning': '#FBBF24',
+        'light-primary': '#18181B',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#F4F4F5',
+        'light-on-primary-container': '#18181B',
+        'light-secondary': '#52525B',
+        'light-on-secondary': '#FFFFFF',
+        'light-surface': '#FAFAFA',
+        'light-surface-container-low': '#F4F4F5',
+        'light-surface-container': '#E4E4E7',
+        'light-surface-container-high': '#D4D4D8',
+        'light-on-surface': '#09090B',
+        'light-on-surface-variant': '#52525B',
+        'light-outline': '#71717A',
+        'light-outline-variant': '#E4E4E7',
+        'light-error': '#DC2626',
+        'light-on-error': '#FFFFFF',
+        'dark-primary': '#FFFFFF',
+        'dark-on-primary': '#0A0A0C',
+        'dark-primary-container': '#27272A',
+        'dark-on-primary-container': '#F4F4F5',
+        'dark-secondary': '#D4D4D8',
+        'dark-on-secondary': '#0A0A0C',
+        'dark-surface': '#0A0A0C',
+        'dark-surface-container-low': '#141417',
+        'dark-surface-container': '#1B1B1F',
+        'dark-surface-container-high': '#242429',
+        'dark-on-surface': '#F4F4F5',
+        'dark-on-surface-variant': '#A1A1AA',
+        'dark-outline': '#71717A',
+        'dark-outline-variant': '#27272A',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Display"', 'sans-serif'],
+        'headline': ['"Red Hat Display"', 'sans-serif'],
+        'title': ['"Commissioner"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '64px', letterSpacing: '-1.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '500' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased selection:bg-light-primary selection:text-light-on-primary dark:selection:bg-dark-primary dark:selection:text-dark-on-primary">
+
+  <div class="min-h-[1024px] flex flex-col justify-between px-gutter-md sm:px-gutter-lg lg:px-gutter-xl py-gutter-lg max-w-6xl mx-auto gap-section" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Floating Pill Header -->
+    <header class="w-full">
+      <nav aria-label="Primary navigation" class="flex items-center justify-between gap-gutter-md px-gutter-md py-gutter-sm rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
+        <!-- Brand + Live Clock -->
+        <div class="flex items-center gap-gutter-md">
+          <a href="#top" class="flex items-center gap-gutter-sm text-light-on-surface dark:text-dark-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary rounded-full pr-gutter-xs">
+            <svg class="w-7 h-7 text-light-on-surface dark:text-dark-on-surface shrink-0" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+              <path d="M32 32c0-2.8 2.2-5 5-5 4.4 0 8 3.6 8 8 0 6.6-5.4 12-12 12-9.4 0-17-7.6-17-17 0-12.2 9.8-22 22-22 14.9 0 27 12.1 27 27 0 13.8-10.3 25.2-23.7 26.8" stroke="currentColor" stroke-width="4" stroke-linecap="round"></path>
+            </svg>
+            <span class="font-display text-title-lg tracking-tight" data-design-text-token="title-lg">OMNI</span>
+          </a>
+
+          <div class="hidden sm:inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant">
+            <span class="material-symbols-outlined text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant" aria-hidden="true">schedule</span>
+            <span id="live-clock" class="font-mono text-mono-md tabular-nums text-light-on-surface dark:text-dark-on-surface" data-design-text-token="mono-md">12:25:08 PM</span>
+          </div>
+        </div>
+
+        <!-- Global Controls -->
+        <div class="flex items-center gap-gutter-xs sm:gap-gutter-sm">
+          <button data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="with-icon" type="button" aria-label="Select language" class="hidden md:inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant" aria-hidden="true">language</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">EN</span>
+          </button>
+
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Notifications" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">notifications</span>
+          </button>
+
+          <button type="button" aria-label="User account" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:border-light-primary dark:hover:border-dark-primary transition-colors duration-state-change">
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">G</span>
+          </button>
+
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="hidden sm:inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-xs min-h-9 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:bg-light-secondary dark:hover:bg-dark-secondary transition-colors duration-state-change">
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Sign In</span>
+          </button>
+        </div>
+      </nav>
+    </header>
+
+    <!-- Main Focal Search Stage -->
+    <main id="top" class="flex-1 flex flex-col items-center justify-center gap-section py-gutter-lg">
+
+      <section aria-labelledby="omni-hero-title" class="w-full max-w-3xl mx-auto flex flex-col items-center text-center gap-gutter-lg">
+        <!-- Brand Emblem & Wordmark -->
+        <div class="flex flex-col items-center gap-gutter-md">
+          <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
+            <svg class="w-11 h-11 text-light-on-surface dark:text-dark-on-surface" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+              <path d="M32 32c0-2.8 2.2-5 5-5 4.4 0 8 3.6 8 8 0 6.6-5.4 12-12 12-9.4 0-17-7.6-17-17 0-12.2 9.8-22 22-22 14.9 0 27 12.1 27 27 0 13.8-10.3 25.2-23.7 26.8" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"></path>
+            </svg>
+          </div>
+
+          <div class="flex flex-col items-center gap-gutter-xs">
+            <h1 id="omni-hero-title" data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="display-lg" class="font-display text-display-lg-mobile md:text-display-lg text-light-on-surface dark:text-dark-on-surface tracking-tight text-balance">OMNI</h1>
+            <p class="font-title text-title-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-lg">
+              Search. Ask. Create.
+            </p>
+            <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant max-w-prose text-pretty" data-design-text-token="body-md">
+              Your Intelligent Search &amp; Discovery Platform
+            </p>
+          </div>
+        </div>
+
+        <!-- Primary Multimodal Search Bar -->
+        <div class="w-full flex flex-col items-center gap-gutter-md">
+          <form id="omni-search-form" data-component-id="searchbar-standard" data-component-type="searchbar" data-component-variant="standard" role="search" class="flex items-center gap-gutter-sm w-full px-gutter-md py-gutter-sm rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant focus-within:border-light-primary dark:focus-within:border-dark-primary transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-lg text-light-on-surface-variant dark:text-dark-on-surface-variant pl-gutter-xs shrink-0" aria-hidden="true">search</span>
+            <input id="omni-search-input" type="search" aria-label="Search or ask anything" placeholder="Search or ask anything..." class="flex-1 min-w-0 bg-transparent border-none focus:ring-0 font-body text-body-lg text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant py-gutter-xs">
+            <div class="flex items-center gap-gutter-xs shrink-0">
+              <button type="button" aria-label="Voice search" class="inline-flex items-center justify-center w-9 h-9 rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">mic</span>
+              </button>
+              <button type="button" aria-label="Upload document" class="hidden sm:inline-flex items-center justify-center w-9 h-9 rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">upload</span>
+              </button>
+              <button type="button" aria-label="Visual search" class="hidden sm:inline-flex items-center justify-center w-9 h-9 rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">photo_camera</span>
+              </button>
+              <button type="button" aria-label="AI assistant mode" class="inline-flex items-center justify-center w-9 h-9 rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">auto_awesome</span>
+              </button>
+              <button type="submit" aria-label="Submit search" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:bg-light-secondary dark:hover:bg-dark-secondary active:scale-95 transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+              </button>
+            </div>
+          </form>
+
+          <!-- Quick Prompt Chips -->
+          <div class="flex flex-wrap items-center justify-center gap-gutter-sm" role="group" aria-label="Suggested prompts">
+            <button data-component-id="chip-action" data-component-type="chip" data-component-variant="action" data-prompt="Translate &#39;Swathi ela undhi&#39; from Telugu to English" type="button" class="prompt-chip inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors duration-state-change">
+              <span class="font-label text-label-sm" data-design-text-token="label-sm">Translate Telugu</span>
+            </button>
+            <button data-component-id="chip-action" data-component-type="chip" data-component-variant="action" data-prompt="Summarize global AI hardware benchmarks 2026" type="button" class="prompt-chip inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors duration-state-change">
+              <span class="font-label text-label-sm" data-design-text-token="label-sm">AI Hardware 2026</span>
+            </button>
+            <button data-component-id="chip-action" data-component-type="chip" data-component-variant="action" data-prompt="Explain quantum error correction simply" type="button" class="prompt-chip inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors duration-state-change">
+              <span class="font-label text-label-sm" data-design-text-token="label-sm">Deep Research</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Primary White CTA Button -->
+        <div class="flex flex-wrap items-center justify-center gap-gutter-md">
+          <a href="#ai-tools" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm min-h-11 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:bg-light-secondary dark:hover:bg-dark-secondary active:scale-95 transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary">
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Explore AI Tools</span>
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+          </a>
+        </div>
+
+        <!-- Interactive Live Search Preview (hidden until query submitted) -->
+        <div id="search-preview" hidden class="w-full text-left p-gutter-lg rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between gap-gutter-md">
+            <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">OMNI Instant Answer</span>
+            <button id="close-preview" type="button" aria-label="Clear answer" class="inline-flex items-center justify-center w-7 h-7 rounded-full hover:bg-light-surface-container dark:hover:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              <span class="material-symbols-outlined text-body-md" aria-hidden="true">close</span>
+            </button>
+          </div>
+          <p id="preview-query" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md"></p>
+          <p id="preview-answer" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty" data-design-text-token="body-md"></p>
+        </div>
+      </section>
+
+      <!-- OMNI Intelligent Suite Section -->
+      <section id="ai-tools" aria-labelledby="suite-heading" class="w-full flex flex-col gap-gutter-lg pt-gutter-lg border-t border-light-outline-variant dark:border-dark-outline-variant">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <h2 id="suite-heading" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-md">
+              OMNI Intelligent Suite
+            </h2>
+            <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-md">
+              Focused tools built into the search engine for translation, visual analysis, and synthesis.
+            </p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md items-stretch">
+          <!-- Card 1: Translator (matches user's second screenshot) -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full p-gutter-lg rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant flex flex-col justify-between gap-gutter-lg">
+            <div class="flex flex-col gap-gutter-sm">
+              <header class="flex items-center justify-between gap-gutter-sm">
+                <h3 class="font-title text-title-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-lg">OMNI Translator</h3>
+                <span class="material-symbols-outlined text-title-lg text-light-on-surface-variant dark:text-dark-on-surface-variant" aria-hidden="true">translate</span>
+              </header>
+              <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty" data-design-text-token="body-md">
+                Auto-detect and translate seamlessly across Telugu, Hindi, Tamil, English, Español, Français, Deutsch, and 日本語.
+              </p>
+            </div>
+            <footer>
+              <button type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-xs min-h-10 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:bg-light-secondary dark:hover:bg-dark-secondary transition-colors duration-state-change">
+                <span class="font-label text-label-lg" data-design-text-token="label-lg">Open Translator</span>
+              </button>
+            </footer>
+          </article>
+
+          <!-- Card 2: Visual Discovery -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full p-gutter-lg rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant flex flex-col justify-between gap-gutter-lg">
+            <div class="flex flex-col gap-gutter-sm">
+              <header class="flex items-center justify-between gap-gutter-sm">
+                <h3 class="font-title text-title-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-lg">Visual Discovery</h3>
+                <span class="material-symbols-outlined text-title-lg text-light-on-surface-variant dark:text-dark-on-surface-variant" aria-hidden="true">center_focus_strong</span>
+              </header>
+              <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty" data-design-text-token="body-md">
+                Capture or upload any image to extract text, identify products, or inspect code directly from screenshots.
+              </p>
+            </div>
+            <footer>
+              <button type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-xs min-h-10 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:bg-light-secondary dark:hover:bg-dark-secondary transition-colors duration-state-change">
+                <span class="font-label text-label-lg" data-design-text-token="label-lg">Launch Vision</span>
+              </button>
+            </footer>
+          </article>
+
+          <!-- Card 3: Document Synthesis -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full p-gutter-lg rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant flex flex-col justify-between gap-gutter-lg">
+            <div class="flex flex-col gap-gutter-sm">
+              <header class="flex items-center justify-between gap-gutter-sm">
+                <h3 class="font-title text-title-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-lg">Document Synthesis</h3>
+                <span class="material-symbols-outlined text-title-lg text-light-on-surface-variant dark:text-dark-on-surface-variant" aria-hidden="true">description</span>
+              </header>
+              <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty" data-design-text-token="body-md">
+                Upload PDFs, papers, or spreadsheets to generate structured summaries and verifiable inline citations.
+              </p>
+            </div>
+            <footer>
+              <button type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-xs min-h-10 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:bg-light-secondary dark:hover:bg-dark-secondary transition-colors duration-state-change">
+                <span class="font-label text-label-lg" data-design-text-token="label-lg">Upload File</span>
+              </button>
+            </footer>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <!-- Minimal Footer -->
+    <footer class="w-full pt-gutter-lg border-t border-light-outline-variant dark:border-dark-outline-variant flex flex-col sm:flex-row items-center justify-between gap-gutter-md">
+      <p class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">
+        OMNI Intelligent Search &amp; Discovery
+      </p>
+      <div class="flex items-center gap-gutter-lg">
+        <a href="#privacy" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change" data-design-text-token="label-sm">Privacy</a>
+        <a href="#terms" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change" data-design-text-token="label-sm">Terms</a>
+        <a href="#status" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change" data-design-text-token="label-sm">Status</a>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    (function () {
+      const clockEl = document.getElementById('live-clock');
+      function updateClock() {
+        if (!clockEl) return;
+        const now = new Date();
+        clockEl.textContent = now.toLocaleTimeString('en-US', {
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hour12: true
+        });
+      }
+      updateClock();
+      setInterval(updateClock, 1000);
+
+      const form = document.getElementById('omni-search-form');
+      const input = document.getElementById('omni-search-input');
+      const preview = document.getElementById('search-preview');
+      const previewQuery = document.getElementById('preview-query');
+      const previewAnswer = document.getElementById('preview-answer');
+      const closePreview = document.getElementById('close-preview');
+
+      function showPreview(queryText) {
+        if (!queryText.trim() || !preview) return;
+        previewQuery.textContent = queryText.trim();
+        previewAnswer.textContent = 'Synthesizing live web sources and OMNI tools for "' + queryText.trim() + '" — ready to explore full citations or switch to Translator.';
+        preview.hidden = false;
+      }
+
+      if (form && input) {
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          showPreview(input.value);
+        });
+      }
+
+      document.querySelectorAll('.prompt-chip').forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          const promptText = chip.getAttribute('data-prompt') || chip.textContent;
+          if (input) {
+            input.value = promptText;
+            input.focus();
+          }
+          showPreview(promptText);
+        });
+      });
+
+      if (closePreview && preview) {
+        closePreview.addEventListener('click', function () {
+          preview.hidden = true;
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

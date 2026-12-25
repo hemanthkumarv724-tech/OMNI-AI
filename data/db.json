@@ -1,0 +1,329 @@
+{
+  "users": {
+    "user@omni.ai": {
+      "email": "user@omni.ai",
+      "name": "Omni Explorer",
+      "passwordHash": "e0d79c072aa111db04020bfb6c1fce54972d679f13e7a059c0ff0947b2c9cc76",
+      "joinedDate": "2026-10-19T01:59:48.259Z",
+      "searchCount": 42,
+      "avatarUrl": "https://api.dicebear.com/7.x/adventurer/svg?seed=OmniExplorer"
+    }
+  },
+  "history": [],
+  "bookmarks": [],
+  "folders": [
+    {
+      "id": "f-searches",
+      "name": "My Searches",
+      "color": "#3b82f6",
+      "icon": "Search",
+      "ownerEmail": "global",
+      "createdAt": "2026-08-08",
+      "modifiedAt": "2026-08-08",
+      "itemCount": 0,
+      "category": "searches",
+      "isFavorite": true
+    },
+    {
+      "id": "f-aichats",
+      "name": "AI Chats",
+      "color": "#06b6d4",
+      "icon": "Bot",
+      "ownerEmail": "global",
+      "createdAt": "2026-08-08",
+      "modifiedAt": "2026-08-08",
+      "itemCount": 0,
+      "category": "aichats",
+      "isFavorite": true
+    },
+    {
+      "id": "f-study",
+      "name": "Study Materials",
+      "color": "#10b981",
+      "icon": "BookOpen",
+      "ownerEmail": "global",
+      "createdAt": "2026-08-08",
+      "modifiedAt": "2026-08-08",
+      "itemCount": 0,
+      "category": "study",
+      "isFavorite": false
+    },
+    {
+      "id": "f-pdfs",
+      "name": "PDFs",
+      "color": "#ef4444",
+      "icon": "FileText",
+      "ownerEmail": "global",
+      "createdAt": "2026-08-08",
+      "modifiedAt": "2026-08-08",
+      "itemCount": 0,
+      "category": "pdfs",
+      "isFavorite": true
+    },
+    {
+      "id": "f-images",
+      "name": "Images",
+      "color": "#f59e0b",
+      "icon": "Image",
+      "ownerEmail": "global",
+      "createdAt": "2026-08-08",
+      "modifiedAt": "2026-08-08",
+      "itemCount": 0,
+      "category": "images",
+      "isFavorite": false
+    },
+    {
+      "id": "f-translations",
+      "name": "Translations",
+      "color": "#ec4899",
+      "icon": "Globe",
+      "ownerEmail": "global",
+      "createdAt": "2026-08-08",
+      "modifiedAt": "2026-09-08T15:29:19.152Z",
+      "itemCount": 1,
+      "category": "translations",
+      "isFavorite": true
+    },
+    {
+      "id": "f-cinematic",
+      "name": "Cinematic Images",
+      "color": "#f43f5e",
+      "icon": "Film",
+      "ownerEmail": "global",
+      "createdAt": "2026-08-08",
+      "modifiedAt": "2026-08-08",
+      "itemCount": 0,
+      "category": "cinematic",
+      "isFavorite": false
+    },
+    {
+      "id": "f-projects",
+      "name": "Projects",
+      "color": "#6366f1",
+      "icon": "FolderKanban",
+      "ownerEmail": "global",
+      "createdAt": "2026-08-08",
+      "modifiedAt": "2026-08-08",
+      "itemCount": 0,
+      "category": "projects",
+      "isFavorite": false
+    },
+    {
+      "id": "f-saved",
+      "name": "Saved Answers",
+      "color": "#14b8a6",
+      "icon": "Bookmark",
+      "ownerEmail": "global",
+      "createdAt": "2026-08-08",
+      "modifiedAt": "2026-08-08",
+      "itemCount": 0,
+      "category": "saved",
+      "isFavorite": true
+    },
+    {
+      "id": "f-notes",
+      "name": "Notes",
+      "color": "#eab308",
+      "icon": "StickyNote",
+      "ownerEmail": "global",
+      "createdAt": "2026-08-08",
+      "modifiedAt": "2026-08-08",
+      "itemCount": 0,
+      "category": "notes",
+      "isFavorite": false
+    }
+  ],
+  "files": [],
+  "translations": [
+    {
+      "id": "15fe9168-3599-4945-8e39-6f64776a1884",
+      "user_id": "guest",
+      "userEmail": "guest",
+      "folderId": "f-translations",
+      "source_language": "en",
+      "sourceLang": "en",
+      "target_language": "te",
+      "targetLang": "te",
+      "source_text": "Hello, how are you?",
+      "sourceText": "Hello, how are you?",
+      "translated_text": "నమస్కారం, మీరు ఎలా ఉన్నారు?",
+      "translatedText": "నమస్కారం, మీరు ఎలా ఉన్నారు?",
+      "created_at": "2026-09-08T15:29:19.152Z",
+      "timestamp": "2026-09-08T15:29:19.152Z"
+    }
+  ],
+  "generatedImages": [],
+  "cinematicImages": [],
+  "downloads": [],
+  "conversations": {
+    "conv-8a11412d": {
+      "id": "conv-8a11412d",
+      "title": "What is the capital of France?",
+      "userEmail": "guest",
+      "createdAt": "2026-09-11T01:31:43.324Z",
+      "updatedAt": "2026-09-11T01:31:47.183Z",
+      "messages": [
+        {
+          "id": "0c616b7f-3154-4095-84cb-f53d4c0001ba",
+          "role": "user",
+          "content": "What is the capital of France?",
+          "timestamp": "2026-09-11T01:31:43.325Z"
+        },
+        {
+          "id": "f65dd0e7-3c02-4016-9150-edc543559011",
+          "role": "model",
+          "content": "Here is a comprehensive breakdown regarding **What is the capital of France?**:\n\n### Overview\nWhat is the capital of France? represents an important topic across academic study, technology, and modern productivity.\n\n### Key Highlights\n1. **Core Concept:** Detailed logic and principles tailored to student comprehension and professional workflows.\n2. **Practical Application:** Can be integrated into daily research, problem-solving, and study regimens.\n3. **Examination Strategy:** Remember the fundamental definitions, core formulas, and diagrammatic explanations for exams.\n\n*Omni AI is ready to assist you further. You can ask for 2-mark definitions, 5-mark structured notes, or full summaries!*",
+          "timestamp": "2026-09-11T01:31:47.183Z"
+        }
+      ]
+    },
+    "conv-7ff4d15a": {
+      "id": "conv-7ff4d15a",
+      "title": "What is the capital of France?",
+      "userEmail": "guest",
+      "createdAt": "2026-09-11T01:32:23.463Z",
+      "updatedAt": "2026-09-11T01:32:32.823Z",
+      "messages": [
+        {
+          "id": "b2f3f47a-ccc9-4166-b6b4-883ba5c9dbf0",
+          "role": "user",
+          "content": "What is the capital of France?",
+          "timestamp": "2026-09-11T01:32:23.463Z"
+        },
+        {
+          "id": "d18abba5-1731-4ba9-909e-d3133d732a05",
+          "role": "model",
+          "content": "The capital of France is **Paris**.\n\n### Key Facts About Paris:\n\n* **Significance:** It is the political, economic, and cultural center of France.\n* **Location:** Situated in the north-central part of France along the **Seine River**, within the Île-de-France region.\n* **Global Hub:** Paris is a major international hub for art, fashion, gastronomy, and diplomacy.\n* **Famous Landmarks:** \n  * Eiffel Tower\n  * Louvre Museum\n  * Notre-Dame Cathedral\n  * Arc de Triomphe\n\n***\n\n*Feel free to ask if you would like more information about French geography, history, or culture!*",
+          "timestamp": "2026-09-11T01:32:32.823Z"
+        }
+      ]
+    },
+    "conv-768912a8": {
+      "id": "conv-768912a8",
+      "title": "Say hi in one word",
+      "userEmail": "guest",
+      "createdAt": "2026-10-19T01:59:48.259Z",
+      "updatedAt": "2026-10-19T02:00:01.247Z",
+      "messages": [
+        {
+          "id": "8fcf5e86-92c3-4e10-b505-4ef434669d33",
+          "role": "user",
+          "content": "Say hi in one word",
+          "timestamp": "2026-10-19T01:59:48.259Z"
+        },
+        {
+          "id": "e2e215b1-d131-4f15-8389-0be7a3b7d08b",
+          "role": "model",
+          "content": "Hi",
+          "timestamp": "2026-10-19T02:00:01.247Z"
+        }
+      ]
+    },
+    "conv-3d76945f": {
+      "id": "conv-3d76945f",
+      "title": "hi",
+      "userEmail": "guest",
+      "createdAt": "2026-12-25T07:49:17.138Z",
+      "updatedAt": "2026-12-25T07:49:39.337Z",
+      "messages": [
+        {
+          "id": "7b7f6d8f-2e99-4c24-a569-399e1765b843",
+          "role": "user",
+          "content": "hi",
+          "timestamp": "2026-12-25T07:49:17.138Z"
+        },
+        {
+          "id": "0b88e5c6-ba99-4f9a-a7c1-c698b045c091",
+          "role": "model",
+          "content": "Hello! How can I help you today?",
+          "timestamp": "2026-12-25T07:49:39.337Z"
+        }
+      ]
+    },
+    "conv-627e28da": {
+      "id": "conv-627e28da",
+      "title": "Say hello in one sentence",
+      "userEmail": "guest",
+      "createdAt": "2026-12-25T07:49:54.944Z",
+      "updatedAt": "2026-12-25T07:50:11.984Z",
+      "messages": [
+        {
+          "id": "27423e92-4110-436e-82f4-bd01cd4c6832",
+          "role": "user",
+          "content": "Say hello in one sentence",
+          "timestamp": "2026-12-25T07:49:54.944Z"
+        },
+        {
+          "id": "df5747a1-5180-4c8c-8f93-75fb437ef90e",
+          "role": "model",
+          "content": "Hello! How can I assist you today?",
+          "timestamp": "2026-12-25T07:50:11.984Z"
+        }
+      ]
+    },
+    "conv-e5fa653f": {
+      "id": "conv-e5fa653f",
+      "title": "Say hello in one sentence.",
+      "userEmail": "guest",
+      "createdAt": "2026-12-25T07:52:49.744Z",
+      "updatedAt": "2026-12-25T07:52:53.117Z",
+      "messages": [
+        {
+          "id": "3797524a-bd24-4397-aad5-216cca54ec7e",
+          "role": "user",
+          "content": "Say hello in one sentence.",
+          "timestamp": "2026-12-25T07:52:49.745Z"
+        },
+        {
+          "id": "99b38160-ee37-4040-8db8-044ccb0626a3",
+          "role": "model",
+          "content": "Hello, how can I help you today?",
+          "timestamp": "2026-12-25T07:52:53.117Z"
+        }
+      ]
+    },
+    "conv-2390bf13": {
+      "id": "conv-2390bf13",
+      "title": "Count from 1 to 3.",
+      "userEmail": "guest",
+      "createdAt": "2026-12-25T07:52:53.148Z",
+      "updatedAt": "2026-12-25T07:52:53.789Z",
+      "messages": [
+        {
+          "id": "026b974f-6558-442f-a7a3-4538284ada51",
+          "role": "user",
+          "content": "Count from 1 to 3.",
+          "timestamp": "2026-12-25T07:52:53.148Z"
+        },
+        {
+          "id": "e9453883-069e-4a4c-a85d-04d77fcbbbf2",
+          "role": "model",
+          "content": "1. 1\n2. 2\n3. 3",
+          "timestamp": "2026-12-25T07:52:53.789Z"
+        }
+      ]
+    },
+    "conv-61f1e80a": {
+      "id": "conv-61f1e80a",
+      "title": "Say hello in 3 words",
+      "userEmail": "guest",
+      "createdAt": "2026-12-25T07:59:06.245Z",
+      "updatedAt": "2026-12-25T07:59:09.212Z",
+      "messages": [
+        {
+          "id": "492881e2-d7be-4b73-9de2-6737d028e58f",
+          "role": "user",
+          "content": "Say hello in 3 words",
+          "timestamp": "2026-12-25T07:59:06.245Z"
+        },
+        {
+          "id": "9fd31d32-83b7-4abc-a810-16760d298b63",
+          "role": "model",
+          "content": "Hello to you!",
+          "timestamp": "2026-12-25T07:59:09.212Z"
+        }
+      ]
+    }
+  },
+  "settings": {}
+}

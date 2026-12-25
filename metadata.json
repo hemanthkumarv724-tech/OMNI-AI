@@ -1,0 +1,6 @@
+{
+  "name": "Omni - Futuristic AI Search Engine",
+  "description": "Omni: An all-in-one ultra-modern futuristic intelligent search engine and AI platform for a smarter tomorrow. Search, Ask, Create.",
+  "requestFramePermissions": ["camera", "microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
