@@ -185,21 +185,24 @@ export default function ImageEditorView({ theme, initialImageUrl, onNavigateFold
     const token = localStorage.getItem("search_token");
 
     try {
-      await fetch("/api/image/generate", {
+      const res = await fetch("/api/downloads", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           ...(token ? { "Authorization": `Bearer ${token}` } : {})
         },
         body: JSON.stringify({
-          prompt: `Omni Studio Edited Visual [Filter: ${selectedFilter}]`,
-          imageUrl: dataUrl,
-          folderId: "f-images",
-          style: selectedFilter
+          title: `Omni Studio Edited Visual (${selectedFilter})`,
+          type: "image",
+          format: "PNG",
+          size: "1.4 MB",
+          url: dataUrl
         })
       });
-      setSaveSuccess(true);
-      setTimeout(() => setSaveSuccess(false), 3000);
+      if (res.ok) {
+        setSaveSuccess(true);
+        setTimeout(() => setSaveSuccess(false), 3000);
+      }
     } catch (e) {
       console.error(e);
     }

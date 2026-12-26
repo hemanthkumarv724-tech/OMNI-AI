@@ -23,7 +23,7 @@ export default function DownloadsView({ theme, onNavigate }: DownloadsViewProps)
   const loadDownloads = () => {
     setLoading(true);
     fetch("/api/downloads")
-      .then(res => res.json())
+      .then(async res => (res.ok ? res.json() : []))
       .then(data => {
         if (Array.isArray(data)) {
           setDownloads(data);

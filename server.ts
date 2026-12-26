@@ -1,3 +1,4 @@
+import "dotenv/config";
 import express from "express";
 import path from "path";
 import fs from "fs";
@@ -169,6 +170,44 @@ function getAIClient(): GoogleGenAI {
   return aiClient;
 }
 
+function classifyAIError(err: any): { status: number; message: string } {
+  const raw = String(err?.message || "");
+  if (!process.env.GEMINI_API_KEY || /GEMINI_API_KEY.*missing/i.test(raw)) {
+    return {
+      status: 503,
+      message: "AI search provider is not configured on the server. Missing GEMINI_API_KEY."
+    };
+  }
+  if (/429|quota|rate.?limit|RESOURCE_EXHAUSTED/i.test(raw)) {
+    return {
+      status: 429,
+      message: "AI search provider rate limit or quota reached. Please wait a moment and retry."
+    };
+  }
+  if (/401|403|API.?KEY.?INVALID|PERMISSION_DENIED|UNAUTHENTICATED/i.test(raw)) {
+    return {
+      status: 502,
+      message: "AI search provider authentication failed. Please verify the server API key configuration."
+    };
+  }
+  if (/timed? out|ETIMEDOUT|ABORT/i.test(raw)) {
+    return {
+      status: 504,
+      message: "AI search request timed out. Please retry."
+    };
+  }
+  if (/ENOTFOUND|ECONNRESET|ECONNREFUSED|fetch failed|network/i.test(raw)) {
+    return {
+      status: 503,
+      message: "Unable to reach the AI search provider right now. Please retry."
+    };
+  }
+  return {
+    status: 502,
+    message: "Search service is temporarily unavailable. Please retry."
+  };
+}
+
 async function runFastInteraction(
   params: {
     input: any;
@@ -200,6 +239,11 @@ async function runFastInteraction(
       return (interaction?.output_text || "").trim();
     } catch (err: any) {
       lastErr = err;
+      const msg = String(err?.message || "");
+      // Do not retry non-transient auth/quota errors
+      if (/401|403|429|quota|API.?KEY.?INVALID|missing/i.test(msg)) {
+        throw err;
+      }
       if (attempt < maxAttempts - 1) {
         await new Promise(r => setTimeout(r, 400));
       }
@@ -218,7 +262,7 @@ async function runFastInteractionStream(
   }
 ): Promise<AsyncIterable<any>> {
   const ai = getAIClient();
-  const timeoutMs = params.timeoutMs ?? 25000;
+  const timeoutMs = params.timeoutMs ?? 20000;
   const callOnce = async () => {
     let timer: ReturnType<typeof setTimeout> | undefined;
     try {
@@ -242,7 +286,11 @@ async function runFastInteractionStream(
 
   try {
     return await callOnce();
-  } catch {
+  } catch (err: any) {
+    const msg = String(err?.message || "");
+    if (/401|403|429|quota|API.?KEY.?INVALID|missing/i.test(msg)) {
+      throw err;
+    }
     await new Promise(r => setTimeout(r, 400));
     return await callOnce();
   }
@@ -1072,13 +1120,29 @@ async function startServer() {
   // -------------------------------------------------------------
   // Real-Time Verified Clock & Timezone Service
   // -------------------------------------------------------------
-  function resolveTimeAnswer(cleanQuery: string, userTimezone?: string): { isTimeQuery: boolean; answer?: string } {
-    const timeMatch = /\b(what time is it|current time|what is the time|what is the date|today's date|what day is it|time in [a-z\s]+|date today|current date|what's the time|what is today)\b/i.test(cleanQuery);
-    if (!timeMatch) return { isTimeQuery: false };
+  function resolveTimeAnswer(cleanQuery: string, userTimezone?: string): { isTimeQuery: boolean; answer?: string; cityForWeather?: string } {
+    const lowerQ = cleanQuery.toLowerCase().trim();
+    const isTomorrow = /\b(tomorrow'?s?\s+date|date\s+tomorrow|what\s+is\s+tomorrow|what\s+day\s+is\s+tomorrow|tomorrow\s+date)\b/i.test(lowerQ);
+    const isYesterday = /\b(yesterday'?s?\s+date|date\s+yesterday|what\s+was\s+yesterday|what\s+day\s+was\s+yesterday|yesterday\s+date)\b/i.test(lowerQ);
+    const isTodayDate = /\b(what\s+is\s+(?:the\s+)?date|what'?s\s+(?:the\s+)?date|today'?s?\s+date|date\s+today|current\s+date|what\s+date\s+(?:is\s+it|today)|what\s+is\s+today'?s?\s+date|what\s+is\s+today|day\s+and\s+date|date\s+and\s+time|date\s+now)\b/i.test(lowerQ);
+    const isDayOfWeek = /\b(what\s+day\s+is\s+(?:it|today)|what'?s\s+today|day\s+today|which\s+day\s+is\s+today)\b/i.test(lowerQ);
+    const isTimeNow = /\b(what\s+time\s+is\s+it|current\s+time|what\s+is\s+(?:the\s+)?time|what'?s\s+the\s+time|time\s+now|time\s+right\s+now|time\s+in\s+[a-z\s]+)\b/i.test(lowerQ);
+
+    if (!isTomorrow && !isYesterday && !isTodayDate && !isDayOfWeek && !isTimeNow) {
+      return { isTimeQuery: false };
+    }
 
     const now = new Date();
-    // Default initial reference timezone: Asia/Kolkata (IST, UTC+05:30)
-    let targetTz = userTimezone && userTimezone !== "local" ? userTimezone : "Asia/Kolkata";
+    // Validate requested timezone, falling back to Asia/Kolkata
+    let targetTz = "Asia/Kolkata";
+    if (userTimezone && userTimezone !== "local") {
+      try {
+        new Intl.DateTimeFormat("en-US", { timeZone: userTimezone });
+        targetTz = userTimezone;
+      } catch {
+        targetTz = "Asia/Kolkata";
+      }
+    }
     let locationLabel = "";
 
     const cityMap: Record<string, string> = {
@@ -1100,6 +1164,9 @@ async function startServer() {
       "india": "Asia/Kolkata",
       "kolkata": "Asia/Kolkata",
       "hyderabad": "Asia/Kolkata",
+      "bangalore": "Asia/Kolkata",
+      "bengaluru": "Asia/Kolkata",
+      "chennai": "Asia/Kolkata",
       "sydney": "Australia/Sydney",
       "australia": "Australia/Sydney",
       "dubai": "Asia/Dubai",
@@ -1113,14 +1180,27 @@ async function startServer() {
       "gmt": "UTC"
     };
 
-    const lowerQ = cleanQuery.toLowerCase();
     for (const [cityKey, tzValue] of Object.entries(cityMap)) {
-      if (lowerQ.includes(cityKey)) {
+      const cityRegex = new RegExp(`\\b${cityKey}\\b`, "i");
+      if (cityRegex.test(lowerQ)) {
         targetTz = tzValue;
-        locationLabel = cityKey.charAt(0).toUpperCase() + cityKey.slice(1);
+        locationLabel = cityKey.split(" ").map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
         break;
       }
     }
+
+    const formatDateInTz = (dateObj: Date) => {
+      const dayNum = new Intl.DateTimeFormat("en-GB", { timeZone: targetTz, day: "2-digit" }).format(dateObj);
+      const monthNum = new Intl.DateTimeFormat("en-GB", { timeZone: targetTz, month: "2-digit" }).format(dateObj);
+      const yearNum = new Intl.DateTimeFormat("en-GB", { timeZone: targetTz, year: "numeric" }).format(dateObj);
+      const dayOfWeek = new Intl.DateTimeFormat("en-US", { timeZone: targetTz, weekday: "long" }).format(dateObj);
+      const monthName = new Intl.DateTimeFormat("en-US", { timeZone: targetTz, month: "long" }).format(dateObj);
+      return {
+        ddmmyyyy: `${dayNum}/${monthNum}/${yearNum}`,
+        dayOfWeek,
+        readable: `${dayOfWeek}, ${Number(dayNum)} ${monthName} ${yearNum}`
+      };
+    };
 
     try {
       const timeFmt = new Intl.DateTimeFormat("en-US", {
@@ -1131,30 +1211,76 @@ async function startServer() {
         hour12: true,
       }).format(now);
 
-      const dayNum = new Intl.DateTimeFormat("en-GB", { timeZone: targetTz, day: "2-digit" }).format(now);
-      const monthNum = new Intl.DateTimeFormat("en-GB", { timeZone: targetTz, month: "2-digit" }).format(now);
-      const yearNum = new Intl.DateTimeFormat("en-GB", { timeZone: targetTz, year: "numeric" }).format(now);
-      const dateDDMMYYYY = `${dayNum}/${monthNum}/${yearNum}`;
-
-      const dayOfWeek = new Intl.DateTimeFormat("en-US", {
-        timeZone: targetTz,
-        weekday: "long"
-      }).format(now);
-
       const parts = new Intl.DateTimeFormat("en-US", {
         timeZone: targetTz,
         timeZoneName: "short"
       }).formatToParts(now);
-      const tzPart = parts.find(p => p.type === "timeZoneName");
-      const tzAbbrev = tzPart ? tzPart.value : targetTz;
+      const tzAbbrev = parts.find(p => p.type === "timeZoneName")?.value || targetTz;
+      const locSuffix = locationLabel ? ` in ${locationLabel}` : "";
 
-      const locPrefix = locationLabel ? `in ${locationLabel}` : "";
-      const answer = `The current time ${locPrefix} is **${timeFmt} ${tzAbbrev}** on **${dayOfWeek}, ${dateDDMMYYYY}** (Timezone: ${targetTz}).`.replace(/\s+/g, " ");
+      if (isTomorrow) {
+        const tomorrow = new Date(now.getTime() + 24 * 60 * 60 * 1000);
+        const f = formatDateInTz(tomorrow);
+        return {
+          isTimeQuery: true,
+          cityForWeather: locationLabel || "Hyderabad",
+          answer: `Tomorrow's date${locSuffix} is **${f.readable}** (**${f.ddmmyyyy}**, Timezone: ${targetTz}).`
+        };
+      }
 
-      return { isTimeQuery: true, answer };
+      if (isYesterday) {
+        const yesterday = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+        const f = formatDateInTz(yesterday);
+        return {
+          isTimeQuery: true,
+          cityForWeather: locationLabel || "Hyderabad",
+          answer: `Yesterday's date${locSuffix} was **${f.readable}** (**${f.ddmmyyyy}**, Timezone: ${targetTz}).`
+        };
+      }
+
+      const today = formatDateInTz(now);
+      if (isDayOfWeek && !isTimeNow) {
+        return {
+          isTimeQuery: true,
+          cityForWeather: locationLabel || "Hyderabad",
+          answer: `Today${locSuffix} is **${today.dayOfWeek}**, **${today.ddmmyyyy}**. Live time: **${timeFmt} ${tzAbbrev}** (Timezone: ${targetTz}).`
+        };
+      }
+
+      if (isTodayDate && !isTimeNow) {
+        return {
+          isTimeQuery: true,
+          cityForWeather: locationLabel || "Hyderabad",
+          answer: `Today's date${locSuffix} is **${today.readable}** (**${today.ddmmyyyy}**). Live time: **${timeFmt} ${tzAbbrev}** (Timezone: ${targetTz}).`
+        };
+      }
+
+      return {
+        isTimeQuery: true,
+        cityForWeather: locationLabel || "Hyderabad",
+        answer: `The current time${locSuffix} is **${timeFmt} ${tzAbbrev}** on **${today.dayOfWeek}, ${today.ddmmyyyy}** (Timezone: ${targetTz}).`
+      };
     } catch {
       return { isTimeQuery: false };
     }
+  }
+
+  async function enrichTimeAnswerWithWeather(timeCheck: { isTimeQuery: boolean; answer?: string; cityForWeather?: string }): Promise<string> {
+    if (!timeCheck.answer) return "";
+    const city = timeCheck.cityForWeather || "Hyderabad";
+    try {
+      const weatherPromise = getLiveWeather(city);
+      const timeoutPromise = new Promise<null>((resolve) => setTimeout(() => resolve(null), 3000));
+      const weather = await Promise.race([weatherPromise, timeoutPromise]);
+      if (weather) {
+        const todayForecast = weather.daily?.[0];
+        const range = todayForecast ? ` · High ${todayForecast.maxTempC}°C / Low ${todayForecast.minTempC}°C` : "";
+        return `${timeCheck.answer}\n\n**Live Weather (${weather.city}, ${weather.country}):** **${weather.currentTempC}°C** (${weather.currentTempF}°F), ${weather.condition} · Feels like ${weather.apparentTempC}°C · Humidity ${weather.humidity}% · Wind ${weather.windSpeedKmh} km/h${range}.`;
+      }
+    } catch (err) {
+      console.warn("Live weather attach notice:", err);
+    }
+    return timeCheck.answer;
   }
 
   // Instant Real-Time Special Direct Resolver (Weather, Currency, etc.)
@@ -1162,9 +1288,9 @@ async function startServer() {
     const lowerQ = cleanQuery.toLowerCase();
     
     // 1. Weather Query Match
-    const isWeather = /\b(weather|temperature|forecast|rain|humidity)\b/i.test(lowerQ);
+    const isWeather = /\b(weather|wheather|temperature|forecast|rain|humidity)\b/i.test(lowerQ);
     if (isWeather) {
-      const cityExtract = lowerQ.match(/\b(?:weather|temperature|forecast|rain|humidity)(?:\s+(?:in|for|at)\s+([a-zA-Z\s]+))?/i);
+      const cityExtract = lowerQ.match(/\b(?:weather|wheather|temperature|forecast|rain|humidity)(?:\s+(?:in|for|at)\s+([a-zA-Z\s]+))?/i);
       const city = cityExtract && cityExtract[1] ? cityExtract[1].trim() : "Hyderabad";
       try {
         const weather = await getLiveWeather(city);
@@ -1321,7 +1447,7 @@ async function startServer() {
   // -------------------------------------------------------------
   app.get("/api/live/weather", async (req, res) => {
     try {
-      const city = req.query.q as string;
+      const city = (req.query.q || req.query.city) as string;
       const lat = req.query.lat ? Number(req.query.lat) : undefined;
       const lon = req.query.lon ? Number(req.query.lon) : undefined;
       const weather = await getLiveWeather(city, lat, lon);
@@ -1359,144 +1485,331 @@ async function startServer() {
 
   // --- Fast In-Memory Search Response Cache (1 hour TTL, ignores current_info) ---
   const searchResponseCache = new Map<string, { data: any; timestamp: number }>();
+  const webSearchCache = new Map<string, { results: any[]; timestamp: number }>();
 
-  // Helper to fetch live DuckDuckGo web results (with 3.5s abort timeout)
-  async function fetchWebResults(cleanQuery: string): Promise<any[]> {
+  function decodeHtmlEntities(input: string): string {
+    return (input || "")
+      .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
+      .replace(/<[^>]+>/g, " ")
+      .replace(/&amp;/g, "&")
+      .replace(/&lt;/g, "<")
+      .replace(/&gt;/g, ">")
+      .replace(/&quot;/g, '"')
+      .replace(/&#39;|&#x27;|&apos;/g, "'")
+      .replace(/&nbsp;/g, " ")
+      .replace(/<[^>]+>/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function safeDomain(urlStr: string): string {
     try {
-      const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 3500);
-
-      const ddgRes = await fetch(`https://html.duckduckgo.com/html/?q=${encodeURIComponent(cleanQuery)}`, {
-        headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36" },
-        signal: controller.signal
-      });
-      clearTimeout(timeout);
-      const html = await ddgRes.text();
-      
-      const webResults: any[] = [];
-      const seenUrls = new Set<string>();
-      const linkRegex = /<h2 class="result__title">[\s\S]*?<a[^>]*class="result__a"[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g;
-      const snippetRegex = /<a class="result__snippet"[^>]*>([\s\S]*?)<\/a>/g;
-
-      let linkMatch;
-      let count = 0;
-      while ((linkMatch = linkRegex.exec(html)) !== null && count < 8) {
-        let rawUrl = linkMatch[1];
-        if (rawUrl.includes("uddg=")) {
-          const match = rawUrl.match(/uddg=([^&]+)/);
-          if (match) rawUrl = decodeURIComponent(match[1]);
-        }
-        if (rawUrl.startsWith("//")) {
-          rawUrl = "https:" + rawUrl;
-        }
-
-        const normalizedUrl = rawUrl.split("?")[0].toLowerCase();
-        if (seenUrls.has(normalizedUrl)) continue;
-        seenUrls.add(normalizedUrl);
-
-        const title = linkMatch[2].replace(/<[^>]+>/g, "").replace(/&quot;/g, '"').replace(/&#x27;/g, "'").replace(/&amp;/g, '&').trim();
-        let domain = "";
-        try {
-          domain = new URL(rawUrl).hostname.replace(/^www\./, "");
-        } catch {
-          domain = "web";
-        }
-
-        if (domain.includes("duckduckgo.com") || rawUrl.includes("duckduckgo.com") || rawUrl.includes("ad_provider")) {
-          continue;
-        }
-
-        webResults.push({
-          id: `web-${count}`,
-          title,
-          url: rawUrl,
-          snippet: "",
-          siteName: domain,
-          favicon: `https://www.google.com/s2/favicons?domain=${domain}&sz=64`,
-          publishDate: undefined,
-          category: rawUrl.includes("news") || title.toLowerCase().includes("news") ? "news" : "all"
-        });
-        count++;
-      }
-
-      let snipIndex = 0;
-      let snipMatch;
-      while ((snipMatch = snippetRegex.exec(html)) !== null && snipIndex < webResults.length) {
-        const rawSnippet = snipMatch[1].replace(/<[^>]+>/g, "").replace(/&quot;/g, '"').replace(/&#x27;/g, "'").replace(/&amp;/g, '&').trim();
-        webResults[snipIndex].snippet = rawSnippet;
-        
-        const dateMatch = rawSnippet.match(/\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]* \d{1,2},? \d{4}\b/i);
-        if (dateMatch) {
-          webResults[snipIndex].publishDate = dateMatch[0];
-        }
-        snipIndex++;
-      }
-
-      return webResults.filter(w => w.title && w.url);
-    } catch (e: any) {
-      console.warn("Web search fetch error or timeout:", e?.message);
-      return [];
+      const parsed = new URL(urlStr);
+      if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return "";
+      return parsed.hostname.replace(/^www\./, "");
+    } catch {
+      return "";
     }
   }
 
+  async function fetchJsonWithTimeout(url: string, timeoutMs = 4500, headers: Record<string, string> = {}) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      const res = await fetch(url, {
+        headers: { "User-Agent": "OMNI-Search/1.0 (+https://omni.ai)", ...headers },
+        signal: controller.signal
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return await res.json();
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  async function fetchTextWithTimeout(url: string, timeoutMs = 4500, headers: Record<string, string> = {}) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      const res = await fetch(url, {
+        headers: { "User-Agent": "OMNI-Search/1.0 (+https://omni.ai)", ...headers },
+        signal: controller.signal
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return await res.text();
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  // Real, CAPTCHA-free multi-provider web search (Google News RSS + Wikipedia + DDG Instant + HN Algolia)
+  async function fetchWebResults(cleanQuery: string): Promise<any[]> {
+    const cacheKey = cleanQuery.trim().toLowerCase();
+    const isNewsLike = /\b(news|latest|breaking|today|recent|current|updates?|events?|202[5-9])\b/i.test(cleanQuery);
+
+    if (!isNewsLike && webSearchCache.has(cacheKey)) {
+      const cached = webSearchCache.get(cacheKey)!;
+      if (Date.now() - cached.timestamp < 5 * 60 * 1000 && cached.results.length > 0) {
+        return cached.results;
+      }
+    }
+
+    const fetchGoogleNews = async (): Promise<any[]> => {
+      const xml = await fetchTextWithTimeout(
+        `https://news.google.com/rss/search?q=${encodeURIComponent(cleanQuery)}&hl=en-US&gl=US&ceid=US:en`,
+        4500
+      );
+      const items = xml.match(/<item>[\s\S]*?<\/item>/g) || [];
+      return items.slice(0, 8).map((item, idx) => {
+        const titleRaw = item.match(/<title>([\s\S]*?)<\/title>/)?.[1] || "";
+        const linkRaw = item.match(/<link>([\s\S]*?)<\/link>/)?.[1] || "";
+        const descRaw = item.match(/<description>([\s\S]*?)<\/description>/)?.[1] || "";
+        const pubRaw = item.match(/<pubDate>([\s\S]*?)<\/pubDate>/)?.[1] || "";
+        const sourceMatch = item.match(/<source(?:\s+url="([^"]+)")?>([\s\S]*?)<\/source>/);
+        const publisherName = decodeHtmlEntities(sourceMatch?.[2] || "");
+        const publisherDomain = sourceMatch?.[1] ? safeDomain(sourceMatch[1]) : "";
+        const url = decodeHtmlEntities(linkRaw);
+        const title = decodeHtmlEntities(titleRaw).replace(publisherName ? new RegExp(`\\s*-\\s*${publisherName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`, "i") : /$^/, "");
+        const domain = publisherDomain || safeDomain(url);
+        const descClean = decodeHtmlEntities(descRaw);
+        const publishDate = pubRaw ? new Date(pubRaw).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }) : undefined;
+        return {
+          id: `gnews-${idx}`,
+          title: title || decodeHtmlEntities(titleRaw),
+          url,
+          snippet: descClean && descClean !== title ? descClean : (publisherName ? `Published by ${publisherName}.` : "Live news report."),
+          siteName: publisherName || domain || "Google News",
+          favicon: domain ? `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=64` : "",
+          publishDate,
+          category: "news"
+        };
+      }).filter(r => r.title && r.url && /^https?:\/\//i.test(r.url));
+    };
+
+    const fetchWikipedia = async (): Promise<any[]> => {
+      const data = await fetchJsonWithTimeout(
+        `https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(cleanQuery)}&srlimit=5&format=json`,
+        4500
+      );
+      const hits: any[] = data?.query?.search || [];
+      return hits.map((h, idx) => {
+        const title = decodeHtmlEntities(h.title || "");
+        const url = `https://en.wikipedia.org/?curid=${encodeURIComponent(String(h.pageid))}`;
+        const snippet = decodeHtmlEntities(h.snippet || "");
+        const publishDate = h.timestamp ? new Date(h.timestamp).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }) : undefined;
+        return {
+          id: `wiki-${idx}`,
+          title,
+          url,
+          snippet: snippet ? `${snippet}...` : `Wikipedia article on ${title}.`,
+          siteName: "wikipedia.org",
+          favicon: "https://www.google.com/s2/favicons?domain=en.wikipedia.org&sz=64",
+          publishDate,
+          category: "all"
+        };
+      }).filter(r => r.title && r.url);
+    };
+
+    const fetchDdgInstant = async (): Promise<any[]> => {
+      const data = await fetchJsonWithTimeout(
+        `https://api.duckduckgo.com/?q=${encodeURIComponent(cleanQuery)}&format=json&no_html=1&skip_disambig=1`,
+        4000
+      );
+      const out: any[] = [];
+      if (data?.AbstractURL && data?.AbstractText) {
+        const domain = safeDomain(data.AbstractURL);
+        if (domain) {
+          out.push({
+            id: "ddg-abstract",
+            title: decodeHtmlEntities(data.Heading || cleanQuery),
+            url: data.AbstractURL,
+            snippet: decodeHtmlEntities(data.AbstractText),
+            siteName: domain,
+            favicon: `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=64`,
+            category: "all"
+          });
+        }
+      }
+      const related: any[] = Array.isArray(data?.RelatedTopics) ? data.RelatedTopics : [];
+      for (const topic of related) {
+        if (out.length >= 4) break;
+        const firstUrl = topic?.FirstURL;
+        const text = topic?.Text;
+        if (firstUrl && text && /^https?:\/\//i.test(firstUrl)) {
+          const domain = safeDomain(firstUrl);
+          if (!domain) continue;
+          const cleanText = decodeHtmlEntities(text);
+          const dashIdx = cleanText.indexOf(" - ");
+          out.push({
+            id: `ddg-${out.length}`,
+            title: dashIdx > 0 ? cleanText.slice(0, dashIdx) : cleanText.slice(0, 72),
+            url: firstUrl,
+            snippet: cleanText,
+            siteName: domain,
+            favicon: `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=64`,
+            category: "all"
+          });
+        }
+      }
+      return out;
+    };
+
+    const fetchHackerNews = async (): Promise<any[]> => {
+      const data = await fetchJsonWithTimeout(
+        `https://hn.algolia.com/api/v1/search?query=${encodeURIComponent(cleanQuery)}&hitsPerPage=5&tags=story`,
+        4000
+      );
+      const hits: any[] = Array.isArray(data?.hits) ? data.hits : [];
+      return hits
+        .filter(h => h?.title && h?.url && /^https?:\/\//i.test(h.url))
+        .map((h, idx) => {
+          const domain = safeDomain(h.url);
+          const publishDate = h.created_at ? new Date(h.created_at).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }) : undefined;
+          return {
+            id: `hn-${idx}`,
+            title: decodeHtmlEntities(h.title),
+            url: h.url,
+            snippet: `${h.points ? `${h.points} points` : "Featured article"}${h.num_comments ? ` · ${h.num_comments} comments` : ""} on ${domain || "the web"}.`,
+            siteName: domain || "news.ycombinator.com",
+            favicon: domain ? `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=64` : "",
+            publishDate,
+            category: isNewsLike ? "news" : "all"
+          };
+        })
+        .filter(r => r.siteName);
+    };
+
+    const isTechLike = /\b(tech|technology|software|programming|python|javascript|typescript|ai|cloud|api|code|coding|web|app|linux|google|apple|microsoft|openai|nvidia|developer)\b/i.test(cleanQuery);
+
+    const tasks: Array<Promise<any[]>> = isNewsLike
+      ? [fetchGoogleNews(), fetchHackerNews(), fetchWikipedia()]
+      : isTechLike
+        ? [fetchDdgInstant(), fetchWikipedia(), fetchHackerNews(), fetchGoogleNews()]
+        : [fetchDdgInstant(), fetchWikipedia(), fetchGoogleNews()];
+
+    const settled = await Promise.allSettled(tasks);
+    const combined: any[] = [];
+    const seenUrls = new Set<string>();
+    const seenTitles = new Set<string>();
+
+    for (const outcome of settled) {
+      if (outcome.status === "fulfilled" && Array.isArray(outcome.value)) {
+        for (const item of outcome.value) {
+          const normUrl = (item.url || "").split("#")[0].replace(/\/$/, "").toLowerCase();
+          const normTitle = (item.title || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+          if (!normUrl || seenUrls.has(normUrl) || (normTitle && seenTitles.has(normTitle))) continue;
+          if (!/^https?:\/\//i.test(item.url)) continue;
+          seenUrls.add(normUrl);
+          if (normTitle) seenTitles.add(normTitle);
+          combined.push(item);
+          if (combined.length >= 10) break;
+        }
+      }
+      if (combined.length >= 10) break;
+    }
+
+    if (!isNewsLike && combined.length > 0) {
+      webSearchCache.set(cacheKey, { results: combined, timestamp: Date.now() });
+    }
+
+    return combined;
+  }
+
   function buildSearchPrompt(cleanQuery: string, intent: string, topSnippets: string): string {
+    const platformContext = `Platform context: OMNI is an AI-powered search, Q&A, translation, document analysis, and live world updates platform created on 08/08/2026 by Founder & CEO VASANNAGARI HEMANTH KUMAR (V HEMANTH KUMAR).`;
     if (intent === "direct_answer") {
       return `You are OMNI Search Engine.
+${platformContext}
 The user asked a direct question: "${cleanQuery}".
 MANDATORY INSTRUCTIONS:
 - Give a clear, direct, and accurate answer to the exact question asked.
+- If the user asks about OMNI itself (e.g. "What is OMNI?" or "Who created OMNI?"), explain the OMNI platform using the platform context above accurately and concisely.
 - Keep the answer concise by default (1-3 paragraphs or bullet points if explaining a process).
 - Do NOT repeat the user's question.
 - Do NOT add unrelated background information, unsolicited suggestions, or filler text.
 - Do NOT add website links or a list of websites unless the user explicitly requested them.
-- If the question is ambiguous or unclear, ask one short clarification.
-- If you cannot verify the answer, state the limitation clearly.`;
+- If you cannot verify a real-time fact, state the limitation clearly.`;
     } else if (intent === "web_request") {
       return `You are OMNI Search Engine.
 The user explicitly asked to find websites/sources for: "${cleanQuery}".
 Verified live sources available:
-${topSnippets || "General web index"}
+${topSnippets || "No live web snippets available."}
 
 MANDATORY INSTRUCTIONS:
-- Provide a concise summary of the top relevant websites that match their request.
+- Provide a concise summary of the top relevant websites listed above that match their request.
 - Reference the real website names and what each offers.
 - Never invent fake URLs or fictional websites.
 - Keep it clean, direct, and well-structured.`;
     } else if (intent === "news_event") {
       return `You are OMNI Search Engine.
-The user is requesting live worldwide news or events: "${cleanQuery}".
-Verified real-time world wire reports:
-${topSnippets}
+The user is requesting live news or current events: "${cleanQuery}".
+Verified real-time news reports:
+${topSnippets || "No live wire reports returned."}
 
 MANDATORY INSTRUCTIONS:
-- Present the verified real-time world developments accurately and concisely.
-- Clearly separate confirmed facts from developing reports or unverified claims.
-- For scheduled or upcoming events, clearly distinguish them from events that are currently ongoing.
-- Include the publisher name, publication time, and working link for each major item.
-- Do NOT fabricate events, dates, statistics, sources, or future announcements.
-- Keep the response organized, scannable, and directly relevant to the user's inquiry.`;
+- Summarize the verified real-time reports accurately and concisely using only the provided headlines and snippets.
+- Include the publisher name for major items.
+- Do NOT fabricate events, dates, statistics, or URLs.
+- Keep the response organized, scannable, and directly relevant.`;
     } else {
       return `You are OMNI Search Engine.
 The user is requesting current/recent information: "${cleanQuery}".
 Verified live sources available:
-${topSnippets || "General web index"}
+${topSnippets || "No live web snippets available."}
 
 MANDATORY INSTRUCTIONS:
-- Provide the verified, current factual information directly and accurately.
-- Keep sources separate from the main explanation.
-- Do NOT invent dates, policies, or facts. State any uncertainty clearly.
+- Provide the verified factual information directly and accurately.
+- Reference sources separately from the main explanation only when verified sources are provided.
+- Do NOT invent dates, URLs, policies, or facts. State any uncertainty clearly.
 - Keep the answer concise and relevant.`;
     }
   }
 
-  // --- Core Real Search Provider Engine (Ultra-Fast with Smart Caching) ---
-  const handleSearchSynthesis = async (req: any, res: any) => {
-    const query = (req.method === 'POST' ? req.body.query : req.query.q) || "";
-    const cleanQuery = query.trim();
+  // --- Health Check Endpoint (safe, never exposes secret values) ---
+  app.get("/api/health", (_req, res) => {
+    res.json({
+      ok: true,
+      service: "omni-backend",
+      geminiConfigured: Boolean(process.env.GEMINI_API_KEY),
+      webSearch: "connected",
+      timestamp: new Date().toISOString()
+    });
+  });
 
-    if (!cleanQuery) {
+  // --- Independent Real Web Results Endpoint (/api/web-search) ---
+  app.get("/api/web-search", async (req, res) => {
+    const query = ((req.query.q as string) || (req.query.query as string) || "").trim();
+    if (!query) {
+      return res.status(400).json({ error: "Missing search query", results: [] });
+    }
+    try {
+      const results = await fetchWebResults(query);
       return res.json({
         configured: true,
+        query,
+        results,
+        count: results.length,
+        timestamp: new Date().toISOString()
+      });
+    } catch (err: any) {
+      console.error("Web search endpoint error:", err?.message);
+      return res.status(502).json({
+        configured: true,
+        error: "Unable to retrieve web search results right now. Please retry.",
+        results: []
+      });
+    }
+  });
+
+  // --- Core Real Search Provider Engine (Ultra-Fast with Smart Caching) ---
+  const handleSearchSynthesis = async (req: any, res: any) => {
+    const query = (req.method === 'POST' ? req.body?.query : (req.query.q || req.query.query)) || "";
+    const cleanQuery = String(query).trim();
+
+    if (!cleanQuery) {
+      return res.status(400).json({
+        configured: true,
+        error: "Please enter a search query.",
         web: [],
         images: [],
         videos: [],
@@ -1506,14 +1819,15 @@ MANDATORY INSTRUCTIONS:
       });
     }
 
-    // 0. Instant Real-Time Date & Time Query Resolution
+    // 0. Instant Real-Time Date, Time & Live Weather Query Resolution
     const timeCheck = resolveTimeAnswer(cleanQuery, (req.query.tz || req.body?.tz) as string);
     if (timeCheck.isTimeQuery && timeCheck.answer) {
+      const combinedAnswer = await enrichTimeAnswerWithWeather(timeCheck);
       return res.json({
         configured: true,
         query: cleanQuery,
         intent: "direct_answer",
-        aiSummary: timeCheck.answer,
+        aiSummary: combinedAnswer,
         sources: [],
         web: [],
         images: [],
@@ -1544,7 +1858,7 @@ MANDATORY INSTRUCTIONS:
 
     const cacheKey = cleanQuery.toLowerCase();
     const isWebsiteRequest = /\b(websites?|links?|urls?|sources?|online resources?|find sites?|web pages?|portal)\b/i.test(cleanQuery);
-    const isWorldNewsRequest = /\b(latest news|breaking news|what is happening now|world news|world events|today's events|upcoming events|scheduled events|news today|current events)\b/i.test(cleanQuery);
+    const isWorldNewsRequest = /\b(latest news|breaking news|what is happening now|world news|world events|today's events|upcoming events|scheduled events|news today|current events|technology news)\b/i.test(cleanQuery);
     const isCurrentInfoRequest = isWorldNewsRequest || /\b(latest|recent|current|news|today|updates?|schemes?|202[5-9])\b/i.test(cleanQuery);
     const detectedIntent = isWorldNewsRequest ? "news_event" : isWebsiteRequest ? "web_request" : isCurrentInfoRequest ? "current_info" : "direct_answer";
 
@@ -1557,52 +1871,62 @@ MANDATORY INSTRUCTIONS:
     }
 
     try {
-      // 2. Fetch external web results or live world news updates
+      // 2. Fetch external web results in parallel when relevant
       let validWebResults: any[] = [];
-      if (isWorldNewsRequest) {
-        try {
-          const liveData = await getLiveWorldUpdates(false);
-          validWebResults = liveData.updates.slice(0, 8).map(n => {
-            let domain = "news";
-            try { domain = new URL(n.url).hostname.replace(/^www\./, ""); } catch {}
-            return {
-              id: n.id,
-              title: n.title,
-              url: n.url,
-              snippet: `[${n.source}] (${n.timeAgo}) ${n.summary}`,
-              siteName: n.source,
-              favicon: `https://www.google.com/s2/favicons?domain=${domain}&sz=64`,
-              publishDate: n.publishedAt,
-              category: 'news'
-            };
-          });
-        } catch (e) {
-          console.warn("Live world news fetch for search notice:", e);
-        }
-      } else if (isWebsiteRequest || isCurrentInfoRequest) {
+      if (isWorldNewsRequest || isWebsiteRequest || isCurrentInfoRequest) {
         validWebResults = await fetchWebResults(cleanQuery);
       }
 
       // 3. Synthesize AI Response with fast Interactions API
       let aiSummary = "";
+      let aiError: { status: number; message: string } | null = null;
       let verifiedSources: any[] = [];
 
-      if (process.env.GEMINI_API_KEY) {
+      if (!process.env.GEMINI_API_KEY) {
+        aiError = {
+          status: 503,
+          message: "AI search provider is not configured on the server. Missing GEMINI_API_KEY."
+        };
+      } else {
         try {
-          const topSnippets = validWebResults.slice(0, 5).map(r => `[${r.siteName}] ${r.title} (${r.url}): ${r.snippet}`).join("\n\n");
+          const topSnippets = validWebResults.slice(0, 6).map(r => `[${r.siteName}] ${r.title} (${r.url}): ${r.snippet}`).join("\n\n");
           const prompt = buildSearchPrompt(cleanQuery, detectedIntent, topSnippets);
           aiSummary = await runFastInteraction({ input: prompt, timeoutMs: 20000, retries: 1 });
         } catch (geminiErr: any) {
-          console.warn("Search AI summary generation error:", geminiErr?.message);
+          console.error("Search AI summary generation error:", geminiErr?.message);
+          aiError = classifyAIError(geminiErr);
         }
       }
 
-      if (!aiSummary) {
+      if (!aiSummary && aiError) {
         if (validWebResults.length > 0) {
-          aiSummary = validWebResults[0].snippet || `Search results retrieved for "${cleanQuery}".`;
-        } else {
-          aiSummary = `No direct information found for "${cleanQuery}". Please check spelling or refine your query.`;
+          // Provide real verified source snippets clearly without fabricating an AI answer
+          return res.json({
+            configured: process.env.GEMINI_API_KEY ? true : false,
+            query: cleanQuery,
+            intent: detectedIntent,
+            aiSummary: "",
+            error: aiError.message,
+            sources: validWebResults.slice(0, 4),
+            web: validWebResults,
+            images: [],
+            videos: [],
+            news: validWebResults.filter(w => w.category === "news"),
+            peopleAlsoAsk: [],
+            relatedSearches: []
+          });
         }
+        return res.status(aiError.status).json({
+          configured: Boolean(process.env.GEMINI_API_KEY),
+          error: aiError.message,
+          query: cleanQuery,
+          web: [],
+          images: [],
+          videos: [],
+          news: [],
+          peopleAlsoAsk: [],
+          relatedSearches: []
+        });
       }
 
       if (isCurrentInfoRequest || isWebsiteRequest) {
@@ -1618,22 +1942,22 @@ MANDATORY INSTRUCTIONS:
         web: validWebResults,
         images: [],
         videos: [],
-        news: validWebResults.filter(w => w.category === 'news'),
+        news: validWebResults.filter(w => w.category === "news"),
         peopleAlsoAsk: [],
         relatedSearches: []
       };
 
-      // Cache result if safe
       if (!isCurrentInfoRequest && aiSummary) {
         searchResponseCache.set(cacheKey, { data: responsePayload, timestamp: Date.now() });
       }
 
       return res.json(responsePayload);
     } catch (err: any) {
-      console.warn("Search provider execution fallback:", err?.message);
-      return res.json({
-        configured: false,
-        message: "Search provider is not configured or temporarily unavailable.",
+      console.error("Search provider execution error:", err?.message);
+      const classified = classifyAIError(err);
+      return res.status(classified.status).json({
+        configured: Boolean(process.env.GEMINI_API_KEY),
+        error: classified.message,
         web: [],
         images: [],
         videos: [],
@@ -1650,10 +1974,10 @@ MANDATORY INSTRUCTIONS:
     const cleanQuery = query.trim();
 
     if (!cleanQuery) {
-      return res.status(400).json({ error: "Missing query" });
+      return res.status(400).json({ error: "Please enter a search query." });
     }
 
-    res.setHeader("Content-Type", "text/event-stream");
+    res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
     res.setHeader("Cache-Control", "no-cache, no-transform");
     res.setHeader("Connection", "keep-alive");
     res.setHeader("X-Accel-Buffering", "no");
@@ -1662,22 +1986,38 @@ MANDATORY INSTRUCTIONS:
     }
 
     let isAborted = false;
-    req.on("close", () => {
-      isAborted = true;
+    // Use res.on("close") guarded by writableEnded so GET body EOF in Node 22 does not prematurely abort the stream
+    res.on("close", () => {
+      if (!res.writableEnded) {
+        isAborted = true;
+      }
     });
 
-    // 0. Instant Time Query Streaming Resolution
+    const safeWrite = (payload: any) => {
+      if (!isAborted && !res.writableEnded) {
+        res.write(`data: ${JSON.stringify(payload)}\n\n`);
+      }
+    };
+
+    const safeEnd = () => {
+      if (!res.writableEnded) {
+        res.end();
+      }
+    };
+
+    // 0. Instant Time & Live Weather Query Streaming Resolution
     const timeCheck = resolveTimeAnswer(cleanQuery, req.query.tz as string);
     if (timeCheck.isTimeQuery && timeCheck.answer) {
-      res.write(`data: ${JSON.stringify({ type: "init", intent: "direct_answer", query: cleanQuery })}\n\n`);
-      res.write(`data: ${JSON.stringify({ type: "chunk", text: timeCheck.answer })}\n\n`);
-      res.write(`data: ${JSON.stringify({
+      const combinedAnswer = await enrichTimeAnswerWithWeather(timeCheck);
+      safeWrite({ type: "init", intent: "direct_answer", query: cleanQuery });
+      safeWrite({ type: "chunk", text: combinedAnswer });
+      safeWrite({
         type: "done",
         metadata: {
           configured: true,
           query: cleanQuery,
           intent: "direct_answer",
-          aiSummary: timeCheck.answer,
+          aiSummary: combinedAnswer,
           sources: [],
           web: [],
           images: [],
@@ -1686,16 +2026,16 @@ MANDATORY INSTRUCTIONS:
           peopleAlsoAsk: [],
           relatedSearches: []
         }
-      })}\n\n`);
-      return res.end();
+      });
+      return safeEnd();
     }
 
     // 0b. Instant Weather & Currency Query Streaming Resolution
     const specialCheck = await resolveSpecialDirectAnswers(cleanQuery);
     if (specialCheck.isSpecial && specialCheck.answer) {
-      res.write(`data: ${JSON.stringify({ type: "init", intent: "direct_answer", query: cleanQuery })}\n\n`);
-      res.write(`data: ${JSON.stringify({ type: "chunk", text: specialCheck.answer })}\n\n`);
-      res.write(`data: ${JSON.stringify({
+      safeWrite({ type: "init", intent: "direct_answer", query: cleanQuery });
+      safeWrite({ type: "chunk", text: specialCheck.answer });
+      safeWrite({
         type: "done",
         metadata: {
           configured: true,
@@ -1710,13 +2050,13 @@ MANDATORY INSTRUCTIONS:
           peopleAlsoAsk: [],
           relatedSearches: []
         }
-      })}\n\n`);
-      return res.end();
+      });
+      return safeEnd();
     }
 
     const cacheKey = cleanQuery.toLowerCase();
     const isWebsiteRequest = /\b(websites?|links?|urls?|sources?|online resources?|find sites?|web pages?|portal)\b/i.test(cleanQuery);
-    const isWorldNewsRequest = /\b(latest news|breaking news|what is happening now|world news|world events|today's events|upcoming events|scheduled events|news today|current events)\b/i.test(cleanQuery);
+    const isWorldNewsRequest = /\b(latest news|breaking news|what is happening now|world news|world events|today's events|upcoming events|scheduled events|news today|current events|technology news)\b/i.test(cleanQuery);
     const isCurrentInfoRequest = isWorldNewsRequest || /\b(latest|recent|current|news|today|updates?|schemes?|202[5-9])\b/i.test(cleanQuery);
     const detectedIntent = isWorldNewsRequest ? "news_event" : isWebsiteRequest ? "web_request" : isCurrentInfoRequest ? "current_info" : "direct_answer";
 
@@ -1724,50 +2064,33 @@ MANDATORY INSTRUCTIONS:
     if (!isCurrentInfoRequest && searchResponseCache.has(cacheKey)) {
       const cached = searchResponseCache.get(cacheKey)!;
       if (Date.now() - cached.timestamp < 3600000) {
-        res.write(`data: ${JSON.stringify({ type: "init", intent: cached.data.intent, query: cleanQuery })}\n\n`);
-        res.write(`data: ${JSON.stringify({ type: "chunk", text: cached.data.aiSummary })}\n\n`);
-        res.write(`data: ${JSON.stringify({ type: "done", metadata: cached.data })}\n\n`);
-        return res.end();
+        safeWrite({ type: "init", intent: cached.data.intent, query: cleanQuery });
+        safeWrite({ type: "chunk", text: cached.data.aiSummary });
+        safeWrite({ type: "done", metadata: cached.data });
+        return safeEnd();
       }
     }
 
-    // Send initialization event immediately
-    res.write(`data: ${JSON.stringify({ type: "init", intent: detectedIntent, query: cleanQuery })}\n\n`);
+    safeWrite({ type: "init", intent: detectedIntent, query: cleanQuery });
 
     try {
+      // Only wait for live web snippets upfront for news/current/website requests so direct answers start immediately
       let validWebResults: any[] = [];
-      if (isWorldNewsRequest) {
-        try {
-          const liveData = await getLiveWorldUpdates(false);
-          validWebResults = liveData.updates.slice(0, 8).map(n => {
-            let domain = "news";
-            try { domain = new URL(n.url).hostname.replace(/^www\./, ""); } catch {}
-            return {
-              id: n.id,
-              title: n.title,
-              url: n.url,
-              snippet: `[${n.source}] (${n.timeAgo}) ${n.summary}`,
-              siteName: n.source,
-              favicon: `https://www.google.com/s2/favicons?domain=${domain}&sz=64`,
-              publishDate: n.publishedAt,
-              category: 'news'
-            };
-          });
-        } catch (e) {
-          console.warn("Live world news fetch for streaming search notice:", e);
-        }
-      } else if (isWebsiteRequest || isCurrentInfoRequest) {
+      if (isWorldNewsRequest || isWebsiteRequest || isCurrentInfoRequest) {
         validWebResults = await fetchWebResults(cleanQuery);
       }
 
-      if (isAborted) return res.end();
+      if (isAborted) return safeEnd();
 
-      const topSnippets = validWebResults.slice(0, 5).map(r => `[${r.siteName}] ${r.title} (${r.url}): ${r.snippet}`).join("\n\n");
+      const topSnippets = validWebResults.slice(0, 6).map(r => `[${r.siteName}] ${r.title} (${r.url}): ${r.snippet}`).join("\n\n");
       const prompt = buildSearchPrompt(cleanQuery, detectedIntent, topSnippets);
 
       let fullText = "";
+      let aiErrorMsg: string | null = null;
 
-      if (process.env.GEMINI_API_KEY) {
+      if (!process.env.GEMINI_API_KEY) {
+        aiErrorMsg = "AI search provider is not configured on the server. Missing GEMINI_API_KEY.";
+      } else {
         try {
           const stream = await runFastInteractionStream({ input: prompt, timeoutMs: 20000 });
           for await (const event of stream) {
@@ -1775,35 +2098,50 @@ MANDATORY INSTRUCTIONS:
             if (event.event_type === "step.delta" && event.delta?.type === "text" && event.delta.text) {
               const chunkText = event.delta.text;
               fullText += chunkText;
-              res.write(`data: ${JSON.stringify({ type: "chunk", text: chunkText })}\n\n`);
+              safeWrite({ type: "chunk", text: chunkText });
             }
           }
         } catch (streamErr: any) {
-          console.warn("Stream generation error, attempting fallback:", streamErr?.message);
-          try {
-            const text = await runFastInteraction({ input: prompt, timeoutMs: 20000, retries: 0 });
-            if (text) {
-              fullText = text;
-              res.write(`data: ${JSON.stringify({ type: "chunk", text })}\n\n`);
+          console.warn("Stream generation error, attempting non-stream fallback:", streamErr?.message);
+          const classified = classifyAIError(streamErr);
+          if (classified.status === 429 || classified.status === 503 || /authentication/i.test(classified.message)) {
+            aiErrorMsg = classified.message;
+          } else {
+            try {
+              const text = await runFastInteraction({ input: prompt, timeoutMs: 20000, retries: 0 });
+              if (text) {
+                fullText = text;
+                safeWrite({ type: "chunk", text });
+              }
+            } catch (fallbackErr: any) {
+              console.error("Fallback generation failed:", fallbackErr?.message);
+              aiErrorMsg = classifyAIError(fallbackErr).message;
             }
-          } catch (fallbackErr: any) {
-            console.warn("Fallback generation failed:", fallbackErr?.message);
           }
         }
       }
 
-      if (isAborted) return res.end();
+      if (isAborted) return safeEnd();
 
       if (!fullText) {
-        if (validWebResults.length === 0) {
-          validWebResults = await fetchWebResults(cleanQuery);
-        }
-        if (validWebResults.length > 0) {
-          fullText = validWebResults[0].snippet || `Search results retrieved for "${cleanQuery}".`;
-        } else {
-          fullText = `The search service is temporarily busy. Please retry your query in a few moments.`;
-        }
-        res.write(`data: ${JSON.stringify({ type: "chunk", text: fullText })}\n\n`);
+        safeWrite({
+          type: "error",
+          message: aiErrorMsg || "Search service is temporarily unavailable. Please retry.",
+          metadata: {
+            configured: Boolean(process.env.GEMINI_API_KEY),
+            query: cleanQuery,
+            intent: detectedIntent,
+            aiSummary: "",
+            sources: validWebResults.slice(0, 4),
+            web: validWebResults,
+            images: [],
+            videos: [],
+            news: validWebResults.filter(w => w.category === "news"),
+            peopleAlsoAsk: [],
+            relatedSearches: []
+          }
+        });
+        return safeEnd();
       }
 
       const verifiedSources = (isCurrentInfoRequest || isWebsiteRequest) ? validWebResults.slice(0, 4) : [];
@@ -1816,23 +2154,22 @@ MANDATORY INSTRUCTIONS:
         web: validWebResults,
         images: [],
         videos: [],
-        news: validWebResults.filter(w => w.category === 'news'),
+        news: validWebResults.filter(w => w.category === "news"),
         peopleAlsoAsk: [],
         relatedSearches: []
       };
 
-      if (!isCurrentInfoRequest && fullText && !fullText.includes("temporarily busy")) {
+      if (!isCurrentInfoRequest && fullText) {
         searchResponseCache.set(cacheKey, { data: finalPayload, timestamp: Date.now() });
       }
 
-      res.write(`data: ${JSON.stringify({ type: "done", metadata: finalPayload })}\n\n`);
-      res.end();
+      safeWrite({ type: "done", metadata: finalPayload });
+      return safeEnd();
     } catch (err: any) {
-      console.warn("Search streaming error:", err?.message);
-      if (!isAborted) {
-        res.write(`data: ${JSON.stringify({ type: "error", message: "Search service temporarily unavailable. Please retry." })}\n\n`);
-        res.end();
-      }
+      console.error("Search streaming error:", err?.message);
+      const classified = classifyAIError(err);
+      safeWrite({ type: "error", message: classified.message });
+      return safeEnd();
     }
   };
 
@@ -3030,6 +3367,19 @@ Return ONLY the prompt text.`
   // Serve static assets from public folder
   const publicPath = path.join(process.cwd(), "public");
   app.use(express.static(publicPath));
+
+  // Safe JSON 404 for unknown /api routes (prevents SPA HTML leaking into API callers)
+  app.use("/api", (_req, res) => {
+    res.status(404).json({ error: "API endpoint not found." });
+  });
+
+  // Safe JSON error handler for unexpected server exceptions (never leaks secrets)
+  app.use((err: any, _req: any, res: any, _next: any) => {
+    console.error("Unhandled Express error:", err?.message || err);
+    if (!res.headersSent) {
+      res.status(500).json({ error: "Internal server error. Please try again." });
+    }
+  });
 
   // --- VITE MIDDLEWARE SETUP ---
   if (process.env.NODE_ENV !== "production") {

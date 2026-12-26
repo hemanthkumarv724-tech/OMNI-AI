@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import {
   Search, Mic, Camera, Sparkles, ArrowRight, CornerDownLeft,
-  Upload, Languages, ScanSearch, FileText
+  Upload, Globe
 } from "lucide-react";
 import { SearchSettings, AppView } from "../types";
 import OmniSpiralLogo from "./OmniSpiralLogo";
@@ -22,16 +22,78 @@ export default function SearchHome({
   onNavigate
 }: SearchHomeProps) {
   const [query, setQuery] = useState("");
-  const [isAiMode, setIsAiMode] = useState(false);
+  const [isAiMode, setIsAiMode] = useState(true);
   const [suggestions, setSuggestions] = useState<string[]>([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [isListening, setIsListening] = useState(false);
   const [isDraggingFile, setIsDraggingFile] = useState(false);
+  const [clockOffsetMs, setClockOffsetMs] = useState(0);
+  const [currentTime, setCurrentTime] = useState<Date>(() => new Date());
+  const [activeTz, setActiveTz] = useState<string>("Asia/Kolkata");
 
   const suggestionsRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLTextAreaElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const recognitionRef = useRef<any>(null);
+
+  // Sync live clock with system time API (defaults to Asia/Kolkata)
+  useEffect(() => {
+    let active = true;
+    const syncClock = async () => {
+      try {
+        const start = Date.now();
+        const res = await fetch("/api/time");
+        if (!res.ok) return;
+        const text = await res.text();
+        if (!text) return;
+        const data = JSON.parse(text);
+        if (active && typeof data.timestamp === "number") {
+          const roundTrip = (Date.now() - start) / 2;
+          setClockOffsetMs(data.timestamp + roundTrip - Date.now());
+        }
+      } catch {
+        // Fall back silently to device clock
+      }
+    };
+    syncClock();
+    const resync = setInterval(syncClock, 240000);
+    return () => {
+      active = false;
+      clearInterval(resync);
+    };
+  }, []);
+
+  useEffect(() => {
+    const tick = () => setCurrentTime(new Date(Date.now() + clockOffsetMs));
+    tick();
+    const timer = setInterval(tick, 1000);
+    return () => clearInterval(timer);
+  }, [clockOffsetMs]);
+
+  const tzParam = activeTz === "local" ? undefined : activeTz;
+  let formattedDate = "";
+  let formattedTime = "";
+  let tzLabel = "IST";
+  try {
+    const dayName = new Intl.DateTimeFormat("en-US", { timeZone: tzParam, weekday: "long" }).format(currentTime);
+    const dd = new Intl.DateTimeFormat("en-GB", { timeZone: tzParam, day: "2-digit" }).format(currentTime);
+    const mm = new Intl.DateTimeFormat("en-GB", { timeZone: tzParam, month: "2-digit" }).format(currentTime);
+    const yyyy = new Intl.DateTimeFormat("en-GB", { timeZone: tzParam, year: "numeric" }).format(currentTime);
+    formattedDate = `${dayName}, ${dd}/${mm}/${yyyy}`;
+    formattedTime = new Intl.DateTimeFormat("en-US", {
+      timeZone: tzParam,
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hour12: true
+    }).format(currentTime);
+    const parts = new Intl.DateTimeFormat("en-US", { timeZone: tzParam, timeZoneName: "short" }).formatToParts(currentTime);
+    tzLabel = parts.find((p) => p.type === "timeZoneName")?.value || (activeTz === "local" ? "Local" : "IST");
+  } catch {
+    formattedDate = currentTime.toLocaleDateString();
+    formattedTime = currentTime.toLocaleTimeString();
+    tzLabel = "Local";
+  }
 
   // Setup Web Speech Recognition API
   useEffect(() => {
@@ -65,19 +127,44 @@ export default function SearchHome({
 
   // Real-time suggestions query debounce
   useEffect(() => {
-    if (!query.trim()) {
+    const clean = query.trim();
+    if (!clean) {
       setSuggestions([]);
       return;
     }
 
+    const controller = new AbortController();
     const delayDebounce = setTimeout(() => {
-      fetch(`/api/suggest?q=${encodeURIComponent(query)}`)
-        .then((res) => res.json())
-        .then((data) => setSuggestions(Array.isArray(data) ? data : []))
-        .catch((e) => console.error("Failed suggestions fetch", e));
+      fetch(`/api/suggest?q=${encodeURIComponent(clean)}`, {
+        signal: controller.signal
+      })
+        .then(async (res) => {
+          if (!res.ok) return [];
+          const text = await res.text();
+          if (!text) return [];
+          try {
+            const data = JSON.parse(text);
+            return Array.isArray(data) ? data : [];
+          } catch {
+            return [];
+          }
+        })
+        .then((data) => {
+          if (!controller.signal.aborted) {
+            setSuggestions(data);
+          }
+        })
+        .catch(() => {
+          if (!controller.signal.aborted) {
+            setSuggestions([]);
+          }
+        });
     }, 180);
 
-    return () => clearTimeout(delayDebounce);
+    return () => {
+      clearTimeout(delayDebounce);
+      controller.abort();
+    };
   }, [query]);
 
   const handleVoiceSearch = () => {
@@ -121,61 +208,6 @@ export default function SearchHome({
     onSearch(s, isAiMode ? "ai" : "web");
   };
 
-  const quickPrompts = [
-    {
-      label: "Translate Telugu",
-      action: () => {
-        if (onNavigate) {
-          onNavigate("translator", {
-            sourceText: "Swathi ela undhi",
-            sourceLang: "te",
-            targetLang: "en"
-          });
-        } else {
-          onSearch("Translate 'Swathi ela undhi' from Telugu to English", "ai");
-        }
-      }
-    },
-    {
-      label: "AI Hardware 2026",
-      action: () => onSearch("Summarize global AI hardware benchmarks 2026", "ai")
-    },
-    {
-      label: "Deep Research",
-      action: () => onSearch("Explain quantum error correction simply", "ai")
-    }
-  ];
-
-  const suiteCards = [
-    {
-      id: "translator",
-      title: "OMNI Translator",
-      description:
-        "Auto-detect and translate seamlessly across Telugu, Hindi, Tamil, English, Español, Français, Deutsch, and 日本語.",
-      cta: "Open Translator",
-      icon: Languages,
-      action: () => onNavigate?.("translator")
-    },
-    {
-      id: "vision",
-      title: "Visual Discovery",
-      description:
-        "Capture or upload any image to extract text, identify products, or inspect code directly from screenshots.",
-      cta: "Launch Vision",
-      icon: ScanSearch,
-      action: () => onTriggerLens()
-    },
-    {
-      id: "docs",
-      title: "Document Synthesis",
-      description:
-        "Upload PDFs, papers, or spreadsheets to generate structured summaries and verifiable inline citations.",
-      cta: "Upload File",
-      icon: FileText,
-      action: () => onNavigate?.("pdf-reader")
-    }
-  ];
-
   return (
     <div
       className="relative min-h-[calc(100vh-5rem)] w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col justify-between gap-12"
@@ -214,35 +246,43 @@ export default function SearchHome({
       )}
 
       {/* Main Focal Search Stage */}
-      <div className="flex-1 flex flex-col items-center justify-center gap-12 py-6 sm:py-10">
+      <div className="flex-1 flex flex-col items-center justify-center py-6 sm:py-10">
         <section
           aria-labelledby="hero-omni-title"
-          className="w-full max-w-3xl mx-auto flex flex-col items-center text-center gap-6"
+          className="w-full max-w-3xl mx-auto flex flex-col items-center text-center gap-7"
         >
-          {/* Brand Emblem & Wordmark */}
+          {/* Brand Emblem, Wordmark & Live Date/Clock */}
           <div className="flex flex-col items-center gap-4">
             <button
               type="button"
               onClick={() => searchInputRef.current?.focus()}
-              title="OMNI — Search. Ask. Create."
+              title="OMNI"
               className="inline-flex items-center justify-center w-20 h-20 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant hover:border-light-primary dark:hover:border-dark-primary transition-colors cursor-pointer"
             >
               <OmniSpiralLogo size={46} animated={true} theme={theme} />
             </button>
 
-            <div className="flex flex-col items-center gap-1">
+            <div className="flex flex-col items-center gap-2">
               <h1
                 id="hero-omni-title"
                 className="font-display font-bold text-4xl sm:text-[56px] sm:leading-[64px] tracking-tight text-light-on-surface dark:text-dark-on-surface text-balance"
               >
                 OMNI
               </h1>
-              <p className="font-title text-xl font-medium text-light-on-surface dark:text-dark-on-surface">
-                Search. Ask. Create.
-              </p>
-              <p className="font-body text-sm text-light-on-surface-variant dark:text-dark-on-surface-variant max-w-prose">
-                Your Intelligent Search &amp; Discovery Platform
-              </p>
+              <button
+                type="button"
+                onClick={() => setActiveTz((prev) => (prev === "Asia/Kolkata" ? "local" : "Asia/Kolkata"))}
+                title="Click to switch between IST and local device time"
+                id="home-live-clock"
+                className="inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 text-xs sm:text-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors cursor-pointer tabular-nums"
+              >
+                <span className="font-medium">{formattedDate}</span>
+                <span aria-hidden="true">·</span>
+                <span className="font-mono font-medium text-light-on-surface dark:text-dark-on-surface">
+                  {formattedTime}
+                </span>
+                <span className="text-[11px] font-medium opacity-80">{tzLabel}</span>
+              </button>
             </div>
           </div>
 
@@ -379,91 +419,41 @@ export default function SearchHome({
               </div>
             )}
 
-            {/* Quick Prompt Chips */}
+            {/* Minimal Direct Answer / Web Results Toggle */}
             <div
-              className="flex flex-wrap items-center justify-center gap-2"
+              className="inline-flex items-center gap-1 p-1 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant"
               role="group"
-              aria-label="Suggested prompts"
+              aria-label="Search mode"
             >
-              {quickPrompts.map((chip) => (
-                <button
-                  key={chip.label}
-                  type="button"
-                  onClick={chip.action}
-                  className="inline-flex items-center px-4 py-1.5 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant text-xs font-medium text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors cursor-pointer whitespace-nowrap"
-                >
-                  {chip.label}
-                </button>
-              ))}
+              <button
+                type="button"
+                onClick={() => setIsAiMode(true)}
+                aria-pressed={isAiMode}
+                id="btn-mode-direct-answer"
+                className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                  isAiMode
+                    ? "bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary"
+                    : "text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface"
+                }`}
+              >
+                <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Direct Answer</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsAiMode(false)}
+                aria-pressed={!isAiMode}
+                id="btn-mode-web-results"
+                className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                  !isAiMode
+                    ? "bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary"
+                    : "text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface"
+                }`}
+              >
+                <Globe className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Web Results</span>
+              </button>
             </div>
-          </div>
-
-          {/* Primary Monochrome CTA */}
-          <div className="flex flex-wrap items-center justify-center gap-4 pt-1">
-            <button
-              type="button"
-              onClick={() => onNavigate?.("ai-tools")}
-              id="btn-explore-ai-tools"
-              className="inline-flex items-center justify-center gap-2 px-6 py-2.5 min-h-11 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:bg-light-secondary dark:hover:bg-dark-secondary active:scale-95 text-sm font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary whitespace-nowrap"
-            >
-              <span>Explore AI Tools</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
-          </div>
-        </section>
-
-        {/* OMNI Intelligent Suite Section */}
-        <section
-          id="ai-tools"
-          aria-labelledby="suite-heading"
-          className="w-full flex flex-col gap-6 pt-8 border-t border-light-outline-variant dark:border-dark-outline-variant"
-        >
-          <div className="flex flex-col gap-1">
-            <h2
-              id="suite-heading"
-              className="font-display text-2xl font-semibold tracking-tight text-light-on-surface dark:text-dark-on-surface"
-            >
-              OMNI Intelligent Suite
-            </h2>
-            <p className="font-body text-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-              Focused tools built into the search engine for translation, visual analysis, and synthesis.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch">
-            {suiteCards.map((card) => {
-              const Icon = card.icon;
-              return (
-                <article
-                  key={card.id}
-                  className="h-full p-6 rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant flex flex-col justify-between gap-6"
-                >
-                  <div className="flex flex-col gap-2">
-                    <header className="flex items-center justify-between gap-2">
-                      <h3 className="font-title text-xl font-medium text-light-on-surface dark:text-dark-on-surface">
-                        {card.title}
-                      </h3>
-                      <Icon
-                        className="w-5 h-5 text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0"
-                        aria-hidden="true"
-                      />
-                    </header>
-                    <p className="font-body text-sm text-light-on-surface-variant dark:text-dark-on-surface-variant leading-relaxed">
-                      {card.description}
-                    </p>
-                  </div>
-                  <footer>
-                    <button
-                      type="button"
-                      onClick={card.action}
-                      className="inline-flex items-center justify-center gap-2 px-4 py-2 min-h-10 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:bg-light-secondary dark:hover:bg-dark-secondary text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap"
-                    >
-                      {card.cta}
-                    </button>
-                  </footer>
-                </article>
-              );
-            })}
           </div>
         </section>
       </div>

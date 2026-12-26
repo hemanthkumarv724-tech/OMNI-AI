@@ -323,6 +323,27 @@
           "timestamp": "2026-12-25T07:59:09.212Z"
         }
       ]
+    },
+    "conv-f86c5dd3": {
+      "id": "conv-f86c5dd3",
+      "title": "Reply in one short sentence: w...",
+      "userEmail": "guest",
+      "createdAt": "2026-12-26T04:34:28.236Z",
+      "updatedAt": "2026-12-26T04:34:29.092Z",
+      "messages": [
+        {
+          "id": "20ccd046-989a-4e7d-82bc-80cf375f6e9d",
+          "role": "user",
+          "content": "Reply in one short sentence: what is HTTP?",
+          "timestamp": "2026-12-26T04:34:28.236Z"
+        },
+        {
+          "id": "a2489e2c-2b61-44fe-8f2b-135476b9280c",
+          "role": "model",
+          "content": "HTTP is the underlying protocol used to transmit hypermedia documents, such as HTML, across the World Wide Web.",
+          "timestamp": "2026-12-26T04:34:29.092Z"
+        }
+      ]
     }
   },
   "settings": {}

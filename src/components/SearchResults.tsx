@@ -6,6 +6,7 @@ import {
 } from "lucide-react";
 import { WebResult, ImageResult, VideoResult, SearchSettings, BookmarkItem } from "../types";
 import OmniSpiralLoader from "./OmniSpiralLoader";
+import LiveDateWeatherCard, { isLiveDateOrWeatherQuery } from "./LiveDateWeatherCard";
 
 interface SearchResultsProps {
   query: string;
@@ -56,20 +57,109 @@ export default function SearchResults({
   const [suggestions, setSuggestions] = useState<string[]>([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [isListening, setIsListening] = useState(false);
+  const [webTabResults, setWebTabResults] = useState<WebResult[]>([]);
+  const [webStatus, setWebStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
+  const [webError, setWebError] = useState<string | null>(null);
+  const [webFetchedFor, setWebFetchedFor] = useState<string>("");
+  const webAbortRef = useRef<AbortController | null>(null);
   const suggestionsRef = useRef<HTMLDivElement>(null);
   const recognitionRef = useRef<any>(null);
 
+  const fetchIndependentWebResults = async (targetQuery: string) => {
+    const clean = targetQuery.trim();
+    if (!clean) return;
+
+    if (webAbortRef.current) {
+      webAbortRef.current.abort();
+    }
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), 15000);
+    webAbortRef.current = controller;
+
+    setWebStatus("loading");
+    setWebError(null);
+    setWebFetchedFor(clean);
+
+    try {
+      const res = await fetch(`/api/web-search?q=${encodeURIComponent(clean)}`, {
+        signal: controller.signal
+      });
+      const raw = await res.text();
+      let data: any = {};
+      try {
+        data = raw ? JSON.parse(raw) : {};
+      } catch {
+        data = {};
+      }
+      if (webAbortRef.current !== controller) return;
+
+      if (!res.ok) {
+        setWebTabResults([]);
+        setWebStatus("error");
+        setWebError(data?.error || "Unable to load web results. Please retry.");
+        return;
+      }
+
+      const items: WebResult[] = Array.isArray(data?.results) ? data.results : [];
+      setWebTabResults(items);
+      setWebStatus("success");
+    } catch (err: any) {
+      if (err?.name === "AbortError") {
+        if (webAbortRef.current === controller) {
+          setWebStatus("error");
+          setWebError("Web search timed out. Please retry.");
+        }
+        return;
+      }
+      if (webAbortRef.current === controller) {
+        const offline = typeof navigator !== "undefined" && navigator.onLine === false;
+        setWebStatus("error");
+        setWebError(
+          offline
+            ? "Network unavailable. Check your internet connection and retry."
+            : "Unable to load web results right now. Please retry."
+        );
+      }
+    } finally {
+      window.clearTimeout(timer);
+    }
+  };
+
+  useEffect(() => {
+    return () => {
+      if (webAbortRef.current) webAbortRef.current.abort();
+    };
+  }, []);
+
   useEffect(() => {
     setEditableQuery(query);
+    setWebTabResults([]);
+    setWebStatus("idle");
+    setWebError(null);
+    setWebFetchedFor("");
     const isWeb =
       /\b(websites?|links?|urls?|sources?|online resources?|find sites?|web pages?|portal)\b/i.test(query) ||
       results.intent === "web_request";
-    if (isWeb && (results.web?.length || 0) > 0) {
+    if (isWeb) {
       setActiveTab("web");
     } else {
       setActiveTab("answer");
     }
-  }, [query, results.intent, results.web?.length]);
+  }, [query]);
+
+  useEffect(() => {
+    if (Array.isArray(results.web) && results.web.length > 0) {
+      setWebTabResults(results.web);
+      setWebStatus("success");
+      setWebFetchedFor(query.trim());
+    }
+  }, [results.web, query]);
+
+  useEffect(() => {
+    if (activeTab === "web" && query.trim() && webFetchedFor !== query.trim() && webStatus === "idle") {
+      fetchIndependentWebResults(query);
+    }
+  }, [activeTab, query, webFetchedFor, webStatus]);
 
   useEffect(() => {
     const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
@@ -98,21 +188,42 @@ export default function SearchResults({
   }, []);
 
   useEffect(() => {
-    if (!editableQuery.trim()) {
+    const clean = editableQuery.trim();
+    if (!clean) {
       setSuggestions([]);
       return;
     }
+    const controller = new AbortController();
     const timer = setTimeout(() => {
-      fetch(`/api/suggest?q=${encodeURIComponent(editableQuery)}`)
+      fetch(`/api/suggest?q=${encodeURIComponent(clean)}`, {
+        signal: controller.signal
+      })
         .then(async res => {
           if (!res.ok) return [];
-          const data = await res.json();
-          return Array.isArray(data) ? data : [];
+          const text = await res.text();
+          if (!text) return [];
+          try {
+            const data = JSON.parse(text);
+            return Array.isArray(data) ? data : [];
+          } catch {
+            return [];
+          }
         })
-        .then(data => setSuggestions(data))
-        .catch(() => setSuggestions([]));
+        .then(data => {
+          if (!controller.signal.aborted) {
+            setSuggestions(data);
+          }
+        })
+        .catch(() => {
+          if (!controller.signal.aborted) {
+            setSuggestions([]);
+          }
+        });
     }, 200);
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
   }, [editableQuery]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
@@ -301,7 +412,7 @@ export default function SearchResults({
     });
   };
 
-  const webResults = Array.isArray(results.web) ? results.web : [];
+  const webResults = webTabResults.length > 0 ? webTabResults : (Array.isArray(results.web) ? results.web : []);
   const sources = Array.isArray(results.sources) ? results.sources : [];
 
   return (
@@ -477,6 +588,10 @@ export default function SearchResults({
               )}
             </div>
 
+            {isLiveDateOrWeatherQuery(query) && (
+              <LiveDateWeatherCard query={query} />
+            )}
+
             {aiLoading ? (
               <div className="py-8 flex items-center justify-center">
                 <OmniSpiralLoader theme={theme} />
@@ -569,7 +684,25 @@ export default function SearchResults({
       {/* Web Results Tab */}
       {activeTab === "web" && (
         <div className="space-y-4 text-left">
-          {webResults.length > 0 ? (
+          {webStatus === "loading" ? (
+            <div className="py-16 rounded-xl border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low flex items-center justify-center">
+              <OmniSpiralLoader theme={theme} />
+            </div>
+          ) : webStatus === "error" ? (
+            <div className="py-12 text-center rounded-xl border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low p-8 space-y-3">
+              <div className="flex items-center justify-center gap-2 text-light-error dark:text-dark-error">
+                <AlertCircle className="w-4 h-4 shrink-0" />
+                <span className="text-sm font-medium">{webError || "Unable to load web results. Please retry."}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => fetchIndependentWebResults(query)}
+                className="px-5 py-2 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:bg-light-secondary dark:hover:bg-dark-secondary text-xs font-semibold cursor-pointer transition-colors"
+              >
+                Retry Search
+              </button>
+            </div>
+          ) : webResults.length > 0 ? (
             webResults.map((item, idx) => (
               <article
                 key={item.id || idx}

@@ -31,7 +31,7 @@ export default function SavedView({ theme, onNavigate, onSelectSearch }: SavedVi
     fetch("/api/bookmarks", {
       headers: token ? { "Authorization": `Bearer ${token}` } : {}
     })
-      .then(res => res.json())
+      .then(async res => (res.ok ? res.json() : []))
       .then(data => {
         if (Array.isArray(data)) {
           setItems(data);
@@ -46,7 +46,7 @@ export default function SavedView({ theme, onNavigate, onSelectSearch }: SavedVi
 
   const loadFolders = () => {
     fetch("/api/folders")
-      .then(res => res.json())
+      .then(async res => (res.ok ? res.json() : []))
       .then(data => {
         if (Array.isArray(data)) {
           const seen = new Set<string>();

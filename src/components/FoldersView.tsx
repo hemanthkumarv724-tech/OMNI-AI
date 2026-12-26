@@ -93,7 +93,7 @@ export default function FoldersView({ theme, onSelectSearch, onNavigate }: Folde
 
   const loadFolders = () => {
     fetch("/api/folders")
-      .then(res => res.json())
+      .then(async res => (res.ok ? res.json() : []))
       .then(data => {
         if (Array.isArray(data)) {
           // Strict deduplication by normalized folder name
@@ -118,7 +118,7 @@ export default function FoldersView({ theme, onSelectSearch, onNavigate }: Folde
   const loadFolderItems = (folderId: string) => {
     setItemsLoading(true);
     fetch(`/api/folders/${folderId}/items`)
-      .then(res => res.json())
+      .then(async res => (res.ok ? res.json() : null))
       .then(data => {
         if (data && Array.isArray(data.items)) {
           setFolderItems(data.items);

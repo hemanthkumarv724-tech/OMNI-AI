@@ -88,7 +88,13 @@ export default function ImageGeneratorView({ theme }: ImageGeneratorViewProps) {
         })
       });
 
-      const data = await res.json();
+      const raw = await res.text();
+      let data: any = {};
+      try {
+        data = raw ? JSON.parse(raw) : {};
+      } catch {
+        data = {};
+      }
       if (res.ok && data.imageUrl) {
         setCurrentImage(data);
         setHistory(prev => [data, ...prev].slice(0, 8));

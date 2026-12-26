@@ -47,15 +47,24 @@ export default function App() {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
   const [searchMode, setSearchMode] = useState<'web' | 'ai'>('web');
-  const [results, setResults] = useState<{ web: WebResult[]; images: ImageResult[]; videos: VideoResult[] }>({
+  const [results, setResults] = useState<{
+    web: WebResult[];
+    images: ImageResult[];
+    videos: VideoResult[];
+    intent?: "direct_answer" | "web_request" | "current_info";
+    sources?: WebResult[];
+  }>({
     web: [],
     images: [],
-    videos: []
+    videos: [],
+    sources: []
   });
   const [aiAnswer, setAiAnswer] = useState("");
   const [aiLoading, setAiLoading] = useState(false);
+  const [searchStatus, setSearchStatus] = useState<'idle' | 'loading' | 'success' | 'error' | 'cancelled'>('idle');
   const [searchError, setSearchError] = useState<string | null>(null);
   const searchAbortRef = useRef<AbortController | null>(null);
+  const activeQueryRef = useRef<string>("");
 
   // Chat thread states (for follow-ups)
   const [chatHistory, setChatHistory] = useState<ChatMessage[]>([]);
@@ -381,35 +390,61 @@ export default function App() {
     window.history.replaceState(null, '', '/login');
   };
 
-  // Perform ultra-fast search queries with request cancellation & progressive streaming
-  const handleSearch = async (query: string, mode: 'web' | 'ai', imageBase64?: string) => {
+  // Perform search queries with full request lifecycle (idle/loading/success/error/cancelled), cancellation & streaming
+  const handleSearch = async (query: string, mode: 'web' | 'ai', imageBase64?: string, isRetry = false) => {
     const clean = query.trim();
     if (!clean) return;
 
-    // Prevent accidental duplicate submissions while the same request is in-flight
-    if (aiLoading && searchQuery === clean) return;
+    // Prevent accidental duplicate submissions while the same request is in-flight (unless explicitly retrying)
+    if (!isRetry && searchStatus === 'loading' && activeQueryRef.current === clean && searchMode === mode) return;
 
-    // 1. Immediately cancel any obsolete in-flight searches
+    // 1. Cancel any previous in-flight search
     if (searchAbortRef.current) {
       searchAbortRef.current.abort();
     }
     const abortController = new AbortController();
+    let timedOut = false;
+    const timeoutId = window.setTimeout(() => {
+      timedOut = true;
+      abortController.abort();
+    }, 30000);
     searchAbortRef.current = abortController;
+    activeQueryRef.current = clean;
 
+    // Clear old state immediately so stale results/errors never bleed into the new query
     setSearchQuery(clean);
     setSearchMode(mode);
-    setAiLoading(true);
+    setResults({ web: [], images: [], videos: [], sources: [] });
     setAiAnswer("");
     setSearchError(null);
-    setChatHistory([]); // Reset thread for new query
+    setSearchStatus('loading');
+    setAiLoading(true);
+    setChatHistory([]);
     setActiveView('results');
+
+    // Quick offline detection
+    if (typeof navigator !== "undefined" && navigator.onLine === false) {
+      window.clearTimeout(timeoutId);
+      setAiLoading(false);
+      setSearchStatus('error');
+      setSearchError("Network unavailable. Check your internet connection and retry.");
+      return;
+    }
+
+    const userTz = (() => {
+      try {
+        return Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Kolkata";
+      } catch {
+        return "Asia/Kolkata";
+      }
+    })();
 
     // Asynchronously record search in permanent history for authenticated users
     const token = localStorage.getItem("search_token");
     if (settings.trackingEnabled && user && !user.isGuest && token) {
       fetch("/api/history", {
         method: "POST",
-        headers: { 
+        headers: {
           "Content-Type": "application/json",
           "Authorization": `Bearer ${token}`
         },
@@ -421,20 +456,72 @@ export default function App() {
       }).catch(e => console.error(e));
     }
 
+    const encodedQ = encodeURIComponent(clean);
+    const encodedTz = encodeURIComponent(userTz);
+    let hasReceivedFirstToken = false;
+    let streamErrorMsg: string | null = null;
+    let streamSucceeded = false;
+
     try {
-      // 2. Ultra-Fast Search with Streaming Support (/api/search/stream)
-      const streamRes = await fetch(`/api/search/stream?q=${encodeURIComponent(clean)}`, {
+      // 2. Streaming Search (/api/search/stream)
+      const streamRes = await fetch(`/api/search/stream?q=${encodedQ}&tz=${encodedTz}`, {
         signal: abortController.signal
       });
 
-      if (!streamRes.ok || !streamRes.body) {
-        throw new Error("Stream endpoint unavailable");
+      const contentType = streamRes.headers.get("content-type") || "";
+      if (!streamRes.ok || !streamRes.body || !contentType.includes("text/event-stream")) {
+        let serverErr = "Stream endpoint unavailable";
+        try {
+          const text = await streamRes.text();
+          const parsed = text ? JSON.parse(text) : null;
+          if (parsed?.error || parsed?.message) serverErr = parsed.error || parsed.message;
+        } catch {
+          // fall through to non-stream fallback
+        }
+        throw new Error(serverErr);
       }
 
       const reader = streamRes.body.getReader();
       const decoder = new TextDecoder();
       let buffer = "";
-      let hasReceivedFirstToken = false;
+
+      const processEventBlock = (eventStr: string) => {
+        const trimmed = eventStr.trim();
+        if (!trimmed.startsWith("data: ")) return;
+        const jsonStr = trimmed.slice(6);
+        try {
+          const event = JSON.parse(jsonStr);
+          if (searchAbortRef.current !== abortController) return;
+
+          if (event.type === "chunk" && event.text) {
+            if (!hasReceivedFirstToken) {
+              hasReceivedFirstToken = true;
+              setAiLoading(false);
+              setSearchStatus('success');
+            }
+            setAiAnswer(prev => prev + event.text);
+          } else if (event.type === "done" && event.metadata) {
+            streamSucceeded = true;
+            setResults(event.metadata);
+            if (!hasReceivedFirstToken && event.metadata.aiSummary) {
+              hasReceivedFirstToken = true;
+              setAiAnswer(event.metadata.aiSummary);
+            }
+            setSearchStatus('success');
+            setAiLoading(false);
+          } else if (event.type === "error") {
+            streamErrorMsg = event.message || "Search service is temporarily unavailable. Please retry.";
+            if (event.metadata) {
+              setResults(event.metadata);
+            }
+            setSearchError(streamErrorMsg);
+            setSearchStatus('error');
+            setAiLoading(false);
+          }
+        } catch (err) {
+          console.error("Error parsing stream chunk:", err);
+        }
+      };
 
       while (true) {
         const { value, done } = await reader.read();
@@ -443,59 +530,94 @@ export default function App() {
         buffer += decoder.decode(value, { stream: true });
         const events = buffer.split("\n\n");
         buffer = events.pop() || "";
-
         for (const eventStr of events) {
-          const trimmed = eventStr.trim();
-          if (!trimmed.startsWith("data: ")) continue;
-          const jsonStr = trimmed.slice(6);
-          try {
-            const event = JSON.parse(jsonStr);
-
-            if (event.type === "chunk" && event.text) {
-              if (!hasReceivedFirstToken) {
-                hasReceivedFirstToken = true;
-                setAiLoading(false); // First token arrived! Immediately hide loading indicator and stream response!
-              }
-              setAiAnswer(prev => prev + event.text);
-            } else if (event.type === "done" && event.metadata) {
-              setResults(event.metadata);
-              if (!hasReceivedFirstToken && event.metadata.aiSummary) {
-                setAiAnswer(event.metadata.aiSummary);
-              }
-            } else if (event.type === "error") {
-              setSearchError(event.message || "Search service is temporarily busy.");
-            }
-          } catch (err) {
-            console.error("Error parsing stream chunk:", err);
-          }
+          processEventBlock(eventStr);
         }
       }
+      if (buffer.trim()) {
+        processEventBlock(buffer);
+      }
+
+      // If stream ended silently with zero tokens and no explicit error, trigger non-stream fallback
+      if (!hasReceivedFirstToken && !streamErrorMsg && !streamSucceeded) {
+        throw new Error("Empty stream response");
+      }
     } catch (e: any) {
-      if (e.name === "AbortError") {
-        // Request was cancelled intentionally by a new query submission
+      if (e?.name === "AbortError") {
+        if (timedOut && searchAbortRef.current === abortController) {
+          setSearchStatus('error');
+          setSearchError("Search request timed out. Please retry.");
+          setAiLoading(false);
+        } else if (searchAbortRef.current === abortController) {
+          setSearchStatus('cancelled');
+          setAiLoading(false);
+        }
         return;
       }
-      console.warn("Streaming connection fallback:", e?.message);
 
-      // Fast non-streaming fallback
+      // If this request was replaced by a newer search, ignore
+      if (searchAbortRef.current !== abortController) return;
+
+      console.warn("Streaming search fallback:", e?.message);
+
+      // 3. Non-streaming fallback (/api/search)
       try {
-        const fallbackRes = await fetch(`/api/search?q=${encodeURIComponent(clean)}`, {
+        const fallbackRes = await fetch(`/api/search?q=${encodedQ}&tz=${encodedTz}`, {
           signal: abortController.signal
         });
-        const fallbackData = await fallbackRes.json();
+        const rawText = await fallbackRes.text();
+        let fallbackData: any = null;
+        try {
+          fallbackData = rawText ? JSON.parse(rawText) : null;
+        } catch {
+          fallbackData = null;
+        }
+
+        if (searchAbortRef.current !== abortController) return;
+
+        if (!fallbackRes.ok || !fallbackData) {
+          setSearchStatus('error');
+          setSearchError(
+            fallbackData?.error ||
+            fallbackData?.message ||
+            "Search service is temporarily unavailable. Please retry."
+          );
+          return;
+        }
+
         setResults(fallbackData);
         if (fallbackData.aiSummary) {
           setAiAnswer(fallbackData.aiSummary);
+          setSearchError(null);
+          setSearchStatus('success');
+        } else if (fallbackData.error) {
+          setSearchStatus('error');
+          setSearchError(fallbackData.error);
         } else {
+          setSearchStatus('error');
           setSearchError("No response received for this query. Please retry.");
         }
       } catch (fallbackErr: any) {
-        if (fallbackErr.name !== "AbortError") {
+        if (fallbackErr?.name === "AbortError") {
+          if (timedOut && searchAbortRef.current === abortController) {
+            setSearchStatus('error');
+            setSearchError("Search request timed out. Please retry.");
+          }
+          return;
+        }
+        if (searchAbortRef.current === abortController) {
           console.error("Search execution fallback error:", fallbackErr);
-          setSearchError("Search service is temporarily unavailable. Please retry.");
+          const isOffline = typeof navigator !== "undefined" && navigator.onLine === false;
+          setSearchStatus('error');
+          setSearchError(
+            isOffline
+              ? "Network unavailable. Check your internet connection and retry."
+              : "Search service is temporarily unavailable. Please retry."
+          );
         }
       }
     } finally {
+      window.clearTimeout(timeoutId);
       if (searchAbortRef.current === abortController) {
         setAiLoading(false);
       }
@@ -526,18 +648,36 @@ export default function App() {
           history: updatedHistory
         })
       });
-      const aiData = await aiRes.json();
+      const rawText = await aiRes.text();
+      let aiData: any = {};
+      if (rawText) {
+        try {
+          aiData = JSON.parse(rawText);
+        } catch {
+          aiData = {};
+        }
+      }
+      if (!aiRes.ok) {
+        throw new Error(aiData.error || aiData.message || "Unable to fetch follow-up answer.");
+      }
 
       const modelMsg: ChatMessage = {
         id: "chat-msg-model-" + Math.random().toString(36).substring(2),
         role: "model",
-        content: aiData.answer,
+        content: aiData.answer || "No response was returned. Please retry.",
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
       };
 
       setChatHistory(prev => [...prev, modelMsg]);
-    } catch (e) {
+    } catch (e: any) {
       console.error(e);
+      const errMsg: ChatMessage = {
+        id: "chat-msg-error-" + Math.random().toString(36).substring(2),
+        role: "model",
+        content: e?.message || "Unable to complete the follow-up request. Please retry.",
+        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      };
+      setChatHistory(prev => [...prev, errMsg]);
     } finally {
       setChatLoading(false);
     }
@@ -729,7 +869,7 @@ export default function App() {
                 aiAnswer={aiAnswer}
                 aiLoading={aiLoading}
                 searchError={searchError}
-                onRetry={() => handleSearch(searchQuery, searchMode)}
+                onRetry={() => handleSearch(searchQuery, searchMode, undefined, true)}
                 onBookmark={handleBookmark}
                 savedBookmarks={savedBookmarks}
                 settings={settings}

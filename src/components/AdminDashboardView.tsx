@@ -29,11 +29,11 @@ export default function AdminDashboardView({ theme }: AdminDashboardViewProps) {
   const fetchStats = () => {
     setLoading(true);
     Promise.all([
-      fetch("/api/admin/stats").then(r => r.json()).catch(() => null),
-      fetch("/api/status").then(r => r.json()).catch(() => null)
+      fetch("/api/admin/stats").then(async r => (r.ok ? r.json() : null)).catch(() => null),
+      fetch("/api/status").then(async r => (r.ok ? r.json() : null)).catch(() => null)
     ]).then(([statsData, statusData]) => {
-      if (statsData) setStats(statsData);
-      if (statusData) setStatus(statusData);
+      if (statsData && typeof statsData === "object") setStats(statsData);
+      if (statusData && typeof statusData === "object") setStatus(statusData);
     }).finally(() => setLoading(false));
   };
 

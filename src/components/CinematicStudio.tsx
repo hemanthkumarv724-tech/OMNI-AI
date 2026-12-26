@@ -43,7 +43,7 @@ export default function CinematicStudio({ theme, onNavigateFolders }: CinematicS
   // Load cinematic history on mount
   useEffect(() => {
     fetch("/api/image/cinematic")
-      .then(res => res.json())
+      .then(async res => (res.ok ? res.json() : []))
       .then(data => {
         if (Array.isArray(data)) {
           setHistory(data);
