@@ -216,40 +216,74 @@ function getAIClient(): GoogleGenAI {
   return aiClient;
 }
 
-function classifyAIError(err: any): { status: number; message: string } {
+type DiagnosticCategory =
+  | "configuration"
+  | "rate_limit"
+  | "authentication"
+  | "timeout"
+  | "provider_unavailable"
+  | "internal_error";
+
+function createRequestId(): string {
+  return crypto.randomUUID();
+}
+
+function logDiagnostic(entry: {
+  requestId: string;
+  endpoint: string;
+  status: number;
+  category: DiagnosticCategory;
+  provider: string;
+  stage: string;
+  message: string;
+}) {
+  console.error(JSON.stringify({
+    level: "error",
+    ...entry,
+    timestamp: new Date().toISOString()
+  }));
+}
+
+function classifyAIError(err: any): { status: number; category: DiagnosticCategory; message: string } {
   const raw = String(err?.message || "");
   if (!process.env.GEMINI_API_KEY || /GEMINI_API_KEY.*missing/i.test(raw)) {
     return {
       status: 503,
-      message: "AI search provider is not configured on the server. Missing GEMINI_API_KEY."
+      category: "configuration",
+      message: "AI search provider is not configured on the server. Set GEMINI_API_KEY in deployment environment variables."
     };
   }
   if (/429|quota|rate.?limit|RESOURCE_EXHAUSTED/i.test(raw)) {
     return {
       status: 429,
+      category: "rate_limit",
       message: "AI search provider rate limit or quota reached. Please wait a moment and retry."
     };
   }
   if (/401|403|API.?KEY.?INVALID|PERMISSION_DENIED|UNAUTHENTICATED/i.test(raw)) {
     return {
       status: 502,
-      message: "AI search provider authentication failed. Please verify the server API key configuration."
+      category: "authentication",
+      message: "AI search provider authentication failed. Please verify the server GEMINI_API_KEY configuration."
     };
   }
   if (/timed? out|ETIMEDOUT|ABORT/i.test(raw)) {
     return {
       status: 504,
+      category: "timeout",
       message: "AI search request timed out. Please retry."
     };
   }
   if (/ENOTFOUND|ECONNRESET|ECONNREFUSED|fetch failed|network/i.test(raw)) {
     return {
       status: 503,
+      category: "provider_unavailable",
       message: "Unable to reach the AI search provider right now. Please retry."
     };
   }
   return {
     status: 502,
+    category: "internal_error",
     message: "Search service is temporarily unavailable. Please retry."
   };
 }
@@ -2107,6 +2141,7 @@ MANDATORY INSTRUCTIONS:
     res.json({
       ok: true,
       service: "omni-backend",
+      runtime: isServerlessRuntime ? "vercel-serverless" : "node-server",
       geminiConfigured: Boolean(process.env.GEMINI_API_KEY),
       webSearch: "connected",
       timestamp: new Date().toISOString()
@@ -2115,23 +2150,42 @@ MANDATORY INSTRUCTIONS:
 
   // --- Independent Real Web Results Endpoint (/api/web-search) ---
   app.get("/api/web-search", async (req, res) => {
+    const requestId = createRequestId();
+    res.setHeader("X-Request-Id", requestId);
     const query = ((req.query.q as string) || (req.query.query as string) || "").trim();
     if (!query) {
-      return res.status(400).json({ error: "Missing search query", results: [] });
+      return res.status(400).json({ error: "Missing search query", results: [], requestId });
     }
     try {
       const results = await fetchWebResults(query);
       return res.json({
         configured: true,
+        requestId,
         query,
         results,
         count: results.length,
         timestamp: new Date().toISOString()
       });
     } catch (err: any) {
-      console.error("Web search endpoint error:", err?.message);
+      const msg = String(err?.message || "");
+      const category: DiagnosticCategory = /timeout|abort/i.test(msg)
+        ? "timeout"
+        : /429|rate.?limit/i.test(msg)
+        ? "rate_limit"
+        : "provider_unavailable";
+      logDiagnostic({
+        requestId,
+        endpoint: "/api/web-search",
+        status: 502,
+        category,
+        provider: "web-search-multi",
+        stage: "fetch_web_results",
+        message: msg || "Web search provider failure"
+      });
       return res.status(502).json({
         configured: true,
+        requestId,
+        category,
         error: "Unable to retrieve web search results right now. Please retry.",
         results: []
       });
@@ -2140,12 +2194,15 @@ MANDATORY INSTRUCTIONS:
 
   // --- Core Real Search Provider Engine (Ultra-Fast with Smart Caching) ---
   const handleSearchSynthesis = async (req: any, res: any) => {
+    const requestId = createRequestId();
+    res.setHeader("X-Request-Id", requestId);
     const query = (req.method === 'POST' ? req.body?.query : (req.query.q || req.query.query)) || "";
     const cleanQuery = String(query).trim();
 
     if (!cleanQuery) {
       return res.status(400).json({
         configured: true,
+        requestId,
         error: "Please enter a search query.",
         web: [],
         images: [],
@@ -2216,30 +2273,49 @@ MANDATORY INSTRUCTIONS:
 
       // 3. Synthesize AI Response with fast Interactions API
       let aiSummary = "";
-      let aiError: { status: number; message: string } | null = null;
+      let aiError: { status: number; category: DiagnosticCategory; message: string } | null = null;
       let verifiedSources: any[] = [];
 
       if (!process.env.GEMINI_API_KEY) {
         aiError = {
           status: 503,
-          message: "AI search provider is not configured on the server. Missing GEMINI_API_KEY."
+          category: "configuration",
+          message: "AI search provider is not configured on the server. Set GEMINI_API_KEY in deployment environment variables."
         };
+        logDiagnostic({
+          requestId,
+          endpoint: "/api/search",
+          status: 503,
+          category: "configuration",
+          provider: "gemini",
+          stage: "env_check",
+          message: "GEMINI_API_KEY is not set"
+        });
       } else {
         try {
           const topSnippets = validWebResults.slice(0, 6).map(r => `[${r.siteName}] ${r.title} (${r.url}): ${r.snippet}`).join("\n\n");
           const prompt = buildSearchPrompt(cleanQuery, detectedIntent, topSnippets);
           aiSummary = await runFastInteraction({ input: prompt, timeoutMs: 20000, retries: 1 });
         } catch (geminiErr: any) {
-          console.error("Search AI summary generation error:", geminiErr?.message);
           aiError = classifyAIError(geminiErr);
+          logDiagnostic({
+            requestId,
+            endpoint: "/api/search",
+            status: aiError.status,
+            category: aiError.category,
+            provider: "gemini",
+            stage: "ai_synthesis",
+            message: geminiErr?.message || aiError.message
+          });
         }
       }
 
       if (!aiSummary && aiError) {
         if (validWebResults.length > 0) {
-          // Provide real verified source snippets clearly without fabricating an AI answer
           return res.json({
-            configured: process.env.GEMINI_API_KEY ? true : false,
+            configured: Boolean(process.env.GEMINI_API_KEY),
+            requestId,
+            category: aiError.category,
             query: cleanQuery,
             intent: detectedIntent,
             aiSummary: "",
@@ -2255,6 +2331,8 @@ MANDATORY INSTRUCTIONS:
         }
         return res.status(aiError.status).json({
           configured: Boolean(process.env.GEMINI_API_KEY),
+          requestId,
+          category: aiError.category,
           error: aiError.message,
           query: cleanQuery,
           web: [],
@@ -2290,10 +2368,20 @@ MANDATORY INSTRUCTIONS:
 
       return res.json(responsePayload);
     } catch (err: any) {
-      console.error("Search provider execution error:", err?.message);
       const classified = classifyAIError(err);
+      logDiagnostic({
+        requestId,
+        endpoint: "/api/search",
+        status: classified.status,
+        category: classified.category,
+        provider: "omni-search",
+        stage: "unhandled_exception",
+        message: err?.message || classified.message
+      });
       return res.status(classified.status).json({
         configured: Boolean(process.env.GEMINI_API_KEY),
+        requestId,
+        category: classified.category,
         error: classified.message,
         web: [],
         images: [],
@@ -2307,6 +2395,8 @@ MANDATORY INSTRUCTIONS:
 
   // --- Real-Time Streaming Search SSE Endpoint (/api/search/stream) ---
   const handleSearchStream = async (req: any, res: any) => {
+    const requestId = createRequestId();
+    res.setHeader("X-Request-Id", requestId);
     const query = (req.query.q as string) || (req.query.query as string) || "";
     const cleanQuery = query.trim();
 
@@ -2426,7 +2516,16 @@ MANDATORY INSTRUCTIONS:
       let aiErrorMsg: string | null = null;
 
       if (!process.env.GEMINI_API_KEY) {
-        aiErrorMsg = "AI search provider is not configured on the server. Missing GEMINI_API_KEY.";
+        aiErrorMsg = "AI search provider is not configured on the server. Set GEMINI_API_KEY in deployment environment variables.";
+        logDiagnostic({
+          requestId,
+          endpoint: "/api/search/stream",
+          status: 503,
+          category: "configuration",
+          provider: "gemini",
+          stage: "env_check",
+          message: "GEMINI_API_KEY is not set"
+        });
       } else {
         try {
           const stream = await runFastInteractionStream({ input: prompt, timeoutMs: 20000 });
@@ -2439,9 +2538,17 @@ MANDATORY INSTRUCTIONS:
             }
           }
         } catch (streamErr: any) {
-          console.warn("Stream generation error, attempting non-stream fallback:", streamErr?.message);
           const classified = classifyAIError(streamErr);
-          if (classified.status === 429 || classified.status === 503 || /authentication/i.test(classified.message)) {
+          logDiagnostic({
+            requestId,
+            endpoint: "/api/search/stream",
+            status: classified.status,
+            category: classified.category,
+            provider: "gemini",
+            stage: "stream_generation",
+            message: streamErr?.message || classified.message
+          });
+          if (classified.status === 429 || classified.status === 503 || classified.category === "authentication") {
             aiErrorMsg = classified.message;
           } else {
             try {
@@ -2451,8 +2558,17 @@ MANDATORY INSTRUCTIONS:
                 safeWrite({ type: "chunk", text });
               }
             } catch (fallbackErr: any) {
-              console.error("Fallback generation failed:", fallbackErr?.message);
-              aiErrorMsg = classifyAIError(fallbackErr).message;
+              const fbClassified = classifyAIError(fallbackErr);
+              logDiagnostic({
+                requestId,
+                endpoint: "/api/search/stream",
+                status: fbClassified.status,
+                category: fbClassified.category,
+                provider: "gemini",
+                stage: "stream_fallback",
+                message: fallbackErr?.message || fbClassified.message
+              });
+              aiErrorMsg = fbClassified.message;
             }
           }
         }
@@ -2463,6 +2579,7 @@ MANDATORY INSTRUCTIONS:
       if (!fullText) {
         safeWrite({
           type: "error",
+          requestId,
           message: aiErrorMsg || "Search service is temporarily unavailable. Please retry.",
           metadata: {
             configured: Boolean(process.env.GEMINI_API_KEY),

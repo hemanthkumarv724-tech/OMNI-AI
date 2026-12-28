@@ -527,12 +527,14 @@ export default function App() {
             setSearchStatus('success');
             setAiLoading(false);
           } else if (event.type === "error") {
-            streamErrorMsg = event.message || "Search service is temporarily unavailable. Please retry.";
-            if (event.metadata) {
-              setResults(event.metadata);
+            if (!hasReceivedFirstToken) {
+              streamErrorMsg = event.message || "Search service is temporarily unavailable. Please retry.";
+              if (event.metadata) {
+                setResults(event.metadata);
+              }
+              setSearchError(streamErrorMsg);
+              setSearchStatus('error');
             }
-            setSearchError(streamErrorMsg);
-            setSearchStatus('error');
             setAiLoading(false);
           }
         } catch (err) {

@@ -96,11 +96,23 @@ export default function SearchResults({
       if (!res.ok) {
         setWebTabResults([]);
         setWebStatus("error");
-        setWebError(data?.error || "Unable to load web results. Please retry.");
+        setWebError(
+          data?.error ||
+            (res.status === 404
+              ? "Web search API endpoint was not found on this deployment. Redeploy with backend API routes enabled."
+              : "Unable to load web results. Please retry.")
+        );
         return;
       }
 
-      const items: WebResult[] = Array.isArray(data?.results) ? data.results : [];
+      if (!raw || typeof data !== "object" || !Array.isArray(data?.results)) {
+        setWebTabResults([]);
+        setWebStatus("error");
+        setWebError("Web search API returned an unexpected response format. Please verify the deployment.");
+        return;
+      }
+
+      const items: WebResult[] = data.results;
       setWebTabResults(items);
       setWebStatus("success");
     } catch (err: any) {
@@ -132,6 +144,10 @@ export default function SearchResults({
   }, []);
 
   useEffect(() => {
+    if (webAbortRef.current) {
+      webAbortRef.current.abort();
+      webAbortRef.current = null;
+    }
     setEditableQuery(query);
     setWebTabResults([]);
     setWebStatus("idle");
