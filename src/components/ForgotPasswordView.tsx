@@ -105,7 +105,7 @@ export default function ForgotPasswordView({ onNavigate, theme = "dark" }: Forgo
             <OmniSpiralLogo size={46} animated={true} theme={theme} />
           </div>
           <div className="flex flex-col items-center gap-1">
-            <h1 className="font-display font-bold text-4xl sm:text-5xl tracking-tight text-light-on-surface dark:text-dark-on-surface">
+            <h1 className="font-display font-medium text-4xl sm:text-5xl tracking-tight text-light-on-surface dark:text-dark-on-surface">
               OMNI
             </h1>
             <p className="text-sm font-medium text-light-on-surface-variant dark:text-dark-on-surface-variant">
@@ -116,7 +116,7 @@ export default function ForgotPasswordView({ onNavigate, theme = "dark" }: Forgo
 
         {/* Reset Card */}
         <div
-          className="w-full rounded-lg p-6 sm:p-7 bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant"
+          className="w-full rounded-2xl p-6 sm:p-7 bg-white dark:bg-dark-surface-container shadow-[0_2px_12px_rgba(26,25,21,0.04)] dark:shadow-none border border-light-outline-variant dark:border-dark-outline-variant"
           id="forgot-password-card"
         >
           <div className="text-center mb-5">
@@ -158,7 +158,7 @@ export default function ForgotPasswordView({ onNavigate, theme = "dark" }: Forgo
               <button
                 type="button"
                 onClick={() => onNavigate("login")}
-                className="w-full py-2.5 px-4 min-h-11 rounded-full font-semibold text-sm bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:bg-light-secondary dark:hover:bg-dark-secondary transition-colors flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full py-2.5 px-4 min-h-11 rounded-xl font-semibold text-sm omni-accent-bg transition-colors flex items-center justify-center gap-2 cursor-pointer"
               >
                 <span>Proceed to Sign In</span>
                 <ArrowRight className="w-4 h-4" />
@@ -181,7 +181,7 @@ export default function ForgotPasswordView({ onNavigate, theme = "dark" }: Forgo
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
                     placeholder="New password (min 6 characters)"
-                    className="w-full pl-10 pr-10 py-2.5 rounded-md bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant focus:border-light-primary dark:focus:border-dark-primary text-sm text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant/70 dark:placeholder:text-dark-on-surface-variant/70 outline-none transition-colors"
+                    className="w-full pl-10 pr-10 py-2.5 rounded-md bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant focus:border-[var(--omni-accent)] text-sm text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant/70 dark:placeholder:text-dark-on-surface-variant/70 outline-none transition-colors"
                     required
                     minLength={6}
                   />
@@ -199,7 +199,7 @@ export default function ForgotPasswordView({ onNavigate, theme = "dark" }: Forgo
               <button
                 type="submit"
                 disabled={isUpdatingPassword}
-                className="w-full py-2.5 px-4 min-h-11 rounded-full font-semibold text-sm bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:bg-light-secondary dark:hover:bg-dark-secondary disabled:opacity-50 transition-colors flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full py-2.5 px-4 min-h-11 rounded-xl font-semibold text-sm omni-accent-bg disabled:opacity-50 transition-colors flex items-center justify-center gap-2 cursor-pointer"
               >
                 {isUpdatingPassword ? (
                   <span>Updating password...</span>
@@ -228,7 +228,7 @@ export default function ForgotPasswordView({ onNavigate, theme = "dark" }: Forgo
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="name@example.com"
-                    className="w-full pl-10 pr-4 py-2.5 rounded-md bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant focus:border-light-primary dark:focus:border-dark-primary text-sm text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant/70 dark:placeholder:text-dark-on-surface-variant/70 outline-none transition-colors"
+                    className="w-full pl-10 pr-4 py-2.5 rounded-md bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant focus:border-[var(--omni-accent)] text-sm text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant/70 dark:placeholder:text-dark-on-surface-variant/70 outline-none transition-colors"
                     autoComplete="email"
                     required
                   />
@@ -238,7 +238,7 @@ export default function ForgotPasswordView({ onNavigate, theme = "dark" }: Forgo
               <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full py-2.5 px-4 min-h-11 rounded-full font-semibold text-sm bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:bg-light-secondary dark:hover:bg-dark-secondary disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full py-2.5 px-4 min-h-11 rounded-xl font-semibold text-sm omni-accent-bg disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-2 cursor-pointer"
                 id="btn-send-reset-link"
               >
                 {isLoading ? (

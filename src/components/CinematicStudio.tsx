@@ -162,19 +162,19 @@ export default function CinematicStudio({ theme, onNavigateFolders }: CinematicS
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8" id="cinematic-studio-view">
       
       {/* Header */}
-      <div className="mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-cyan-500/20">
+      <div className="mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-[var(--omni-accent)]/35">
         <div>
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-cyan-500/10 text-cyan-400 border border-cyan-500/30 mb-2">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[var(--omni-accent-soft)] omni-accent-text border border-[var(--omni-accent)]/35 mb-2">
             <Film className="w-3.5 h-3.5" />
             <span>Omni Creative Engine</span>
           </div>
-          <h1 className="text-3xl font-extrabold font-display tracking-tight text-white flex items-center gap-3">
+          <h1 className="text-3xl font-medium font-display tracking-tight text-light-on-surface dark:text-dark-on-surface flex items-center gap-3">
             Cinematic Studio
-            <span className="text-xs px-2.5 py-0.5 rounded-full bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-mono font-medium">
+            <span className="text-xs px-2.5 py-0.5 rounded-full bg-gradient-to-r from-[var(--omni-accent)] to-[var(--omni-accent-hover)] text-white font-mono font-medium">
               Imagen 3
             </span>
           </h1>
-          <p className="text-sm text-slate-400 mt-1 max-w-2xl">
+          <p className="text-sm text-light-on-surface-variant dark:text-dark-on-surface-variant mt-1 max-w-2xl">
             Transform any photo into a cinematic movie scene or studio photograph with volumetric lighting and custom lenses.
           </p>
         </div>
@@ -182,9 +182,9 @@ export default function CinematicStudio({ theme, onNavigateFolders }: CinematicS
         {onNavigateFolders && (
           <button
             onClick={onNavigateFolders}
-            className="px-4 py-2 rounded-xl bg-slate-900 border border-slate-800 text-xs font-semibold text-slate-300 hover:text-cyan-300 hover:border-cyan-500/40 flex items-center gap-2 transition-all cursor-pointer self-start md:self-auto"
+            className="px-4 py-2 rounded-xl bg-white dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-xs font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant hover:omni-accent-text hover:border-[var(--omni-accent)]/35 flex items-center gap-2 transition-all cursor-pointer self-start md:self-auto"
           >
-            <FolderPlus className="w-4 h-4 text-cyan-400" />
+            <FolderPlus className="w-4 h-4 omni-accent-text" />
             <span>View Cinematic Folder</span>
           </button>
         )}
@@ -198,8 +198,8 @@ export default function CinematicStudio({ theme, onNavigateFolders }: CinematicS
             <strong className="font-semibold block mb-0.5">Configuration or Engine Status</strong>
             <span>{errorMessage}</span>
             {!apiConfigured && (
-              <p className="mt-1 text-slate-400 text-[11px]">
-                To activate real Imagen 3 generation, set <code className="text-cyan-400 bg-slate-900 px-1 py-0.5 rounded">GEMINI_API_KEY</code> in the server environment.
+              <p className="mt-1 text-light-on-surface-variant dark:text-dark-on-surface-variant text-[11px]">
+                To activate real Imagen 3 generation, set <code className="omni-accent-text bg-white dark:bg-dark-surface-container px-1 py-0.5 rounded">GEMINI_API_KEY</code> in the server environment.
               </p>
             )}
           </div>
@@ -213,16 +213,16 @@ export default function CinematicStudio({ theme, onNavigateFolders }: CinematicS
         <div className="lg:col-span-5 space-y-6">
           
           {/* Step 1: Upload Source Image */}
-          <div className="p-5 rounded-2xl bg-slate-900/70 border border-slate-800 shadow-xl backdrop-blur-xl">
+          <div className="p-5 rounded-2xl bg-white dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant backdrop-blur-xl">
             <div className="flex items-center justify-between mb-3">
-              <span className="text-xs font-bold text-slate-200 uppercase tracking-wider flex items-center gap-2">
-                <Upload className="w-4 h-4 text-cyan-400" />
+              <span className="text-xs font-bold text-light-on-surface dark:text-dark-on-surface uppercase tracking-wider flex items-center gap-2">
+                <Upload className="w-4 h-4 omni-accent-text" />
                 1. Source Photo
               </span>
               {imagePreview && (
                 <button
                   onClick={() => { setImagePreview(null); setResultRecord(null); }}
-                  className="text-[11px] text-slate-400 hover:text-rose-400 transition-colors"
+                  className="text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-rose-400 transition-colors"
                 >
                   Clear Photo
                 </button>
@@ -235,8 +235,8 @@ export default function CinematicStudio({ theme, onNavigateFolders }: CinematicS
               onClick={() => fileInputRef.current?.click()}
               className={`relative border-2 border-dashed rounded-xl p-6 flex flex-col items-center justify-center text-center cursor-pointer transition-all ${
                 imagePreview
-                  ? "border-cyan-500/50 bg-slate-950/80"
-                  : "border-slate-800 hover:border-cyan-500/40 bg-slate-950/40 hover:bg-slate-950/70"
+                  ? "border-[var(--omni-accent)]/35 bg-light-surface-container-low dark:bg-dark-surface-container-low"
+                  : "border-light-outline-variant dark:border-dark-outline-variant hover:border-[var(--omni-accent)]/35 bg-light-surface-container-low dark:bg-dark-surface-container-low hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low"
               }`}
             >
               <input
@@ -252,28 +252,28 @@ export default function CinematicStudio({ theme, onNavigateFolders }: CinematicS
                   <img
                     src={imagePreview}
                     alt="Source"
-                    className="w-full h-44 object-cover rounded-lg border border-slate-800 shadow-md"
+                    className="w-full h-44 object-cover rounded-lg border border-light-outline-variant dark:border-dark-outline-variant shadow-md"
                   />
-                  <span className="text-[11px] text-cyan-400 block">Click or drop to replace image</span>
+                  <span className="text-[11px] omni-accent-text block">Click or drop to replace image</span>
                 </div>
               ) : (
                 <div className="space-y-2 py-4">
-                  <div className="w-12 h-12 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 flex items-center justify-center mx-auto">
+                  <div className="w-12 h-12 rounded-full bg-[var(--omni-accent-soft)] border border-[var(--omni-accent)]/35 omni-accent-text flex items-center justify-center mx-auto">
                     <ImageIcon className="w-6 h-6" />
                   </div>
-                  <p className="text-xs font-semibold text-slate-200">
-                    Drag & drop your photo or <span className="text-cyan-400 underline">browse</span>
+                  <p className="text-xs font-semibold text-light-on-surface dark:text-dark-on-surface">
+                    Drag & drop your photo or <span className="omni-accent-text underline">browse</span>
                   </p>
-                  <p className="text-[10px] text-slate-500">Supports JPG, PNG, WebP up to 10MB</p>
+                  <p className="text-[10px] text-light-on-surface-variant dark:text-dark-on-surface-variant">Supports JPG, PNG, WebP up to 10MB</p>
                 </div>
               )}
             </div>
           </div>
 
           {/* Step 2: Select Cinematic Preset */}
-          <div className="p-5 rounded-2xl bg-slate-900/70 border border-slate-800 shadow-xl backdrop-blur-xl">
-            <span className="text-xs font-bold text-slate-200 uppercase tracking-wider flex items-center gap-2 mb-3">
-              <Sliders className="w-4 h-4 text-cyan-400" />
+          <div className="p-5 rounded-2xl bg-white dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant backdrop-blur-xl">
+            <span className="text-xs font-bold text-light-on-surface dark:text-dark-on-surface uppercase tracking-wider flex items-center gap-2 mb-3">
+              <Sliders className="w-4 h-4 omni-accent-text" />
               2. Choose Cinematic Preset
             </span>
 
@@ -286,15 +286,15 @@ export default function CinematicStudio({ theme, onNavigateFolders }: CinematicS
                     onClick={() => setSelectedPreset(preset.id)}
                     className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
                       isSelected
-                        ? "bg-cyan-500/20 border-cyan-400 text-cyan-200 shadow-[0_0_15px_rgba(6,182,212,0.2)]"
-                        : "bg-slate-950/50 border-slate-800/80 text-slate-400 hover:text-slate-200 hover:border-slate-700"
+                        ? "bg-[var(--omni-accent-soft)] border-[var(--omni-accent)]/35 omni-accent-text "
+                        : "bg-light-surface-container-low dark:bg-dark-surface-container-low border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:border-light-outline-variant dark:hover:border-dark-outline-variant"
                     }`}
                   >
                     <div className="flex items-center justify-between mb-0.5">
-                      <span className="text-xs font-bold text-slate-100">{preset.label}</span>
-                      {isSelected && <Check className="w-3.5 h-3.5 text-cyan-400 shrink-0" />}
+                      <span className="text-xs font-bold text-light-on-surface dark:text-dark-on-surface">{preset.label}</span>
+                      {isSelected && <Check className="w-3.5 h-3.5 omni-accent-text shrink-0" />}
                     </div>
-                    <p className="text-[10px] text-slate-500 line-clamp-2 leading-tight">{preset.desc}</p>
+                    <p className="text-[10px] text-light-on-surface-variant dark:text-dark-on-surface-variant line-clamp-2 leading-tight">{preset.desc}</p>
                   </button>
                 );
               })}
@@ -302,9 +302,9 @@ export default function CinematicStudio({ theme, onNavigateFolders }: CinematicS
           </div>
 
           {/* Step 3: Optional Prompt Refinement */}
-          <div className="p-5 rounded-2xl bg-slate-900/70 border border-slate-800 shadow-xl backdrop-blur-xl">
-            <span className="text-xs font-bold text-slate-200 uppercase tracking-wider flex items-center gap-2 mb-2">
-              <Sparkles className="w-4 h-4 text-cyan-400" />
+          <div className="p-5 rounded-2xl bg-white dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant backdrop-blur-xl">
+            <span className="text-xs font-bold text-light-on-surface dark:text-dark-on-surface uppercase tracking-wider flex items-center gap-2 mb-2">
+              <Sparkles className="w-4 h-4 omni-accent-text" />
               3. Optional Scene Directives
             </span>
             <textarea
@@ -312,13 +312,13 @@ export default function CinematicStudio({ theme, onNavigateFolders }: CinematicS
               value={customPrompt}
               onChange={(e) => setCustomPrompt(e.target.value)}
               placeholder="e.g. Add subtle rain drops, soft neon reflections on face, 50mm lens..."
-              className="w-full p-3 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-200 placeholder:text-slate-600 outline-none focus:border-cyan-500/50 transition-all resize-none"
+              className="w-full p-3 rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant text-xs text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:text-dark-on-surface-variant outline-none focus:border-[var(--omni-accent)]/35 transition-all resize-none"
             />
 
             <button
               onClick={handleGenerate}
               disabled={loading}
-              className="w-full mt-4 py-3 rounded-xl bg-gradient-to-r from-cyan-500 via-blue-600 to-purple-600 hover:from-cyan-400 hover:to-purple-500 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-[0_0_25px_rgba(6,182,212,0.4)] disabled:opacity-50 cursor-pointer transition-all active:scale-[0.98]"
+              className="w-full mt-4 py-3 rounded-xl bg-gradient-to-r from-[var(--omni-accent)] via-[var(--omni-accent)] to-[var(--omni-accent-hover)] hover:from-[var(--omni-accent)] hover:to-[var(--omni-accent-hover)] text-white font-bold text-xs flex items-center justify-center gap-2  disabled:opacity-50 cursor-pointer transition-all active:scale-[0.98]"
               id="btn-generate-cinematic"
             >
               {loading ? (
@@ -339,16 +339,16 @@ export default function CinematicStudio({ theme, onNavigateFolders }: CinematicS
 
         {/* Right: Studio Canvas & Comparison (7 cols) */}
         <div className="lg:col-span-7">
-          <div className="p-6 rounded-2xl bg-slate-900/80 border border-slate-800 shadow-2xl backdrop-blur-xl min-h-[580px] flex flex-col justify-between">
+          <div className="p-6 rounded-2xl bg-white dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant backdrop-blur-xl min-h-[580px] flex flex-col justify-between">
             
             {/* Viewport Header */}
-            <div className="flex items-center justify-between pb-4 border-b border-slate-800 mb-4">
+            <div className="flex items-center justify-between pb-4 border-b border-light-outline-variant dark:border-dark-outline-variant mb-4">
               <div>
-                <span className="text-xs font-bold text-slate-200 flex items-center gap-2">
-                  <Eye className="w-4 h-4 text-cyan-400" />
+                <span className="text-xs font-bold text-light-on-surface dark:text-dark-on-surface flex items-center gap-2">
+                  <Eye className="w-4 h-4 omni-accent-text" />
                   Cinematic Master Output
                 </span>
-                <span className="text-[11px] text-slate-500">Preset: {selectedPreset}</span>
+                <span className="text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant">Preset: {selectedPreset}</span>
               </div>
 
               {resultRecord && (
@@ -358,7 +358,7 @@ export default function CinematicStudio({ theme, onNavigateFolders }: CinematicS
                     className={`px-3 py-1.5 rounded-lg border text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
                       savedSuccess
                         ? "bg-emerald-500/20 border-emerald-500 text-emerald-300"
-                        : "bg-slate-950 border-slate-800 text-slate-300 hover:border-cyan-500/40 hover:text-cyan-300"
+                        : "bg-light-surface-container-low dark:bg-dark-surface-container-low border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant hover:border-[var(--omni-accent)]/35 hover:omni-accent-text"
                     }`}
                   >
                     <Bookmark className="w-3.5 h-3.5" />
@@ -367,7 +367,7 @@ export default function CinematicStudio({ theme, onNavigateFolders }: CinematicS
 
                   <button
                     onClick={handleDownload}
-                    className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold flex items-center gap-1.5 shadow-md transition-all cursor-pointer"
+                    className="px-3 py-1.5 rounded-lg omni-accent-bg hover:omni-accent-bg text-xs font-semibold flex items-center gap-1.5 shadow-md transition-all cursor-pointer"
                   >
                     <Download className="w-3.5 h-3.5" />
                     <span>Download</span>
@@ -381,14 +381,14 @@ export default function CinematicStudio({ theme, onNavigateFolders }: CinematicS
               {loading ? (
                 <div className="flex flex-col items-center justify-center text-center p-8 space-y-4">
                   <div className="relative w-16 h-16">
-                    <div className="absolute inset-0 rounded-full border-2 border-cyan-500/20 animate-ping" />
-                    <div className="w-16 h-16 rounded-full border-2 border-cyan-400 border-t-transparent animate-spin flex items-center justify-center">
-                      <Film className="w-6 h-6 text-cyan-400 animate-pulse" />
+                    <div className="absolute inset-0 rounded-full border-2 border-[var(--omni-accent)]/35 animate-ping" />
+                    <div className="w-16 h-16 rounded-full border-2 border-[var(--omni-accent)]/35 border-t-transparent animate-spin flex items-center justify-center">
+                      <Film className="w-6 h-6 omni-accent-text animate-pulse" />
                     </div>
                   </div>
                   <div className="space-y-1">
-                    <h4 className="text-sm font-bold text-slate-200">Rendering Cinematic Film Grade</h4>
-                    <p className="text-xs text-slate-500 max-w-sm">
+                    <h4 className="text-sm font-bold text-light-on-surface dark:text-dark-on-surface">Rendering Cinematic Film Grade</h4>
+                    <p className="text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant max-w-sm">
                       Executing Imagen 3 volumetric lighting, anamorphic ratio, and color timing...
                     </p>
                   </div>
@@ -399,19 +399,19 @@ export default function CinematicStudio({ theme, onNavigateFolders }: CinematicS
                   {imagePreview ? (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div>
-                        <span className="text-[11px] font-semibold text-slate-400 mb-1.5 block">Original</span>
+                        <span className="text-[11px] font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant mb-1.5 block">Original</span>
                         <img
                           src={imagePreview}
                           alt="Original"
-                          className="w-full h-64 object-cover rounded-xl border border-slate-800 shadow-md"
+                          className="w-full h-64 object-cover rounded-xl border border-light-outline-variant dark:border-dark-outline-variant shadow-md"
                         />
                       </div>
                       <div>
-                        <span className="text-[11px] font-semibold text-cyan-400 mb-1.5 block">Cinematic {selectedPreset}</span>
+                        <span className="text-[11px] font-semibold omni-accent-text mb-1.5 block">Cinematic {selectedPreset}</span>
                         <img
                           src={resultRecord.generatedImageUrl || resultRecord.imageUrl}
                           alt="Cinematic Master"
-                          className="w-full h-64 object-cover rounded-xl border border-cyan-500/50 shadow-2xl ring-1 ring-cyan-500/30"
+                          className="w-full h-64 object-cover rounded-xl border border-[var(--omni-accent)]/35 ring-1 ring-[var(--omni-accent)]/40"
                         />
                       </div>
                     </div>
@@ -420,25 +420,25 @@ export default function CinematicStudio({ theme, onNavigateFolders }: CinematicS
                       <img
                         src={resultRecord.generatedImageUrl || resultRecord.imageUrl}
                         alt="Cinematic Master"
-                        className="w-full max-h-[420px] object-cover rounded-xl border border-cyan-500/40 shadow-2xl"
+                        className="w-full max-h-[420px] object-cover rounded-xl border border-[var(--omni-accent)]/35"
                       />
                     </div>
                   )}
 
                   {/* Generation prompt citation */}
-                  <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800/80 text-[11px] text-slate-400 leading-relaxed">
-                    <strong className="text-slate-300 font-semibold block mb-0.5">Prompt Directives Applied:</strong>
+                  <div className="p-3 rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant leading-relaxed">
+                    <strong className="text-light-on-surface-variant dark:text-dark-on-surface-variant font-semibold block mb-0.5">Prompt Directives Applied:</strong>
                     {resultRecord.prompt}
                   </div>
                 </div>
               ) : (
-                <div className="flex flex-col items-center justify-center text-center p-12 text-slate-500 space-y-3">
-                  <div className="w-16 h-16 rounded-2xl bg-slate-950 border border-slate-800 flex items-center justify-center text-slate-600">
+                <div className="flex flex-col items-center justify-center text-center p-12 text-light-on-surface-variant dark:text-dark-on-surface-variant space-y-3">
+                  <div className="w-16 h-16 rounded-2xl bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center text-light-on-surface-variant dark:text-dark-on-surface-variant">
                     <Film className="w-8 h-8 stroke-1" />
                   </div>
                   <div className="space-y-1">
-                    <h4 className="text-sm font-semibold text-slate-300">Ready to Direct</h4>
-                    <p className="text-xs text-slate-500 max-w-sm">
+                    <h4 className="text-sm font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant">Ready to Direct</h4>
+                    <p className="text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant max-w-sm">
                       Upload any photo, choose one of the 12 cinematic presets, and click Generate to produce a filmic still.
                     </p>
                   </div>
@@ -448,8 +448,8 @@ export default function CinematicStudio({ theme, onNavigateFolders }: CinematicS
 
             {/* History Strip */}
             {history.length > 0 && (
-              <div className="pt-4 border-t border-slate-800">
-                <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block mb-2">
+              <div className="pt-4 border-t border-light-outline-variant dark:border-dark-outline-variant">
+                <span className="text-[11px] font-bold text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase tracking-wider block mb-2">
                   Recent Cinematic Creations
                 </span>
                 <div className="flex gap-2.5 overflow-x-auto pb-2">
@@ -462,9 +462,9 @@ export default function CinematicStudio({ theme, onNavigateFolders }: CinematicS
                       <img
                         src={item.generatedImageUrl || item.imageUrl}
                         alt={item.prompt}
-                        className="w-20 h-14 object-cover rounded-lg border border-slate-800 group-hover:border-cyan-400 transition-all"
+                        className="w-20 h-14 object-cover rounded-lg border border-light-outline-variant dark:border-dark-outline-variant group-hover:border-[var(--omni-accent)]/35 transition-all"
                       />
-                      <span className="text-[9px] text-slate-400 group-hover:text-cyan-300 truncate max-w-[80px] block mt-0.5">
+                      <span className="text-[9px] text-light-on-surface-variant dark:text-dark-on-surface-variant group-hover:omni-accent-text truncate max-w-[80px] block mt-0.5">
                         {item.preset || "Cinematic"}
                       </span>
                     </button>

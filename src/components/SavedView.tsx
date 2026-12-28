@@ -202,16 +202,16 @@ export default function SavedView({ theme, onNavigate, onSelectSearch }: SavedVi
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8" id="saved-workspace-view">
       
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 mb-6 border-b border-cyan-500/20">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 mb-6 border-b border-[var(--omni-accent)]/35">
         <div className="flex items-center gap-3">
           <OmniLogo size={36} theme={theme} />
           <div>
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 mb-1">
-              <Bookmark className="w-3 h-3 text-cyan-400" />
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[var(--omni-accent-soft)] omni-accent-text border border-[var(--omni-accent)]/35 mb-1">
+              <Bookmark className="w-3 h-3 omni-accent-text" />
               <span>Personal Knowledge Vault</span>
             </div>
-            <h1 className="text-2xl font-bold font-display text-white">Saved Answers & Notes</h1>
-            <p className="text-xs text-slate-400">
+            <h1 className="text-2xl font-medium font-display text-light-on-surface dark:text-dark-on-surface">Saved Answers & Notes</h1>
+            <p className="text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">
               Access bookmarked answers, saved translations, academic summaries, and generated studio assets.
             </p>
           </div>
@@ -220,13 +220,13 @@ export default function SavedView({ theme, onNavigate, onSelectSearch }: SavedVi
         <div className="flex items-center gap-3">
           {/* Search inside saved items */}
           <div className="relative w-full sm:w-64">
-            <Search className="absolute left-3 top-2.5 w-3.5 h-3.5 text-slate-400" />
+            <Search className="absolute left-3 top-2.5 w-3.5 h-3.5 text-light-on-surface-variant dark:text-dark-on-surface-variant" />
             <input 
               type="text" 
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
               placeholder="Search saved items..."
-              className="w-full pl-9 pr-4 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-cyan-500 transition-colors"
+              className="w-full pl-9 pr-4 py-2 rounded-xl bg-white dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-xs text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:outline-none focus:border-[var(--omni-accent)]/35 transition-colors"
             />
           </div>
         </div>
@@ -243,13 +243,13 @@ export default function SavedView({ theme, onNavigate, onSelectSearch }: SavedVi
               onClick={() => setSelectedCategory(cat.id)}
               className={`px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 cursor-pointer whitespace-nowrap transition-all border ${
                 isSelected
-                  ? "bg-cyan-500/20 border-cyan-400 text-cyan-300 shadow-[0_0_12px_rgba(6,182,212,0.25)]"
-                  : "bg-slate-900/80 border-slate-800 text-slate-400 hover:text-white hover:bg-slate-800"
+                  ? "bg-[var(--omni-accent-soft)] border-[var(--omni-accent)]/35 omni-accent-text "
+                  : "bg-white dark:bg-dark-surface-container border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high"
               }`}
             >
-              <Icon className={`w-3.5 h-3.5 ${isSelected ? "text-cyan-400" : "text-slate-400"}`} />
+              <Icon className={`w-3.5 h-3.5 ${isSelected ? "omni-accent-text" : "text-light-on-surface-variant dark:text-dark-on-surface-variant"}`} />
               <span>{cat.label}</span>
-              <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-mono ${isSelected ? "bg-cyan-500/30 text-cyan-200" : "bg-slate-800 text-slate-500"}`}>
+              <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-mono ${isSelected ? "bg-[var(--omni-accent-soft)] omni-accent-text" : "bg-light-surface-container dark:bg-dark-surface-container-high text-light-on-surface-variant dark:text-dark-on-surface-variant"}`}>
                 {cat.id === 'all' ? items.length : items.filter(item => (item.type || "").toLowerCase().includes(cat.id.replace('s', ''))).length}
               </span>
             </button>
@@ -259,17 +259,17 @@ export default function SavedView({ theme, onNavigate, onSelectSearch }: SavedVi
 
       {/* Items List Viewport */}
       {loading ? (
-        <div className="py-20 text-center">
-          <div className="w-8 h-8 border-2 border-cyan-500 border-t-transparent rounded-full animate-spin mx-auto mb-3" />
-          <p className="text-xs text-slate-400">Loading saved items...</p>
+        <div className="py-12 text-center">
+          <div className="w-8 h-8 border-2 border-[var(--omni-accent)]/35 border-t-transparent rounded-full animate-spin mx-auto mb-3" />
+          <p className="text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">Loading saved items...</p>
         </div>
       ) : filteredItems.length === 0 ? (
-        <div className="p-12 text-center rounded-2xl bg-[#0a0f24] border border-slate-800 my-8">
-          <div className="w-14 h-14 rounded-2xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center mx-auto mb-4">
-            <Bookmark className="w-6 h-6 text-cyan-400" />
+        <div className="p-12 text-center rounded-2xl bg-white dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant my-8">
+          <div className="w-14 h-14 rounded-2xl bg-[var(--omni-accent-soft)] border border-[var(--omni-accent)]/35 flex items-center justify-center mx-auto mb-4">
+            <Bookmark className="w-6 h-6 omni-accent-text" />
           </div>
-          <h3 className="text-base font-bold text-white mb-1">No Saved Items Found</h3>
-          <p className="text-xs text-slate-400 max-w-md mx-auto mb-6">
+          <h3 className="text-base font-bold text-light-on-surface dark:text-dark-on-surface mb-1">No Saved Items Found</h3>
+          <p className="text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant max-w-md mx-auto mb-6">
             {searchQuery 
               ? `No saved items match "${searchQuery}". Try a different keyword.` 
               : "Click the bookmark icon on any search result, AI answer, or translation to store it securely in your personal vault."
@@ -277,7 +277,7 @@ export default function SavedView({ theme, onNavigate, onSelectSearch }: SavedVi
           </p>
           <button
             onClick={() => onNavigate("home")}
-            className="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs cursor-pointer shadow-lg shadow-cyan-500/20 inline-flex items-center gap-2"
+            className="px-4 py-2 rounded-xl omni-accent-bg hover:opacity-90 font-bold text-xs cursor-pointer inline-flex items-center gap-2"
           >
             <Search className="w-3.5 h-3.5" />
             <span>Search & Discover</span>
@@ -290,41 +290,41 @@ export default function SavedView({ theme, onNavigate, onSelectSearch }: SavedVi
             return (
               <div 
                 key={item.id}
-                className="p-4 rounded-2xl bg-[#0a0f24] border border-slate-800/90 hover:border-cyan-500/40 transition-all flex flex-col justify-between group shadow-lg"
+                className="p-4 rounded-2xl bg-white dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant hover:border-[var(--omni-accent)]/35 transition-all flex flex-col justify-between group"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-2.5">
-                    <span className="px-2 py-0.5 rounded-md text-[10px] uppercase font-bold tracking-wider bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
+                    <span className="px-2 py-0.5 rounded-md text-[10px] uppercase font-bold tracking-wider bg-[var(--omni-accent-soft)] omni-accent-text border border-[var(--omni-accent)]/35">
                       {item.type || "Bookmark"}
                     </span>
-                    <span className="text-[10px] text-slate-500 font-mono">
+                    <span className="text-[10px] text-light-on-surface-variant dark:text-dark-on-surface-variant font-mono">
                       {new Date(item.savedAt).toLocaleDateString()}
                     </span>
                   </div>
 
-                  <h3 className="font-bold text-sm text-slate-100 group-hover:text-cyan-300 transition-colors line-clamp-2 mb-1.5">
+                  <h3 className="font-bold text-sm text-light-on-surface dark:text-dark-on-surface group-hover:omni-accent-text transition-colors line-clamp-2 mb-1.5">
                     {item.title}
                   </h3>
 
                   {item.snippet && (
-                    <p className="text-xs text-slate-400 line-clamp-3 mb-3 leading-relaxed">
+                    <p className="text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant line-clamp-3 mb-3 leading-relaxed">
                       {item.snippet}
                     </p>
                   )}
 
                   {folderObj && (
-                    <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-900 border border-slate-800 text-[10px] text-slate-400 mb-3">
-                      <Folder className="w-3 h-3 text-purple-400" />
+                    <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-[10px] text-light-on-surface-variant dark:text-dark-on-surface-variant mb-3">
+                      <Folder className="w-3 h-3 omni-accent-text" />
                       <span>{folderObj.name}</span>
                     </div>
                   )}
                 </div>
 
                 {/* Card Actions Toolbar */}
-                <div className="pt-3 border-t border-slate-800/80 flex items-center justify-between gap-2">
+                <div className="pt-3 border-t border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-between gap-2">
                   <button
                     onClick={() => handleOpenItem(item)}
-                    className="px-2.5 py-1.5 rounded-lg bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-300 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
+                    className="px-2.5 py-1.5 rounded-lg bg-[var(--omni-accent-soft)] hover:bg-[var(--omni-accent-soft)] omni-accent-text text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
                   >
                     <span>Open</span>
                     <ChevronRight className="w-3 h-3" />
@@ -333,7 +333,7 @@ export default function SavedView({ theme, onNavigate, onSelectSearch }: SavedVi
                   <div className="flex items-center gap-1">
                     <button
                       onClick={() => handleCopy(item.id, item.snippet || item.title)}
-                      className="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-slate-200 cursor-pointer transition-colors"
+                      className="p-1.5 rounded-lg hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface cursor-pointer transition-colors"
                       title="Copy to Clipboard"
                     >
                       {copiedId === item.id ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
@@ -341,7 +341,7 @@ export default function SavedView({ theme, onNavigate, onSelectSearch }: SavedVi
 
                     <button
                       onClick={() => handleDownload(item)}
-                      className="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-slate-200 cursor-pointer transition-colors"
+                      className="p-1.5 rounded-lg hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface cursor-pointer transition-colors"
                       title="Download text export"
                     >
                       <Download className="w-3.5 h-3.5" />
@@ -351,15 +351,15 @@ export default function SavedView({ theme, onNavigate, onSelectSearch }: SavedVi
                     <div className="relative">
                       <button
                         onClick={() => setMovingItemId(movingItemId === item.id ? null : item.id)}
-                        className="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-purple-400 cursor-pointer transition-colors"
+                        className="p-1.5 rounded-lg hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high text-light-on-surface-variant dark:text-dark-on-surface-variant hover:omni-accent-text cursor-pointer transition-colors"
                         title="Move to Folder"
                       >
                         <FolderPlus className="w-3.5 h-3.5" />
                       </button>
 
                       {movingItemId === item.id && (
-                        <div className="absolute right-0 bottom-full mb-2 w-48 rounded-xl bg-[#030712] border border-cyan-500/30 p-2 shadow-2xl z-50 animate-in fade-in zoom-in-95">
-                          <div className="text-[10px] uppercase font-bold text-slate-500 px-2 py-1 mb-1">
+                        <div className="absolute right-0 bottom-full mb-2 w-48 rounded-xl bg-white dark:bg-dark-surface-container border border-[var(--omni-accent)]/35 p-2 shadow-2xl z-50 animate-in fade-in zoom-in-95">
+                          <div className="text-[10px] uppercase font-bold text-light-on-surface-variant dark:text-dark-on-surface-variant px-2 py-1 mb-1">
                             Move to Folder:
                           </div>
                           <div className="max-h-36 overflow-y-auto space-y-1">
@@ -367,9 +367,9 @@ export default function SavedView({ theme, onNavigate, onSelectSearch }: SavedVi
                               <button
                                 key={f.id}
                                 onClick={() => handleMoveToFolder(item.id, f.id)}
-                                className="w-full text-left px-2 py-1 rounded text-xs text-slate-300 hover:bg-slate-800 hover:text-cyan-300 flex items-center gap-1.5 cursor-pointer truncate"
+                                className="w-full text-left px-2 py-1 rounded text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high hover:omni-accent-text flex items-center gap-1.5 cursor-pointer truncate"
                               >
-                                <Folder className="w-3 h-3 text-cyan-400 shrink-0" />
+                                <Folder className="w-3 h-3 omni-accent-text shrink-0" />
                                 <span className="truncate">{f.name}</span>
                               </button>
                             ))}
@@ -380,7 +380,7 @@ export default function SavedView({ theme, onNavigate, onSelectSearch }: SavedVi
 
                     <button
                       onClick={() => handleDelete(item.id)}
-                      className="p-1.5 rounded-lg hover:bg-red-500/10 text-slate-400 hover:text-red-400 cursor-pointer transition-colors"
+                      className="p-1.5 rounded-lg hover:bg-red-500/10 text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-red-400 cursor-pointer transition-colors"
                       title="Remove from Saved"
                     >
                       <Trash2 className="w-3.5 h-3.5" />

@@ -175,8 +175,8 @@ export default function ImageGeneratorView({ theme }: ImageGeneratorViewProps) {
               <Wand2 className="w-3.5 h-3.5" />
               <span>Generative Visual Studio</span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-bold font-display">AI Image Generator</h1>
-            <p className="text-xs text-slate-400 mt-1">
+            <h1 className="text-2xl sm:text-3xl font-medium font-display">AI Image Generator</h1>
+            <p className="text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant mt-1">
               Turn detailed concepts, study diagrams, or creative ideas into high-resolution visuals.
             </p>
           </div>
@@ -190,7 +190,7 @@ export default function ImageGeneratorView({ theme }: ImageGeneratorViewProps) {
             />
             <button
               onClick={() => fileInputRef.current?.click()}
-              className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer"
+              className="px-3.5 py-2 rounded-xl bg-light-surface-container dark:bg-dark-surface-container-high hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer"
               id="btn-upload-image-generator"
             >
               <Upload className="w-3.5 h-3.5 text-amber-400" />
@@ -223,11 +223,11 @@ export default function ImageGeneratorView({ theme }: ImageGeneratorViewProps) {
         {/* Left Column: Generator Controls */}
         <div className="lg:col-span-5 space-y-4">
           <div className={`p-5 rounded-2xl border space-y-4 ${
-            isDark ? "bg-slate-900/80 border-slate-800" : "bg-white border-slate-200 shadow-sm"
+            isDark ? "bg-white dark:bg-dark-surface-container border-light-outline-variant dark:border-dark-outline-variant" : "bg-white border-light-outline-variant dark:border-dark-outline-variant shadow-sm"
           }`}>
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <label className="text-xs font-bold text-slate-400 uppercase tracking-wider block">Prompt Description</label>
+                <label className="text-xs font-bold text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase tracking-wider block">Prompt Description</label>
                 <button
                   type="button"
                   onClick={() => setPrompt("Create a futuristic city with neon lights.")}
@@ -242,7 +242,7 @@ export default function ImageGeneratorView({ theme }: ImageGeneratorViewProps) {
                 placeholder="Describe your visual concept in detail... (e.g. 'Create a futuristic city with neon lights.')"
                 rows={4}
                 className={`w-full p-3 rounded-xl border outline-none text-sm resize-none ${
-                  isDark ? "bg-slate-950 border-slate-800 text-slate-100 placeholder:text-slate-600 focus:border-amber-500" : "bg-slate-50 border-slate-200 text-slate-800 placeholder:text-slate-400 focus:border-amber-500"
+                  isDark ? "bg-light-surface-container-low dark:bg-dark-surface-container-low border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:text-dark-on-surface-variant focus:border-amber-500" : "bg-light-surface-container-low dark:bg-dark-surface-container-low border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:text-dark-on-surface-variant focus:border-amber-500"
                 }`}
               />
               <div className="flex flex-wrap gap-1.5 mt-2">
@@ -255,7 +255,7 @@ export default function ImageGeneratorView({ theme }: ImageGeneratorViewProps) {
                     key={s}
                     type="button"
                     onClick={() => setPrompt(s)}
-                    className="text-[10px] px-2 py-1 rounded-md bg-slate-800/80 hover:bg-slate-700 text-slate-300 transition-colors cursor-pointer truncate max-w-full"
+                    className="text-[10px] px-2 py-1 rounded-md bg-light-surface-container dark:bg-dark-surface-container-high hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high text-light-on-surface-variant dark:text-dark-on-surface-variant transition-colors cursor-pointer truncate max-w-full"
                   >
                     {s}
                   </button>
@@ -265,12 +265,12 @@ export default function ImageGeneratorView({ theme }: ImageGeneratorViewProps) {
 
             {/* Visual Style Selector */}
             <div>
-              <label className="text-xs font-bold text-slate-400 uppercase tracking-wider block mb-1.5">Aesthetic Style</label>
+              <label className="text-xs font-bold text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase tracking-wider block mb-1.5">Aesthetic Style</label>
               <select
                 value={style}
                 onChange={(e) => setStyle(e.target.value)}
                 className={`w-full py-2.5 px-3 rounded-xl border text-xs font-semibold outline-none cursor-pointer ${
-                  isDark ? "bg-slate-950 border-slate-800 text-slate-200" : "bg-slate-50 border-slate-200 text-slate-800"
+                  isDark ? "bg-light-surface-container-low dark:bg-dark-surface-container-low border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface" : "bg-light-surface-container-low dark:bg-dark-surface-container-low border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface"
                 }`}
               >
                 {styles.map(s => (
@@ -281,7 +281,7 @@ export default function ImageGeneratorView({ theme }: ImageGeneratorViewProps) {
 
             {/* Aspect Ratio */}
             <div>
-              <label className="text-xs font-bold text-slate-400 uppercase tracking-wider block mb-1.5">Aspect Ratio</label>
+              <label className="text-xs font-bold text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase tracking-wider block mb-1.5">Aspect Ratio</label>
               <div className="grid grid-cols-3 gap-2">
                 {['1:1', '16:9', '4:3'].map(r => (
                   <button
@@ -291,8 +291,8 @@ export default function ImageGeneratorView({ theme }: ImageGeneratorViewProps) {
                       aspectRatio === r
                         ? "bg-amber-600 text-white border-amber-500 shadow-sm"
                         : isDark
-                          ? "bg-slate-950 border-slate-800 text-slate-400 hover:text-slate-200"
-                          : "bg-slate-50 border-slate-200 text-slate-600 hover:text-slate-900"
+                          ? "bg-light-surface-container-low dark:bg-dark-surface-container-low border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface"
+                          : "bg-light-surface-container-low dark:bg-dark-surface-container-low border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface"
                     }`}
                   >
                     {r}
@@ -305,7 +305,7 @@ export default function ImageGeneratorView({ theme }: ImageGeneratorViewProps) {
             <button
               onClick={() => handleGenerate()}
               disabled={loading || !prompt.trim()}
-              className="w-full py-3 rounded-xl bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 disabled:opacity-50 text-white text-xs font-bold flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-amber-600/25 transition-all"
+              className="w-full py-3 rounded-xl bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 disabled:opacity-50 text-white text-xs font-bold flex items-center justify-center gap-2 cursor-pointer shadow-amber-600/25 transition-all"
             >
               {loading ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
               <span>Generate Studio Artwork</span>
@@ -316,9 +316,9 @@ export default function ImageGeneratorView({ theme }: ImageGeneratorViewProps) {
         {/* Right Column: Canvas Display */}
         <div className="lg:col-span-7 space-y-4">
           <div className={`p-5 rounded-2xl border flex flex-col ${
-            isDark ? "bg-slate-900/80 border-slate-800" : "bg-white border-slate-200 shadow-sm"
+            isDark ? "bg-white dark:bg-dark-surface-container border-light-outline-variant dark:border-dark-outline-variant" : "bg-white border-light-outline-variant dark:border-dark-outline-variant shadow-sm"
           }`}>
-            <div className="relative w-full aspect-square max-h-[440px] rounded-xl overflow-hidden bg-slate-950 flex items-center justify-center border border-slate-800">
+            <div className="relative w-full aspect-square max-h-[440px] rounded-xl overflow-hidden bg-light-surface-container-low dark:bg-dark-surface-container-low flex items-center justify-center border border-light-outline-variant dark:border-dark-outline-variant">
               {currentImage && (
                 <img
                   src={currentImage.imageUrl}
@@ -338,9 +338,9 @@ export default function ImageGeneratorView({ theme }: ImageGeneratorViewProps) {
             {/* Canvas Actions */}
             {currentImage && (
               <div className="pt-4 space-y-3">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-400">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">
                   <div className="line-clamp-1 flex-1">
-                    <strong className="text-slate-200">Prompt:</strong> {currentImage.prompt}
+                    <strong className="text-light-on-surface dark:text-dark-on-surface">Prompt:</strong> {currentImage.prompt}
                   </div>
                   <span className="text-[10px] text-amber-400/90 font-mono font-semibold">1080 × 1080 • Ready</span>
                 </div>
@@ -359,7 +359,7 @@ export default function ImageGeneratorView({ theme }: ImageGeneratorViewProps) {
                   <button
                     onClick={handleSaveToFolder}
                     className={`px-3 py-1.5 rounded-xl border text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-all ${
-                      saved ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-400" : isDark ? "bg-slate-800 hover:bg-slate-700 text-slate-200 border-slate-700" : "bg-slate-100 hover:bg-slate-200 text-slate-700 border-slate-300"
+                      saved ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-400" : isDark ? "bg-light-surface-container dark:bg-dark-surface-container-high hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface border-light-outline-variant dark:border-dark-outline-variant" : "bg-light-surface-container dark:bg-dark-surface-container hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface border-light-outline-variant dark:border-dark-outline-variant"
                     }`}
                     id="btn-save-image"
                   >
@@ -371,11 +371,11 @@ export default function ImageGeneratorView({ theme }: ImageGeneratorViewProps) {
                     onClick={handleRegenerate}
                     disabled={loading}
                     className={`px-3 py-1.5 rounded-xl border text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-all ${
-                      isDark ? "bg-slate-800 hover:bg-slate-700 text-slate-200 border-slate-700" : "bg-slate-100 hover:bg-slate-200 text-slate-700 border-slate-300"
+                      isDark ? "bg-light-surface-container dark:bg-dark-surface-container-high hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface border-light-outline-variant dark:border-dark-outline-variant" : "bg-light-surface-container dark:bg-dark-surface-container hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface border-light-outline-variant dark:border-dark-outline-variant"
                     }`}
                     id="btn-regenerate-image"
                   >
-                    <RefreshCw className={`w-3.5 h-3.5 text-cyan-400 ${loading ? "animate-spin" : ""}`} />
+                    <RefreshCw className={`w-3.5 h-3.5 omni-accent-text ${loading ? "animate-spin" : ""}`} />
                     <span>Regenerate</span>
                   </button>
 
@@ -383,18 +383,18 @@ export default function ImageGeneratorView({ theme }: ImageGeneratorViewProps) {
                     onClick={handleVariation}
                     disabled={loading}
                     className={`px-3 py-1.5 rounded-xl border text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-all ${
-                      isDark ? "bg-slate-800 hover:bg-slate-700 text-slate-200 border-slate-700" : "bg-slate-100 hover:bg-slate-200 text-slate-700 border-slate-300"
+                      isDark ? "bg-light-surface-container dark:bg-dark-surface-container-high hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface border-light-outline-variant dark:border-dark-outline-variant" : "bg-light-surface-container dark:bg-dark-surface-container hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface border-light-outline-variant dark:border-dark-outline-variant"
                     }`}
                     id="btn-variation-image"
                   >
-                    <Wand2 className="w-3.5 h-3.5 text-purple-400" />
+                    <Wand2 className="w-3.5 h-3.5 omni-accent-text" />
                     <span>Variation</span>
                   </button>
 
                   <button
                     onClick={() => setShowEditModal(prev => !prev)}
                     className={`px-3 py-1.5 rounded-xl border text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-all ${
-                      showEditModal ? "bg-purple-600 text-white border-purple-500" : isDark ? "bg-slate-800 hover:bg-slate-700 text-slate-200 border-slate-700" : "bg-slate-100 hover:bg-slate-200 text-slate-700 border-slate-300"
+                      showEditModal ? "omni-accent-bg border-[var(--omni-accent)]/35" : isDark ? "bg-light-surface-container dark:bg-dark-surface-container-high hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface border-light-outline-variant dark:border-dark-outline-variant" : "bg-light-surface-container dark:bg-dark-surface-container hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface border-light-outline-variant dark:border-dark-outline-variant"
                     }`}
                     id="btn-edit-image"
                   >
@@ -405,19 +405,19 @@ export default function ImageGeneratorView({ theme }: ImageGeneratorViewProps) {
 
                 {/* Inline Edit Prompt Panel */}
                 {showEditModal && (
-                  <form onSubmit={handleApplyEdit} className="p-3 rounded-xl bg-slate-950 border border-slate-800 flex items-center gap-2">
+                  <form onSubmit={handleApplyEdit} className="p-3 rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant flex items-center gap-2">
                     <input
                       type="text"
                       value={editPrompt}
                       onChange={(e) => setEditPrompt(e.target.value)}
                       placeholder="Describe what to edit or add... (e.g. 'Add flying neon cars and purple sky')"
-                      className="flex-1 bg-transparent border-none outline-none text-xs text-slate-200 placeholder:text-slate-500 py-1"
+                      className="flex-1 bg-transparent border-none outline-none text-xs text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:text-dark-on-surface-variant py-1"
                       autoFocus
                     />
                     <button
                       type="submit"
                       disabled={!editPrompt.trim() || loading}
-                      className="px-3 py-1 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold disabled:opacity-40 cursor-pointer"
+                      className="px-3 py-1 rounded-lg omni-accent-bg hover:omni-accent-bg text-xs font-bold disabled:opacity-40 cursor-pointer"
                     >
                       Apply Edit
                     </button>
@@ -430,13 +430,13 @@ export default function ImageGeneratorView({ theme }: ImageGeneratorViewProps) {
           {/* History Gallery */}
           {history.length > 0 && (
             <div>
-              <span className="text-xs font-bold text-slate-400 uppercase tracking-wider block mb-2">Recent Visual Creations</span>
+              <span className="text-xs font-bold text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase tracking-wider block mb-2">Recent Visual Creations</span>
               <div className="grid grid-cols-4 gap-2">
                 {history.map((img) => (
                   <div
                     key={img.id}
                     onClick={() => setCurrentImage(img)}
-                    className="aspect-square rounded-xl overflow-hidden border border-slate-800 cursor-pointer hover:scale-105 transition-transform"
+                    className="aspect-square rounded-xl overflow-hidden border border-light-outline-variant dark:border-dark-outline-variant cursor-pointer hover:scale-105 transition-transform"
                   >
                     <img src={img.imageUrl} alt={img.prompt} className="w-full h-full object-cover" />
                   </div>

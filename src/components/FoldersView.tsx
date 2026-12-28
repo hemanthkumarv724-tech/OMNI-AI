@@ -462,16 +462,16 @@ export default function FoldersView({ theme, onSelectSearch, onNavigate }: Folde
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8" id="folders-management-view">
       
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 mb-6 border-b border-violet-500/20">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 mb-6 border-b border-[var(--omni-accent)]/35">
         <div className="flex items-center gap-3">
           <OmniLogo size={36} theme={theme} />
           <div>
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-cyan-500/10 text-cyan-300 border border-cyan-400/30 mb-1">
-              <Folder className="w-3 h-3 text-cyan-400" />
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[var(--omni-accent-soft)] omni-accent-text border border-[var(--omni-accent)]/35 mb-1">
+              <Folder className="w-3 h-3 omni-accent-text" />
               <span>Cosmic Workspace System</span>
             </div>
-            <h1 className="text-2xl font-bold font-display text-white">Folders & Workspaces</h1>
-            <p className="text-xs text-slate-400">
+            <h1 className="text-2xl font-medium font-display text-light-on-surface dark:text-dark-on-surface">Folders & Workspaces</h1>
+            <p className="text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">
               Type-isolated cosmic workspaces for translations, uploaded PDFs, AI chats, and cinematic artwork.
             </p>
           </div>
@@ -480,7 +480,7 @@ export default function FoldersView({ theme, onSelectSearch, onNavigate }: Folde
         <div className="flex items-center gap-2">
           <button
             onClick={() => setIsCreating(true)}
-            className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#00D9FF] via-[#2563FF] to-[#7C3CFF] hover:opacity-90 text-white text-xs font-bold flex items-center gap-2 cursor-pointer shadow-[0_0_15px_rgba(0,217,255,0.3)] transition-all"
+            className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#00D9FF] via-[#2563FF] to-[#7C3CFF] hover:opacity-90 text-white text-xs font-bold flex items-center gap-2 cursor-pointer  transition-all"
             id="btn-create-new-folder"
           >
             <FolderPlus className="w-4 h-4" />
@@ -496,7 +496,7 @@ export default function FoldersView({ theme, onSelectSearch, onNavigate }: Folde
         <div className="lg:col-span-4 space-y-4">
           
           {/* Tabs: All | Recent | Favorites | Shared */}
-          <div className="flex items-center gap-1 p-1 bg-[#0A1028]/80 rounded-xl border border-violet-500/25 backdrop-blur-md">
+          <div className="flex items-center gap-1 p-1 bg-white dark:bg-dark-surface-container rounded-xl border border-[var(--omni-accent)]/35 backdrop-blur-md">
             {[
               { id: 'all', label: 'All' },
               { id: 'recent', label: 'Recent' },
@@ -508,8 +508,8 @@ export default function FoldersView({ theme, onSelectSearch, onNavigate }: Folde
                 onClick={() => setFolderTab(tab.id as any)}
                 className={`flex-1 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                   folderTab === tab.id
-                    ? "bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 shadow-[0_0_10px_rgba(0,217,255,0.2)]"
-                    : "text-slate-400 hover:text-white"
+                    ? "bg-[var(--omni-accent-soft)] omni-accent-text border border-[var(--omni-accent)]/35 "
+                    : "text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface"
                 }`}
               >
                 {tab.label}
@@ -520,19 +520,19 @@ export default function FoldersView({ theme, onSelectSearch, onNavigate }: Folde
           {/* Search folders & Sort dropdown */}
           <div className="flex items-center gap-2">
             <div className="relative flex-1">
-              <Search className="absolute left-3 top-2.5 w-3.5 h-3.5 text-slate-400" />
+              <Search className="absolute left-3 top-2.5 w-3.5 h-3.5 text-light-on-surface-variant dark:text-dark-on-surface-variant" />
               <input
                 type="text"
                 value={folderFilterQuery}
                 onChange={e => setFolderFilterQuery(e.target.value)}
                 placeholder="Search folders..."
-                className="w-full pl-9 pr-3 py-2 rounded-xl bg-[#0A1028]/80 border border-violet-500/25 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-cyan-400"
+                className="w-full pl-9 pr-3 py-2 rounded-xl bg-white dark:bg-dark-surface-container border border-[var(--omni-accent)]/35 text-xs text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:outline-none focus:border-[var(--omni-accent)]/35"
               />
             </div>
 
             <button
               onClick={() => setSortBy(sortBy === 'modified' ? 'name' : sortBy === 'name' ? 'count' : 'modified')}
-              className="p-2 rounded-xl bg-[#0A1028] border border-violet-500/25 text-slate-400 hover:text-cyan-400 cursor-pointer flex items-center gap-1 text-xs"
+              className="p-2 rounded-xl bg-white dark:bg-dark-surface-container border border-[var(--omni-accent)]/35 text-light-on-surface-variant dark:text-dark-on-surface-variant hover:omni-accent-text cursor-pointer flex items-center gap-1 text-xs"
               title={`Sort by: ${sortBy}`}
             >
               <ArrowUpDown className="w-3.5 h-3.5" />
@@ -555,8 +555,8 @@ export default function FoldersView({ theme, onSelectSearch, onNavigate }: Folde
                   }}
                   className={`group relative flex items-center justify-between p-3 rounded-2xl border transition-all cursor-pointer ${
                     isActive
-                      ? "bg-gradient-to-r from-cyan-500/15 via-blue-500/10 to-transparent border-cyan-500/50 shadow-md shadow-cyan-500/10"
-                      : "bg-[#0a0f24]/70 border-slate-800/80 hover:border-slate-700 hover:bg-slate-900/60"
+                      ? "bg-gradient-to-r from-[var(--omni-accent)]/15 via-[var(--omni-accent)] to-transparent border-[var(--omni-accent)]/35 shadow-md"
+                      : "bg-white dark:bg-dark-surface-container border-light-outline-variant dark:border-dark-outline-variant hover:border-light-outline-variant dark:hover:border-dark-outline-variant hover:bg-white dark:hover:bg-dark-surface-container"
                   }`}
                 >
                   <div className="flex items-center gap-3 min-w-0 flex-1">
@@ -580,24 +580,24 @@ export default function FoldersView({ theme, onSelectSearch, onNavigate }: Folde
                             onChange={e => setEditingFolderName(e.target.value)}
                             onKeyDown={e => e.key === "Enter" && handleRenameFolder(folder.id)}
                             autoFocus
-                            className="w-full px-2 py-0.5 rounded bg-slate-900 border border-cyan-400 text-xs text-white focus:outline-none"
+                            className="w-full px-2 py-0.5 rounded bg-white dark:bg-dark-surface-container border border-[var(--omni-accent)]/35 text-xs text-white focus:outline-none"
                           />
                           <button
                             onClick={() => handleRenameFolder(folder.id)}
-                            className="p-1 text-cyan-400 hover:text-cyan-300"
+                            className="p-1 omni-accent-text hover:omni-accent-text"
                           >
                             <Check className="w-3.5 h-3.5" />
                           </button>
                         </div>
                       ) : (
                         <div className="flex items-center gap-2">
-                          <h4 className={`text-xs font-bold truncate ${isActive ? "text-cyan-300" : "text-slate-200"}`}>
+                          <h4 className={`text-xs font-bold truncate ${isActive ? "omni-accent-text" : "text-light-on-surface dark:text-dark-on-surface"}`}>
                             {folder.name}
                           </h4>
                         </div>
                       )}
                       
-                      <div className="flex items-center gap-2 text-[10px] text-slate-500 mt-0.5 font-mono">
+                      <div className="flex items-center gap-2 text-[10px] text-light-on-surface-variant dark:text-dark-on-surface-variant mt-0.5 font-mono">
                         <span>{folder.itemCount || 0} items</span>
                         <span>•</span>
                         <span>{new Date(folder.modifiedAt).toLocaleDateString()}</span>
@@ -613,7 +613,7 @@ export default function FoldersView({ theme, onSelectSearch, onNavigate }: Folde
                         handleToggleFavorite(folder);
                       }}
                       className={`p-1 rounded-lg transition-colors cursor-pointer ${
-                        folder.isFavorite ? "text-amber-400" : "text-slate-600 hover:text-slate-400"
+                        folder.isFavorite ? "text-amber-400" : "text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface-variant dark:hover:text-dark-on-surface-variant"
                       }`}
                       title={folder.isFavorite ? "Remove from Favorites" : "Add to Favorites"}
                     >
@@ -626,7 +626,7 @@ export default function FoldersView({ theme, onSelectSearch, onNavigate }: Folde
                         setEditingFolderId(folder.id);
                         setEditingFolderName(folder.name);
                       }}
-                      className="p-1 rounded-lg opacity-0 group-hover:opacity-100 text-slate-500 hover:text-cyan-400 transition-opacity cursor-pointer"
+                      className="p-1 rounded-lg opacity-0 group-hover:opacity-100 text-light-on-surface-variant dark:text-dark-on-surface-variant hover:omni-accent-text transition-opacity cursor-pointer"
                       title="Rename"
                     >
                       <Edit3 className="w-3.5 h-3.5" />
@@ -641,7 +641,7 @@ export default function FoldersView({ theme, onSelectSearch, onNavigate }: Folde
                         className={`px-1.5 py-1 rounded-lg transition-opacity cursor-pointer ${
                           confirmDeleteFolderId === folder.id
                             ? "opacity-100 bg-red-500/20 text-red-400 text-[10px] font-semibold"
-                            : "opacity-0 group-hover:opacity-100 text-slate-500 hover:text-red-400"
+                            : "opacity-0 group-hover:opacity-100 text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-red-400"
                         }`}
                         title={confirmDeleteFolderId === folder.id ? "Click again to confirm delete" : "Delete Folder"}
                       >
@@ -657,18 +657,18 @@ export default function FoldersView({ theme, onSelectSearch, onNavigate }: Folde
         </div>
 
         {/* Right: Active Folder Contents & Search (8 Cols) */}
-        <div className="lg:col-span-8 flex flex-col p-6 rounded-3xl bg-[#030712] border border-cyan-500/20 min-h-[620px] shadow-2xl">
+        <div className="lg:col-span-8 flex flex-col p-6 rounded-2xl bg-white dark:bg-dark-surface-container border border-[var(--omni-accent)]/35 min-h-[620px]">
           
           {/* Duplicate or Info Notice Banner */}
           {noticeMessage && (
-            <div className="mb-4 px-4 py-2.5 rounded-2xl bg-cyan-500/15 border border-cyan-500/30 text-cyan-200 text-xs font-medium flex items-center justify-between animate-in fade-in duration-150">
+            <div className="mb-4 px-4 py-2.5 rounded-2xl bg-[var(--omni-accent-soft)] border border-[var(--omni-accent)]/35 omni-accent-text text-xs font-medium flex items-center justify-between animate-in fade-in duration-150">
               <div className="flex items-center gap-2">
-                <Sparkles className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
+                <Sparkles className="w-3.5 h-3.5 omni-accent-text shrink-0" />
                 <span>{noticeMessage}</span>
               </div>
               <button
                 onClick={() => setNoticeMessage(null)}
-                className="text-cyan-400 hover:text-white p-0.5"
+                className="omni-accent-text hover:text-light-on-surface dark:hover:text-dark-on-surface p-0.5"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -677,7 +677,7 @@ export default function FoldersView({ theme, onSelectSearch, onNavigate }: Folde
 
           {/* Active Folder Header */}
           {activeFolder && (
-            <div className="pb-4 mb-4 border-b border-slate-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="pb-4 mb-4 border-b border-light-outline-variant dark:border-dark-outline-variant flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-center gap-3">
                 <div 
                   className="w-10 h-10 rounded-2xl flex items-center justify-center border"
@@ -692,12 +692,12 @@ export default function FoldersView({ theme, onSelectSearch, onNavigate }: Folde
 
                 <div>
                   <div className="flex items-center gap-2">
-                    <h2 className="text-lg font-bold text-white">{activeFolder.name}</h2>
-                    <span className="px-2 py-0.5 rounded-full text-[10px] uppercase font-bold tracking-wider bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
+                    <h2 className="text-lg font-bold text-light-on-surface dark:text-dark-on-surface">{activeFolder.name}</h2>
+                    <span className="px-2 py-0.5 rounded-full text-[10px] uppercase font-bold tracking-wider bg-[var(--omni-accent-soft)] omni-accent-text border border-[var(--omni-accent)]/35">
                       {activeFolder.category || "Folder"}
                     </span>
                   </div>
-                  <p className="text-[11px] text-slate-400 font-mono mt-0.5">
+                  <p className="text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant font-mono mt-0.5">
                     {folderItems.length} real items • Last modified: {new Date(activeFolder.modifiedAt).toLocaleDateString()}
                   </p>
                 </div>
@@ -706,18 +706,18 @@ export default function FoldersView({ theme, onSelectSearch, onNavigate }: Folde
               {/* In-folder search + View Mode Toggle */}
               <div className="flex items-center gap-2">
                 <div className="relative w-full sm:w-56">
-                  <Search className="absolute left-3 top-2.5 w-3.5 h-3.5 text-slate-400" />
+                  <Search className="absolute left-3 top-2.5 w-3.5 h-3.5 text-light-on-surface-variant dark:text-dark-on-surface-variant" />
                   <input
                     type="text"
                     value={inFolderSearch}
                     onChange={e => setInFolderSearch(e.target.value)}
                     placeholder="Search in this folder..."
-                    className="w-full pl-9 pr-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-cyan-500"
+                    className="w-full pl-9 pr-3 py-1.5 rounded-xl bg-white dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-xs text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:outline-none focus:border-[var(--omni-accent)]/35"
                   />
                   {inFolderSearch && (
                     <button 
                       onClick={() => setInFolderSearch("")} 
-                      className="absolute right-2.5 top-2 text-slate-500 hover:text-white"
+                      className="absolute right-2.5 top-2 text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface"
                     >
                       <X className="w-3 h-3" />
                     </button>
@@ -727,24 +727,24 @@ export default function FoldersView({ theme, onSelectSearch, onNavigate }: Folde
                 {activeFolder?.category === "translations" && onNavigate && (
                   <button
                     onClick={() => onNavigate("translator")}
-                    className="px-3 py-1.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs flex items-center gap-1.5 cursor-pointer shadow-md shadow-cyan-500/20 shrink-0"
+                    className="px-3 py-1.5 rounded-xl omni-accent-bg hover:opacity-90 font-bold text-xs flex items-center gap-1.5 cursor-pointer shadow-md shrink-0"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>New Translation</span>
                   </button>
                 )}
 
-                <div className="flex items-center bg-slate-900 p-0.5 rounded-xl border border-slate-800">
+                <div className="flex items-center bg-white dark:bg-dark-surface-container p-0.5 rounded-xl border border-light-outline-variant dark:border-dark-outline-variant">
                   <button
                     onClick={() => setViewMode('grid')}
-                    className={`p-1.5 rounded-lg cursor-pointer ${viewMode === 'grid' ? "bg-cyan-500/20 text-cyan-400" : "text-slate-400"}`}
+                    className={`p-1.5 rounded-lg cursor-pointer ${viewMode === 'grid' ? "bg-[var(--omni-accent-soft)] omni-accent-text" : "text-light-on-surface-variant dark:text-dark-on-surface-variant"}`}
                     title="Grid View"
                   >
                     <LayoutGrid className="w-3.5 h-3.5" />
                   </button>
                   <button
                     onClick={() => setViewMode('list')}
-                    className={`p-1.5 rounded-lg cursor-pointer ${viewMode === 'list' ? "bg-cyan-500/20 text-cyan-400" : "text-slate-400"}`}
+                    className={`p-1.5 rounded-lg cursor-pointer ${viewMode === 'list' ? "bg-[var(--omni-accent-soft)] omni-accent-text" : "text-light-on-surface-variant dark:text-dark-on-surface-variant"}`}
                     title="List View"
                   >
                     <List className="w-3.5 h-3.5" />
@@ -757,18 +757,18 @@ export default function FoldersView({ theme, onSelectSearch, onNavigate }: Folde
           {/* Folder Content Listing */}
           {itemsLoading ? (
             <div className="py-24 text-center my-auto">
-              <div className="w-8 h-8 border-2 border-cyan-500 border-t-transparent rounded-full animate-spin mx-auto mb-3" />
-              <p className="text-xs text-slate-400">Loading folder contents...</p>
+              <div className="w-8 h-8 border-2 border-[var(--omni-accent)]/35 border-t-transparent rounded-full animate-spin mx-auto mb-3" />
+              <p className="text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">Loading folder contents...</p>
             </div>
           ) : filteredItems.length === 0 ? (
-            <div className="py-24 text-center my-auto p-8 rounded-2xl bg-[#0a0f24]/50 border border-dashed border-slate-800">
-              <div className="w-12 h-12 rounded-2xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center mx-auto mb-3">
-                <Folder className="w-6 h-6 text-cyan-400" />
+            <div className="py-24 text-center my-auto p-8 rounded-2xl bg-white dark:bg-dark-surface-container border border-dashed border-light-outline-variant dark:border-dark-outline-variant">
+              <div className="w-12 h-12 rounded-2xl bg-[var(--omni-accent-soft)] border border-[var(--omni-accent)]/35 flex items-center justify-center mx-auto mb-3">
+                <Folder className="w-6 h-6 omni-accent-text" />
               </div>
-              <h3 className="text-base font-bold text-white mb-1">
+              <h3 className="text-base font-bold text-light-on-surface dark:text-dark-on-surface mb-1">
                 {activeFolder?.name || "Folder"}
               </h3>
-              <p className="text-xs text-slate-300 font-semibold mb-1">
+              <p className="text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant font-semibold mb-1">
                 {inFolderSearch
                   ? `No items match "${inFolderSearch}".`
                   : activeFolder?.category === "translations"
@@ -791,7 +791,7 @@ export default function FoldersView({ theme, onSelectSearch, onNavigate }: Folde
                   ? "No searches yet."
                   : `No ${activeFolder?.name?.toLowerCase() || "items"} yet.`}
               </p>
-              <p className="text-xs text-slate-400 max-w-sm mx-auto mb-5">
+              <p className="text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant max-w-sm mx-auto mb-5">
                 {inFolderSearch
                   ? "Try searching with a different keyword."
                   : activeFolder?.category === "translations"
@@ -817,7 +817,7 @@ export default function FoldersView({ theme, onSelectSearch, onNavigate }: Folde
               {activeFolder?.category === "translations" && onNavigate && (
                 <button
                   onClick={() => onNavigate("translator")}
-                  className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-bold text-xs inline-flex items-center gap-2 cursor-pointer shadow-lg shadow-cyan-500/25 transition-all hover:scale-105"
+                  className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[var(--omni-accent)] to-[var(--omni-accent-hover)] hover:from-[var(--omni-accent)] hover:to-[var(--omni-accent-hover)] text-light-on-surface dark:text-dark-on-surface font-bold text-xs inline-flex items-center gap-2 cursor-pointer transition-all hover:scale-105"
                   id="btn-open-translator-empty"
                 >
                   <Globe className="w-4 h-4" />
@@ -836,7 +836,7 @@ export default function FoldersView({ theme, onSelectSearch, onNavigate }: Folde
               {activeFolder?.category === "cinematic" && onNavigate && (
                 <button
                   onClick={() => onNavigate("cinematic-studio")}
-                  className="px-4 py-2 rounded-xl bg-pink-500 hover:bg-pink-400 text-white font-bold text-xs inline-flex items-center gap-2 cursor-pointer shadow-md shadow-pink-500/20"
+                  className="px-4 py-2 rounded-xl bg-pink-500 hover:bg-pink-400 text-light-on-surface dark:text-dark-on-surface font-bold text-xs inline-flex items-center gap-2 cursor-pointer shadow-md shadow-pink-500/20"
                 >
                   <Film className="w-3.5 h-3.5" />
                   <span>Create in Cinematic Studio</span>
@@ -854,28 +854,28 @@ export default function FoldersView({ theme, onSelectSearch, onNavigate }: Folde
                   <div
                     key={item.id}
                     onClick={() => !isEditingThisTranslation && handleItemClick(item)}
-                    className="p-4 rounded-2xl bg-[#0a0f24] border border-slate-800 hover:border-cyan-500/40 transition-all flex flex-col justify-between group shadow-lg cursor-pointer"
+                    className="p-4 rounded-2xl bg-white dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant hover:border-[var(--omni-accent)]/35 transition-all flex flex-col justify-between group cursor-pointer"
                   >
                     <div>
                       {/* Item Type & Timestamp */}
                       <div className="flex items-center justify-between gap-2 mb-2.5">
                         <div className="flex items-center gap-1.5 flex-wrap">
-                          <span className="px-2 py-0.5 rounded-md text-[10px] uppercase font-bold tracking-wider bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
+                          <span className="px-2 py-0.5 rounded-md text-[10px] uppercase font-bold tracking-wider bg-[var(--omni-accent-soft)] omni-accent-text border border-[var(--omni-accent)]/35">
                             {item.type}
                           </span>
                           {isTranslation && (
                             <>
-                              <span className="px-2 py-0.5 rounded-md text-[10px] uppercase font-bold tracking-wider bg-violet-500/15 text-violet-300 border border-violet-500/30">
+                              <span className="px-2 py-0.5 rounded-md text-[10px] uppercase font-bold tracking-wider bg-[var(--omni-accent-soft)] omni-accent-text border border-[var(--omni-accent)]/35">
                                 {item.sourceLang || "AUTO"}
                               </span>
-                              <span className="text-[10px] text-slate-500 font-bold">→</span>
-                              <span className="px-2 py-0.5 rounded-md text-[10px] uppercase font-bold tracking-wider bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+                              <span className="text-[10px] text-light-on-surface-variant dark:text-dark-on-surface-variant font-bold">→</span>
+                              <span className="px-2 py-0.5 rounded-md text-[10px] uppercase font-bold tracking-wider bg-[var(--omni-accent-soft)] omni-accent-text border border-[var(--omni-accent)]/35">
                                 {item.targetLang || "EN"}
                               </span>
                             </>
                           )}
                         </div>
-                        <span className="text-[10px] text-slate-500 font-mono flex items-center gap-1">
+                        <span className="text-[10px] text-light-on-surface-variant dark:text-dark-on-surface-variant font-mono flex items-center gap-1">
                           <Clock className="w-3 h-3" />
                           {item.timestamp ? new Date(item.timestamp).toLocaleDateString() : ""}
                         </span>
@@ -883,14 +883,14 @@ export default function FoldersView({ theme, onSelectSearch, onNavigate }: Folde
 
                       {/* Image / Cinematic Thumbnail if present */}
                       {(item.imageUrl || item.originalImageUrl) && (
-                        <div className="w-full h-36 rounded-xl overflow-hidden mb-3 border border-slate-800 bg-slate-950 relative">
+                        <div className="w-full h-36 rounded-xl overflow-hidden mb-3 border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low relative">
                           <img 
                             src={item.imageUrl || item.originalImageUrl} 
                             alt={item.title} 
                             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                           />
                           {item.preset && (
-                            <span className="absolute bottom-2 left-2 px-2 py-0.5 rounded bg-black/70 backdrop-blur-md text-[10px] text-cyan-300 font-bold border border-cyan-500/30">
+                            <span className="absolute bottom-2 left-2 px-2 py-0.5 rounded bg-black/70 backdrop-blur-md text-[10px] omni-accent-text font-bold border border-[var(--omni-accent)]/35">
                               {item.preset}
                             </span>
                           )}
@@ -903,45 +903,45 @@ export default function FoldersView({ theme, onSelectSearch, onNavigate }: Folde
                           {isEditingThisTranslation ? (
                             <div className="space-y-2" onClick={e => e.stopPropagation()}>
                               <div>
-                                <label className="text-[10px] text-violet-400 uppercase font-bold block mb-1">
+                                <label className="text-[10px] omni-accent-text uppercase font-bold block mb-1">
                                   Original Text ({item.sourceLang || "Source"}):
                                 </label>
                                 <textarea
                                   value={editOriginalText}
                                   onChange={e => setEditOriginalText(e.target.value)}
                                   rows={2}
-                                  className="w-full bg-slate-950 text-xs text-slate-200 border border-violet-500/60 rounded-xl p-2.5 resize-none focus:outline-none focus:border-violet-400 font-sans"
+                                  className="w-full bg-light-surface-container-low dark:bg-dark-surface-container-low text-xs text-light-on-surface dark:text-dark-on-surface border border-[var(--omni-accent)]/35 rounded-xl p-2.5 resize-none focus:outline-none focus:border-[var(--omni-accent)]/35 font-sans"
                                   placeholder="Original text..."
                                 />
                               </div>
                               <div>
-                                <label className="text-[10px] text-cyan-400 uppercase font-bold block mb-1">
+                                <label className="text-[10px] omni-accent-text uppercase font-bold block mb-1">
                                   Translated Text ({item.targetLang || "Translation"}):
                                 </label>
                                 <textarea
                                   value={editTranslatedText}
                                   onChange={e => setEditTranslatedText(e.target.value)}
                                   rows={2}
-                                  className="w-full bg-slate-950 text-xs text-cyan-200 border border-cyan-500/60 rounded-xl p-2.5 resize-none focus:outline-none focus:border-cyan-400 font-sans"
+                                  className="w-full bg-light-surface-container-low dark:bg-dark-surface-container-low text-xs omni-accent-text border border-[var(--omni-accent)]/35 rounded-xl p-2.5 resize-none focus:outline-none focus:border-[var(--omni-accent)]/35 font-sans"
                                   placeholder="Translated text..."
                                 />
                               </div>
                             </div>
                           ) : (
                             <>
-                              <div className="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 text-xs">
-                                <span className="text-[10px] text-slate-400 uppercase font-bold block mb-0.5">
+                              <div className="p-2.5 rounded-xl bg-white dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-xs">
+                                <span className="text-[10px] text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase font-bold block mb-0.5">
                                   Original Text ({item.sourceLang || "Source"})
                                 </span>
-                                <p className="text-slate-300 line-clamp-2 leading-relaxed font-normal">
+                                <p className="text-light-on-surface-variant dark:text-dark-on-surface-variant line-clamp-2 leading-relaxed font-normal">
                                   {item.sourceText || item.snippet || item.title}
                                 </p>
                               </div>
-                              <div className="p-2.5 rounded-xl bg-cyan-950/20 border border-cyan-500/30 text-xs">
-                                <span className="text-[10px] text-cyan-400 uppercase font-bold block mb-0.5">
+                              <div className="p-2.5 rounded-xl bg-[var(--omni-accent-soft)] border border-[var(--omni-accent)]/35 text-xs">
+                                <span className="text-[10px] omni-accent-text uppercase font-bold block mb-0.5">
                                   Translated Text ({item.targetLang || "Translation"})
                                 </span>
-                                <p className="text-cyan-200 font-medium line-clamp-2 leading-relaxed">
+                                <p className="omni-accent-text font-medium line-clamp-2 leading-relaxed">
                                   {item.translatedText || item.snippet || item.title}
                                 </p>
                               </div>
@@ -950,11 +950,11 @@ export default function FoldersView({ theme, onSelectSearch, onNavigate }: Folde
                         </div>
                       ) : (
                         <>
-                          <h4 className="font-bold text-sm text-slate-100 group-hover:text-cyan-300 transition-colors line-clamp-2 mb-1">
+                          <h4 className="font-bold text-sm text-light-on-surface dark:text-dark-on-surface group-hover:omni-accent-text transition-colors line-clamp-2 mb-1">
                             {item.title}
                           </h4>
                           {item.snippet && (
-                            <p className="text-xs text-slate-400 line-clamp-2 mb-3 leading-relaxed">
+                            <p className="text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant line-clamp-2 mb-3 leading-relaxed">
                               {item.snippet}
                             </p>
                           )}
@@ -964,7 +964,7 @@ export default function FoldersView({ theme, onSelectSearch, onNavigate }: Folde
 
                     {/* Item Actions */}
                     <div 
-                      className="pt-2.5 border-t border-slate-800/80 flex items-center justify-between text-xs"
+                      className="pt-2.5 border-t border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-between text-xs"
                       onClick={e => e.stopPropagation()}
                     >
                       {isEditingThisTranslation ? (
@@ -972,14 +972,14 @@ export default function FoldersView({ theme, onSelectSearch, onNavigate }: Folde
                           <button
                             onClick={() => handleSaveTranslation(item)}
                             disabled={isSavingTranslation}
-                            className="px-3 py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs flex items-center gap-1.5 cursor-pointer shadow-md shadow-cyan-500/20"
+                            className="px-3 py-1.5 rounded-lg omni-accent-bg hover:opacity-90 font-bold text-xs flex items-center gap-1.5 cursor-pointer shadow-md"
                           >
                             <Save className="w-3.5 h-3.5" />
                             <span>Save</span>
                           </button>
                           <button
                             onClick={handleCancelEditTranslation}
-                            className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-medium text-xs cursor-pointer"
+                            className="px-3 py-1.5 rounded-lg bg-light-surface-container dark:bg-dark-surface-container-high hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high text-light-on-surface-variant dark:text-dark-on-surface-variant font-medium text-xs cursor-pointer"
                           >
                             <span>Cancel</span>
                           </button>
@@ -988,7 +988,7 @@ export default function FoldersView({ theme, onSelectSearch, onNavigate }: Folde
                         <>
                           <button
                             onClick={() => handleItemClick(item)}
-                            className="text-cyan-400 hover:text-cyan-300 font-semibold flex items-center gap-1 cursor-pointer"
+                            className="omni-accent-text hover:omni-accent-text font-semibold flex items-center gap-1 cursor-pointer"
                           >
                             <span>Open</span>
                             <ChevronRight className="w-3 h-3" />
@@ -997,7 +997,7 @@ export default function FoldersView({ theme, onSelectSearch, onNavigate }: Folde
                           <div className="flex items-center gap-1.5">
                             <button
                               onClick={() => handleCopyText(item.id, item.translatedText || item.snippet || item.title)}
-                              className="p-1 rounded text-slate-400 hover:text-white"
+                              className="p-1 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface"
                               title="Copy text"
                             >
                               {copiedId === item.id ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
@@ -1006,7 +1006,7 @@ export default function FoldersView({ theme, onSelectSearch, onNavigate }: Folde
                             {isTranslation && (
                               <button
                                 onClick={() => handleStartEditTranslation(item)}
-                                className="p-1 rounded text-slate-400 hover:text-cyan-300"
+                                className="p-1 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:omni-accent-text"
                                 title="Edit translation"
                               >
                                 <Edit3 className="w-3.5 h-3.5" />
@@ -1025,7 +1025,7 @@ export default function FoldersView({ theme, onSelectSearch, onNavigate }: Folde
                                   a.click();
                                   URL.revokeObjectURL(url);
                                 }}
-                                className="p-1 rounded text-slate-400 hover:text-slate-200"
+                                className="p-1 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface"
                                 title="Download text file"
                               >
                                 <Download className="w-3.5 h-3.5" />
@@ -1034,7 +1034,7 @@ export default function FoldersView({ theme, onSelectSearch, onNavigate }: Folde
 
                             <button
                               onClick={() => setMovingItem(item)}
-                              className="p-1 rounded text-slate-400 hover:text-purple-400"
+                              className="p-1 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:omni-accent-text"
                               title="Move to another folder"
                             >
                               <ArrowRightLeft className="w-3.5 h-3.5" />
@@ -1045,7 +1045,7 @@ export default function FoldersView({ theme, onSelectSearch, onNavigate }: Folde
                               className={`px-1.5 py-1 rounded transition-colors cursor-pointer ${
                                 confirmDeleteItemId === item.id
                                   ? "bg-red-500/20 text-red-400 text-[10px] font-semibold"
-                                  : "text-slate-400 hover:text-red-400"
+                                  : "text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-red-400"
                               }`}
                               title={confirmDeleteItemId === item.id ? "Click again to confirm delete" : "Delete item"}
                             >
@@ -1071,15 +1071,15 @@ export default function FoldersView({ theme, onSelectSearch, onNavigate }: Folde
                   <div
                     key={item.id}
                     onClick={() => !isEditingThisTranslation && handleItemClick(item)}
-                    className="p-3.5 rounded-2xl bg-[#0a0f24] border border-slate-800 hover:border-cyan-500/40 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 group cursor-pointer"
+                    className="p-3.5 rounded-2xl bg-white dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant hover:border-[var(--omni-accent)]/35 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 group cursor-pointer"
                   >
                     <div className="flex items-start sm:items-center gap-3 min-w-0 flex-1">
                       <div className="flex items-center gap-1.5 shrink-0">
-                        <span className="px-2 py-0.5 rounded text-[10px] uppercase font-bold tracking-wider bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 shrink-0">
+                        <span className="px-2 py-0.5 rounded text-[10px] uppercase font-bold tracking-wider bg-[var(--omni-accent-soft)] omni-accent-text border border-[var(--omni-accent)]/35 shrink-0">
                           {item.type}
                         </span>
                         {isTranslation && (
-                          <span className="px-1.5 py-0.5 rounded text-[10px] uppercase font-bold bg-violet-500/15 text-violet-300 border border-violet-500/30">
+                          <span className="px-1.5 py-0.5 rounded text-[10px] uppercase font-bold bg-[var(--omni-accent-soft)] omni-accent-text border border-[var(--omni-accent)]/35">
                             {item.sourceLang || "AUTO"} → {item.targetLang || "EN"}
                           </span>
                         )}
@@ -1092,23 +1092,23 @@ export default function FoldersView({ theme, onSelectSearch, onNavigate }: Folde
                               type="text"
                               value={editOriginalText}
                               onChange={e => setEditOriginalText(e.target.value)}
-                              className="w-full bg-slate-950 text-xs text-slate-200 border border-violet-500/60 rounded-lg px-2.5 py-1"
+                              className="w-full bg-light-surface-container-low dark:bg-dark-surface-container-low text-xs text-light-on-surface dark:text-dark-on-surface border border-[var(--omni-accent)]/35 rounded-lg px-2.5 py-1"
                               placeholder="Original text"
                             />
                             <input
                               type="text"
                               value={editTranslatedText}
                               onChange={e => setEditTranslatedText(e.target.value)}
-                              className="w-full bg-slate-950 text-xs text-cyan-200 border border-cyan-500/60 rounded-lg px-2.5 py-1"
+                              className="w-full bg-light-surface-container-low dark:bg-dark-surface-container-low text-xs omni-accent-text border border-[var(--omni-accent)]/35 rounded-lg px-2.5 py-1"
                               placeholder="Translated text"
                             />
                           </div>
                         ) : (
                           <>
-                            <h4 className="font-bold text-xs text-slate-100 group-hover:text-cyan-300 truncate">
+                            <h4 className="font-bold text-xs text-light-on-surface dark:text-dark-on-surface group-hover:omni-accent-text truncate">
                               {item.title}
                             </h4>
-                            <p className="text-[11px] text-slate-400 truncate mt-0.5">
+                            <p className="text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant truncate mt-0.5">
                               {item.translatedText || item.snippet || item.sourceText || ""}
                             </p>
                           </>
@@ -1120,7 +1120,7 @@ export default function FoldersView({ theme, onSelectSearch, onNavigate }: Folde
                       className="flex items-center gap-2 shrink-0 justify-end"
                       onClick={e => e.stopPropagation()}
                     >
-                      <span className="text-[10px] text-slate-500 font-mono hidden sm:inline">
+                      <span className="text-[10px] text-light-on-surface-variant dark:text-dark-on-surface-variant font-mono hidden sm:inline">
                         {item.timestamp ? new Date(item.timestamp).toLocaleDateString() : ""}
                       </span>
 
@@ -1129,13 +1129,13 @@ export default function FoldersView({ theme, onSelectSearch, onNavigate }: Folde
                           <button
                             onClick={() => handleSaveTranslation(item)}
                             disabled={isSavingTranslation}
-                            className="px-2.5 py-1 rounded bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-bold flex items-center gap-1"
+                            className="px-2.5 py-1 rounded omni-accent-bg hover:opacity-90 text-xs font-bold flex items-center gap-1"
                           >
                             <Save className="w-3 h-3" /> Save
                           </button>
                           <button
                             onClick={handleCancelEditTranslation}
-                            className="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs"
+                            className="px-2 py-1 rounded bg-light-surface-container dark:bg-dark-surface-container-high hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high text-light-on-surface-variant dark:text-dark-on-surface-variant text-xs"
                           >
                             Cancel
                           </button>
@@ -1144,14 +1144,14 @@ export default function FoldersView({ theme, onSelectSearch, onNavigate }: Folde
                         <>
                           <button
                             onClick={() => handleItemClick(item)}
-                            className="text-xs text-cyan-400 hover:text-cyan-300 font-semibold px-2 py-1"
+                            className="text-xs omni-accent-text hover:omni-accent-text font-semibold px-2 py-1"
                           >
                             Open
                           </button>
 
                           <button
                             onClick={() => handleCopyText(item.id, item.translatedText || item.snippet || item.title)}
-                            className="p-1 text-slate-400 hover:text-white"
+                            className="p-1 text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface"
                             title="Copy text"
                           >
                             {copiedId === item.id ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
@@ -1160,7 +1160,7 @@ export default function FoldersView({ theme, onSelectSearch, onNavigate }: Folde
                           {isTranslation && (
                             <button
                               onClick={() => handleStartEditTranslation(item)}
-                              className="p-1 text-slate-400 hover:text-cyan-300"
+                              className="p-1 text-light-on-surface-variant dark:text-dark-on-surface-variant hover:omni-accent-text"
                               title="Edit translation"
                             >
                               <Edit3 className="w-3.5 h-3.5" />
@@ -1169,7 +1169,7 @@ export default function FoldersView({ theme, onSelectSearch, onNavigate }: Folde
 
                           <button
                             onClick={() => setMovingItem(item)}
-                            className="p-1 text-slate-400 hover:text-purple-400"
+                            className="p-1 text-light-on-surface-variant dark:text-dark-on-surface-variant hover:omni-accent-text"
                             title="Move to another folder"
                           >
                             <ArrowRightLeft className="w-3.5 h-3.5" />
@@ -1180,7 +1180,7 @@ export default function FoldersView({ theme, onSelectSearch, onNavigate }: Folde
                             className={`px-1.5 py-1 rounded transition-colors cursor-pointer ${
                               confirmDeleteItemId === item.id
                                 ? "bg-red-500/20 text-red-400 text-[10px] font-semibold"
-                                : "text-slate-400 hover:text-red-400"
+                                : "text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-red-400"
                             }`}
                             title={confirmDeleteItemId === item.id ? "Click again to confirm delete" : "Delete item"}
                           >
@@ -1202,24 +1202,24 @@ export default function FoldersView({ theme, onSelectSearch, onNavigate }: Folde
       {/* ================= MODAL: CREATE NEW FOLDER ================= */}
       {isCreating && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200">
-          <div className="w-full max-w-md p-6 rounded-3xl bg-[#0a0f24] border border-cyan-500/30 shadow-2xl relative">
+          <div className="w-full max-w-md p-6 rounded-2xl bg-white dark:bg-dark-surface-container border border-[var(--omni-accent)]/35 relative">
             <button
               onClick={() => setIsCreating(false)}
-              className="absolute top-4 right-4 text-slate-400 hover:text-white p-1"
+              className="absolute top-4 right-4 text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface p-1"
             >
               <X className="w-4 h-4" />
             </button>
 
             <div className="flex items-center gap-2.5 mb-4">
-              <div className="w-8 h-8 rounded-xl bg-cyan-500/20 border border-cyan-500/40 flex items-center justify-center text-cyan-400">
+              <div className="w-8 h-8 rounded-xl bg-[var(--omni-accent-soft)] border border-[var(--omni-accent)]/35 flex items-center justify-center omni-accent-text">
                 <FolderPlus className="w-4 h-4" />
               </div>
-              <h3 className="text-base font-bold text-white">Create New Folder</h3>
+              <h3 className="text-base font-bold text-light-on-surface dark:text-dark-on-surface">Create New Folder</h3>
             </div>
 
             <form onSubmit={handleCreateFolder} className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">Folder Name</label>
+                <label className="block text-xs font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant mb-1">Folder Name</label>
                 <input
                   type="text"
                   value={newFolderName}
@@ -1227,16 +1227,16 @@ export default function FoldersView({ theme, onSelectSearch, onNavigate }: Folde
                   placeholder="e.g. Thesis Research, Telugu Translations, Exam Notes"
                   required
                   autoFocus
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-xs text-white placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:outline-none focus:border-[var(--omni-accent)]/35"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">Folder Type / Category</label>
+                <label className="block text-xs font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant mb-1">Folder Type / Category</label>
                 <select
                   value={newFolderCategory}
                   onChange={e => setNewFolderCategory(e.target.value)}
-                  className="w-full px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-cyan-400"
+                  className="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-xs text-white focus:outline-none focus:border-[var(--omni-accent)]/35"
                 >
                   {FOLDER_CATEGORIES.map(cat => (
                     <option key={cat.id} value={cat.id}>
@@ -1247,7 +1247,7 @@ export default function FoldersView({ theme, onSelectSearch, onNavigate }: Folde
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-2">Folder Accent Color</label>
+                <label className="block text-xs font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant mb-2">Folder Accent Color</label>
                 <div className="flex items-center gap-2">
                   {["#3b82f6", "#06b6d4", "#8b5cf6", "#ec4899", "#10b981", "#f59e0b", "#ef4444"].map(color => (
                     <button
@@ -1263,17 +1263,17 @@ export default function FoldersView({ theme, onSelectSearch, onNavigate }: Folde
                 </div>
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-800">
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-light-outline-variant dark:border-dark-outline-variant">
                 <button
                   type="button"
                   onClick={() => setIsCreating(false)}
-                  className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-white"
+                  className="px-4 py-2 rounded-xl text-xs font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs cursor-pointer shadow-lg shadow-cyan-500/20"
+                  className="px-5 py-2 rounded-xl omni-accent-bg hover:opacity-90 font-bold text-xs cursor-pointer"
                 >
                   Create Folder
                 </button>
@@ -1286,20 +1286,20 @@ export default function FoldersView({ theme, onSelectSearch, onNavigate }: Folde
       {/* ================= MODAL: MOVE ITEM TO FOLDER ================= */}
       {movingItem && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in">
-          <div className="w-full max-w-sm p-6 rounded-3xl bg-[#0a0f24] border border-cyan-500/30 shadow-2xl relative">
+          <div className="w-full max-w-sm p-6 rounded-2xl bg-white dark:bg-dark-surface-container border border-[var(--omni-accent)]/35 relative">
             <button
               onClick={() => setMovingItem(null)}
-              className="absolute top-4 right-4 text-slate-400 hover:text-white p-1"
+              className="absolute top-4 right-4 text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface p-1"
             >
               <X className="w-4 h-4" />
             </button>
 
             <div className="flex items-center gap-2 mb-3">
-              <ArrowRightLeft className="w-4 h-4 text-purple-400" />
-              <h3 className="text-sm font-bold text-white">Move Item</h3>
+              <ArrowRightLeft className="w-4 h-4 omni-accent-text" />
+              <h3 className="text-sm font-bold text-light-on-surface dark:text-dark-on-surface">Move Item</h3>
             </div>
-            <p className="text-xs text-slate-400 mb-4 line-clamp-1">
-              Select target folder for: <strong className="text-slate-200">{movingItem.title}</strong>
+            <p className="text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant mb-4 line-clamp-1">
+              Select target folder for: <strong className="text-light-on-surface dark:text-dark-on-surface">{movingItem.title}</strong>
             </p>
 
             <div className="space-y-1.5 max-h-56 overflow-y-auto mb-5">
@@ -1309,15 +1309,15 @@ export default function FoldersView({ theme, onSelectSearch, onNavigate }: Folde
                   onClick={() => setTargetMoveFolderId(f.id)}
                   className={`w-full p-2.5 rounded-xl text-left text-xs font-medium flex items-center justify-between cursor-pointer border ${
                     targetMoveFolderId === f.id
-                      ? "bg-purple-500/20 border-purple-400 text-purple-300 font-bold"
-                      : "bg-slate-900 border-slate-800 text-slate-300 hover:bg-slate-800"
+                      ? "bg-[var(--omni-accent-soft)] border-[var(--omni-accent)]/35 omni-accent-text font-bold"
+                      : "bg-white dark:bg-dark-surface-container border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high"
                   }`}
                 >
                   <div className="flex items-center gap-2 truncate">
-                    <Folder className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
+                    <Folder className="w-3.5 h-3.5 omni-accent-text shrink-0" />
                     <span className="truncate">{f.name}</span>
                   </div>
-                  {targetMoveFolderId === f.id && <Check className="w-3.5 h-3.5 text-purple-400" />}
+                  {targetMoveFolderId === f.id && <Check className="w-3.5 h-3.5 omni-accent-text" />}
                 </button>
               ))}
             </div>
@@ -1325,14 +1325,14 @@ export default function FoldersView({ theme, onSelectSearch, onNavigate }: Folde
             <div className="flex items-center justify-end gap-2">
               <button
                 onClick={() => setMovingItem(null)}
-                className="px-3 py-1.5 rounded-xl text-xs text-slate-400 hover:text-white"
+                className="px-3 py-1.5 rounded-xl text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface"
               >
                 Cancel
               </button>
               <button
                 onClick={handleMoveItemConfirm}
                 disabled={!targetMoveFolderId}
-                className="px-4 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-500 disabled:opacity-50 text-white font-bold text-xs cursor-pointer shadow-lg shadow-purple-600/20"
+                className="px-4 py-1.5 rounded-xl omni-accent-bg hover:omni-accent-bg disabled:opacity-50 text-white font-bold text-xs cursor-pointer"
               >
                 Confirm Move
               </button>
@@ -1344,49 +1344,49 @@ export default function FoldersView({ theme, onSelectSearch, onNavigate }: Folde
       {/* ================= MODAL: PREVIEW ITEM DETAILS ================= */}
       {previewItem && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in">
-          <div className="w-full max-w-lg p-6 rounded-3xl bg-[#0a0f24] border border-cyan-500/30 shadow-2xl relative">
+          <div className="w-full max-w-lg p-6 rounded-2xl bg-white dark:bg-dark-surface-container border border-[var(--omni-accent)]/35 relative">
             <button
               onClick={() => setPreviewItem(null)}
-              className="absolute top-4 right-4 text-slate-400 hover:text-white p-1"
+              className="absolute top-4 right-4 text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface p-1"
             >
               <X className="w-4 h-4" />
             </button>
 
             <div className="flex items-center gap-2 mb-2">
-              <span className="px-2 py-0.5 rounded text-[10px] uppercase font-bold tracking-wider bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
+              <span className="px-2 py-0.5 rounded text-[10px] uppercase font-bold tracking-wider bg-[var(--omni-accent-soft)] omni-accent-text border border-[var(--omni-accent)]/35">
                 {previewItem.type}
               </span>
-              <span className="text-[10px] text-slate-500 font-mono">
+              <span className="text-[10px] text-light-on-surface-variant dark:text-dark-on-surface-variant font-mono">
                 {previewItem.timestamp ? new Date(previewItem.timestamp).toLocaleString() : ""}
               </span>
             </div>
 
-            <h3 className="text-base font-bold text-white mb-4">{previewItem.title}</h3>
+            <h3 className="text-base font-bold text-light-on-surface dark:text-dark-on-surface mb-4">{previewItem.title}</h3>
 
             {previewItem.sourceText && (
-              <div className="mb-3 p-3 rounded-xl bg-slate-900 border border-slate-800">
-                <span className="text-[10px] text-slate-400 uppercase font-bold block mb-1">Source Text ({previewItem.sourceLang})</span>
-                <p className="text-xs text-slate-200 leading-relaxed">{previewItem.sourceText}</p>
+              <div className="mb-3 p-3 rounded-xl bg-white dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant">
+                <span className="text-[10px] text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase font-bold block mb-1">Source Text ({previewItem.sourceLang})</span>
+                <p className="text-xs text-light-on-surface dark:text-dark-on-surface leading-relaxed">{previewItem.sourceText}</p>
               </div>
             )}
 
             {previewItem.translatedText && (
-              <div className="mb-4 p-3 rounded-xl bg-cyan-950/20 border border-cyan-500/30">
-                <span className="text-[10px] text-cyan-400 uppercase font-bold block mb-1">Translation ({previewItem.targetLang})</span>
-                <p className="text-xs text-cyan-200 leading-relaxed font-medium">{previewItem.translatedText}</p>
+              <div className="mb-4 p-3 rounded-xl bg-[var(--omni-accent-soft)] border border-[var(--omni-accent)]/35">
+                <span className="text-[10px] omni-accent-text uppercase font-bold block mb-1">Translation ({previewItem.targetLang})</span>
+                <p className="text-xs omni-accent-text leading-relaxed font-medium">{previewItem.translatedText}</p>
               </div>
             )}
 
             {previewItem.snippet && !previewItem.sourceText && (
-              <div className="mb-4 p-3 rounded-xl bg-slate-900 border border-slate-800">
-                <p className="text-xs text-slate-300 leading-relaxed">{previewItem.snippet}</p>
+              <div className="mb-4 p-3 rounded-xl bg-white dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant">
+                <p className="text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant leading-relaxed">{previewItem.snippet}</p>
               </div>
             )}
 
-            <div className="flex items-center justify-between pt-3 border-t border-slate-800">
+            <div className="flex items-center justify-between pt-3 border-t border-light-outline-variant dark:border-dark-outline-variant">
               <button
                 onClick={() => handleCopyText(previewItem.id, previewItem.translatedText || previewItem.snippet || previewItem.title)}
-                className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+                className="px-3.5 py-2 rounded-xl bg-light-surface-container dark:bg-dark-surface-container-high hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
               >
                 {copiedId === previewItem.id ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
                 <span>{copiedId === previewItem.id ? "Copied!" : "Copy Content"}</span>
@@ -1394,7 +1394,7 @@ export default function FoldersView({ theme, onSelectSearch, onNavigate }: Folde
 
               <button
                 onClick={() => setPreviewItem(null)}
-                className="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs cursor-pointer"
+                className="px-4 py-2 rounded-xl omni-accent-bg hover:opacity-90 font-bold text-xs cursor-pointer"
               >
                 Close
               </button>

@@ -94,7 +94,7 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, theme }: Aut
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-md rounded-xl shadow-2xl border bg-light-surface dark:bg-dark-surface-container-low border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface p-7"
+        className="relative w-full max-w-md rounded-xl shadow-2xl border bg-white dark:bg-dark-surface-container border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface p-7"
         id="auth-modal"
         onClick={(e) => e.stopPropagation()}
       >
@@ -112,7 +112,7 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, theme }: Aut
           <div className="w-10 h-10 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center shrink-0">
             <OmniSpiralLogo size={20} animated={false} theme={theme} />
           </div>
-          <h2 className="text-xl font-bold font-display text-light-on-surface dark:text-dark-on-surface">
+          <h2 className="text-xl font-medium font-display text-light-on-surface dark:text-dark-on-surface">
             {mode === "signup"
               ? "Create Account"
               : mode === "forgot"
@@ -167,7 +167,7 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, theme }: Aut
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Your Name"
-                    className="w-full pl-10 pr-4 py-2.5 rounded-md text-sm outline-none border bg-light-surface-container-low dark:bg-dark-surface border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary transition-colors"
+                    className="w-full pl-10 pr-4 py-2.5 rounded-md text-sm outline-none border bg-light-surface-container-low dark:bg-dark-surface border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface focus:border-[var(--omni-accent)] transition-colors"
                     id="input-signup-name"
                   />
                 </div>
@@ -186,7 +186,7 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, theme }: Aut
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="name@domain.com"
-                  className="w-full pl-10 pr-4 py-2.5 rounded-md text-sm outline-none border bg-light-surface-container-low dark:bg-dark-surface border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary transition-colors"
+                  className="w-full pl-10 pr-4 py-2.5 rounded-md text-sm outline-none border bg-light-surface-container-low dark:bg-dark-surface border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface focus:border-[var(--omni-accent)] transition-colors"
                   id="input-auth-email"
                 />
               </div>
@@ -219,7 +219,7 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, theme }: Aut
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Enter password"
-                    className="w-full pl-10 pr-4 py-2.5 rounded-md text-sm outline-none border bg-light-surface-container-low dark:bg-dark-surface border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary transition-colors"
+                    className="w-full pl-10 pr-4 py-2.5 rounded-md text-sm outline-none border bg-light-surface-container-low dark:bg-dark-surface border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface focus:border-[var(--omni-accent)] transition-colors"
                     id="input-auth-password"
                   />
                 </div>
@@ -229,7 +229,7 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, theme }: Aut
             <button
               type="submit"
               disabled={loading}
-              className="w-full mt-2 py-2.5 px-4 min-h-11 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:bg-light-secondary dark:hover:bg-dark-secondary font-semibold text-sm transition-colors disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full mt-2 py-2.5 px-4 min-h-11 rounded-xl omni-accent-bg font-semibold text-sm transition-colors disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer"
               id="btn-auth-submit"
             >
               {loading ? (
@@ -254,7 +254,7 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, theme }: Aut
           <div className="absolute inset-0 flex items-center">
             <div className="w-full border-t border-light-outline-variant dark:border-dark-outline-variant" />
           </div>
-          <span className="relative px-3 text-xs bg-light-surface dark:bg-dark-surface-container-low text-light-on-surface-variant dark:text-dark-on-surface-variant">
+          <span className="relative px-3 text-xs bg-white dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant">
             Or continue with
           </span>
         </div>

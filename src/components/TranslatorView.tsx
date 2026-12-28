@@ -388,9 +388,9 @@ ${translatedText}
   return (
     <div
       id="translator-view"
-      className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 min-h-[calc(100vh-5rem)] flex flex-col justify-between gap-12 relative z-10"
+      className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-5 min-h-[calc(100vh-3.5rem)] flex flex-col justify-between gap-6 relative z-10"
     >
-      <main className="flex-1 flex flex-col gap-8 py-2">
+      <main className="flex-1 flex flex-col gap-5 py-1">
         {/* Suite Eyebrow + Heading + Subtitle + Quick-Select Language Chips */}
         <section
           aria-labelledby="translator-heading"
@@ -439,10 +439,10 @@ ${translatedText}
                       handleTranslate(undefined, pill.code);
                     }
                   }}
-                  className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-medium transition-colors duration-150 cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary ${
+                  className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-medium transition-colors duration-150 cursor-pointer whitespace-nowrap border ${
                     isActive
-                      ? "bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary"
-                      : "bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container"
+                      ? "bg-[var(--omni-accent-soft)] omni-accent-text border-[var(--omni-accent)]/35 font-semibold"
+                      : "bg-white dark:bg-dark-surface-container border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface"
                   }`}
                 >
                   {pill.label}
@@ -480,11 +480,11 @@ ${translatedText}
         {/* Dual-Pane Translator Card */}
         <section
           aria-label="Translation workspace"
-          className="w-full rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant overflow-hidden flex flex-col"
+          className="w-full rounded-2xl bg-white dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant overflow-hidden flex flex-col"
         >
           {/* Language Selector Bar */}
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 p-4 border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container">
-            <div className="flex-1 flex items-center gap-2 px-4 py-2 rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant focus-within:border-light-primary dark:focus-within:border-dark-primary transition-colors">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 p-4 border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low">
+            <div className="flex-1 flex items-center gap-2 px-4 py-2 rounded-xl bg-white dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant focus-within:border-[var(--omni-accent)] transition-colors">
               <Sparkles
                 className="w-4 h-4 text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0"
                 aria-hidden="true"
@@ -528,7 +528,7 @@ ${translatedText}
               <ArrowLeftRight className="w-4 h-4" />
             </button>
 
-            <div className="flex-1 flex items-center gap-2 px-4 py-2 rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant focus-within:border-light-primary dark:focus-within:border-dark-primary transition-colors">
+            <div className="flex-1 flex items-center gap-2 px-4 py-2 rounded-xl bg-white dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant focus-within:border-[var(--omni-accent)] transition-colors">
               <label htmlFor="target-language-selector" className="sr-only">
                 Target language
               </label>
@@ -641,7 +641,7 @@ ${translatedText}
                   type="button"
                   onClick={() => handleTranslate()}
                   disabled={loading || !sourceText.trim()}
-                  className="inline-flex items-center justify-center gap-2 px-6 py-2 min-h-10 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:bg-light-secondary dark:hover:bg-dark-secondary active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed text-sm font-semibold transition-colors duration-150 cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary"
+                  className="inline-flex items-center justify-center gap-2 px-6 py-2 min-h-10 rounded-xl omni-accent-bg active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed text-sm font-semibold transition-colors duration-150 cursor-pointer whitespace-nowrap"
                 >
                   {loading ? (
                     <>
@@ -700,7 +700,7 @@ ${translatedText}
                       <button
                         type="button"
                         onClick={() => handleTranslate()}
-                        className="mt-1 px-4 py-1.5 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary text-xs font-semibold flex items-center gap-1.5 cursor-pointer hover:bg-light-secondary dark:hover:bg-dark-secondary transition-colors"
+                        className="mt-1 px-4 py-1.5 rounded-xl omni-accent-bg text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
                       >
                         <RefreshCw className="w-3.5 h-3.5" />
                         <span>Retry</span>
@@ -783,7 +783,7 @@ ${translatedText}
                   type="button"
                   onClick={handleCopy}
                   disabled={!translatedText}
-                  className="shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2 min-h-10 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:bg-light-secondary dark:hover:bg-dark-secondary disabled:opacity-40 disabled:cursor-not-allowed text-sm font-semibold transition-colors duration-150 cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary"
+                  className="shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2 min-h-10 rounded-xl omni-accent-bg disabled:opacity-40 disabled:cursor-not-allowed text-sm font-semibold transition-colors duration-150 cursor-pointer whitespace-nowrap"
                 >
                   {copied ? (
                     <Check className="w-4 h-4 text-success" />

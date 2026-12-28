@@ -245,16 +245,16 @@ export default function ImageEditorView({ theme, initialImageUrl, onNavigateFold
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8" id="image-editor-view">
       
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 mb-6 border-b border-cyan-500/20">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 mb-6 border-b border-[var(--omni-accent)]/35">
         <div className="flex items-center gap-3">
           <OmniLogo size={36} theme={theme} />
           <div>
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 mb-1">
-              <Sparkles className="w-3 h-3 text-cyan-400" />
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[var(--omni-accent-soft)] omni-accent-text border border-[var(--omni-accent)]/35 mb-1">
+              <Sparkles className="w-3 h-3 omni-accent-text" />
               <span>Studio Grade Image Suite</span>
             </div>
-            <h1 className="text-2xl font-bold font-display text-white">AI Image Editor & Studio</h1>
-            <p className="text-xs text-slate-400">
+            <h1 className="text-2xl font-medium font-display text-light-on-surface dark:text-dark-on-surface">AI Image Editor & Studio</h1>
+            <p className="text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">
               Apply cinematic color grading, precise canvas geometry adjustments, and generative AI enhancement.
             </p>
           </div>
@@ -270,15 +270,15 @@ export default function ImageEditorView({ theme, initialImageUrl, onNavigateFold
           />
           <button
             onClick={() => fileInputRef.current?.click()}
-            className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-2 cursor-pointer border border-slate-700 transition-colors"
+            className="px-3.5 py-2 rounded-xl bg-light-surface-container dark:bg-dark-surface-container-high hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface text-xs font-semibold flex items-center gap-2 cursor-pointer border border-light-outline-variant dark:border-dark-outline-variant transition-colors"
           >
-            <Upload className="w-3.5 h-3.5 text-cyan-400" />
+            <Upload className="w-3.5 h-3.5 omni-accent-text" />
             <span>Upload Image</span>
           </button>
 
           <button
             onClick={handleReset}
-            className="px-3 py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 text-xs font-semibold flex items-center gap-1.5 cursor-pointer border border-slate-700"
+            className="px-3 py-2 rounded-xl bg-light-surface-container dark:bg-dark-surface-container-high hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high text-light-on-surface-variant dark:text-dark-on-surface-variant text-xs font-semibold flex items-center gap-1.5 cursor-pointer border border-light-outline-variant dark:border-dark-outline-variant"
             title="Reset All Adjustments"
           >
             <RefreshCw className="w-3.5 h-3.5" />
@@ -287,7 +287,7 @@ export default function ImageEditorView({ theme, initialImageUrl, onNavigateFold
 
           <button
             onClick={handleSaveToFolder}
-            className="px-3.5 py-2 rounded-xl bg-purple-600/80 hover:bg-purple-600 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-lg shadow-purple-600/20"
+            className="px-3.5 py-2 rounded-xl omni-accent-bg hover:omni-accent-bg text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
           >
             {saveSuccess ? <Check className="w-3.5 h-3.5 text-emerald-300" /> : <FolderPlus className="w-3.5 h-3.5" />}
             <span>{saveSuccess ? "Saved to Folders!" : "Save to Folder"}</span>
@@ -295,7 +295,7 @@ export default function ImageEditorView({ theme, initialImageUrl, onNavigateFold
 
           <button
             onClick={handleDownload}
-            className="px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white text-xs font-bold flex items-center gap-2 cursor-pointer shadow-lg shadow-cyan-500/20"
+            className="px-4 py-2 rounded-xl bg-gradient-to-r from-[var(--omni-accent)] to-[var(--omni-accent-hover)] hover:from-[var(--omni-accent)] hover:to-[var(--omni-accent-hover)] text-white text-xs font-bold flex items-center gap-2 cursor-pointer"
           >
             <Download className="w-4 h-4" />
             <span>Download PNG</span>
@@ -307,10 +307,10 @@ export default function ImageEditorView({ theme, initialImageUrl, onNavigateFold
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         
         {/* Left: Interactive Canvas Viewport */}
-        <div className="lg:col-span-8 flex flex-col items-center justify-center p-6 rounded-2xl bg-[#030712] border border-cyan-500/20 relative overflow-hidden min-h-[500px]">
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-cyan-950/20 via-slate-950/40 to-[#02040a] pointer-events-none" />
+        <div className="lg:col-span-8 flex flex-col items-center justify-center p-6 rounded-2xl bg-white dark:bg-dark-surface-container border border-[var(--omni-accent)]/35 relative overflow-hidden min-h-[500px]">
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-light-surface-container-low dark:from-dark-surface-container via-light-surface-container-low dark:via-dark-surface-container to-[#02040a] pointer-events-none" />
           
-          <div className="relative max-w-full max-h-[600px] flex items-center justify-center overflow-auto shadow-2xl rounded-xl border border-slate-800">
+          <div className="relative max-w-full max-h-[600px] flex items-center justify-center overflow-auto rounded-xl border border-light-outline-variant dark:border-dark-outline-variant">
             <canvas 
               ref={canvasRef} 
               className="max-w-full max-h-[560px] object-contain rounded-lg transition-all"
@@ -318,37 +318,37 @@ export default function ImageEditorView({ theme, initialImageUrl, onNavigateFold
           </div>
 
           {/* Canvas Quick Controls Overlay */}
-          <div className="mt-4 flex items-center gap-2 bg-slate-900/80 backdrop-blur-md px-4 py-2 rounded-full border border-slate-800 z-10 text-xs text-slate-300">
+          <div className="mt-4 flex items-center gap-2 bg-white dark:bg-dark-surface-container backdrop-blur-md px-4 py-2 rounded-full border border-light-outline-variant dark:border-dark-outline-variant z-10 text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">
             <button 
               onClick={() => setRotation(r => (r - 90 + 360) % 360)} 
-              className="p-1.5 hover:text-cyan-400 cursor-pointer flex items-center gap-1"
+              className="p-1.5 hover:omni-accent-text cursor-pointer flex items-center gap-1"
               title="Rotate Counter-Clockwise"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>-90°</span>
             </button>
-            <div className="w-px h-3 bg-slate-700" />
+            <div className="w-px h-3 bg-light-surface-container-high dark:bg-dark-surface-container-high" />
             <button 
               onClick={() => setRotation(r => (r + 90) % 360)} 
-              className="p-1.5 hover:text-cyan-400 cursor-pointer flex items-center gap-1"
+              className="p-1.5 hover:omni-accent-text cursor-pointer flex items-center gap-1"
               title="Rotate Clockwise"
             >
               <RotateCw className="w-3.5 h-3.5" />
               <span>+90°</span>
             </button>
-            <div className="w-px h-3 bg-slate-700" />
+            <div className="w-px h-3 bg-light-surface-container-high dark:bg-dark-surface-container-high" />
             <button 
               onClick={() => setFlipH(!flipH)} 
-              className={`p-1.5 cursor-pointer flex items-center gap-1 ${flipH ? "text-cyan-400 font-bold" : "hover:text-cyan-400"}`}
+              className={`p-1.5 cursor-pointer flex items-center gap-1 ${flipH ? "omni-accent-text font-bold" : "hover:omni-accent-text"}`}
               title="Flip Horizontally"
             >
               <FlipHorizontal className="w-3.5 h-3.5" />
               <span>Flip H</span>
             </button>
-            <div className="w-px h-3 bg-slate-700" />
+            <div className="w-px h-3 bg-light-surface-container-high dark:bg-dark-surface-container-high" />
             <button 
               onClick={() => setFlipV(!flipV)} 
-              className={`p-1.5 cursor-pointer flex items-center gap-1 ${flipV ? "text-cyan-400 font-bold" : "hover:text-cyan-400"}`}
+              className={`p-1.5 cursor-pointer flex items-center gap-1 ${flipV ? "omni-accent-text font-bold" : "hover:omni-accent-text"}`}
               title="Flip Vertically"
             >
               <FlipVertical className="w-3.5 h-3.5" />
@@ -361,9 +361,9 @@ export default function ImageEditorView({ theme, initialImageUrl, onNavigateFold
         <div className="lg:col-span-4 space-y-5">
           
           {/* 1. Color Grading Presets */}
-          <div className="p-4 rounded-2xl bg-[#0a0f24] border border-slate-800">
-            <h3 className="text-xs font-bold text-slate-300 uppercase tracking-wider mb-3 flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-cyan-400" />
+          <div className="p-4 rounded-2xl bg-white dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant">
+            <h3 className="text-xs font-bold text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase tracking-wider mb-3 flex items-center gap-1.5">
+              <Sparkles className="w-3.5 h-3.5 omni-accent-text" />
               <span>Cinematic Color Grades</span>
             </h3>
             <div className="grid grid-cols-3 gap-2">
@@ -373,8 +373,8 @@ export default function ImageEditorView({ theme, initialImageUrl, onNavigateFold
                   onClick={() => setSelectedFilter(preset.id)}
                   className={`p-2 rounded-xl text-center text-xs font-medium transition-all cursor-pointer border ${
                     selectedFilter === preset.id
-                      ? "bg-cyan-500/20 border-cyan-400 text-cyan-300 font-bold shadow-[0_0_12px_rgba(6,182,212,0.3)]"
-                      : "bg-slate-900/60 border-slate-800 text-slate-400 hover:text-white hover:bg-slate-800"
+                      ? "bg-[var(--omni-accent-soft)] border-[var(--omni-accent)]/35 omni-accent-text font-bold "
+                      : "bg-white dark:bg-dark-surface-container border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high"
                   }`}
                 >
                   {preset.name}
@@ -384,17 +384,17 @@ export default function ImageEditorView({ theme, initialImageUrl, onNavigateFold
           </div>
 
           {/* 2. Precision Adjustments */}
-          <div className="p-4 rounded-2xl bg-[#0a0f24] border border-slate-800 space-y-3.5">
-            <h3 className="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
-              <Sliders className="w-3.5 h-3.5 text-blue-400" />
+          <div className="p-4 rounded-2xl bg-white dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant space-y-3.5">
+            <h3 className="text-xs font-bold text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase tracking-wider flex items-center gap-1.5">
+              <Sliders className="w-3.5 h-3.5 omni-accent-text" />
               <span>Fine Adjustments</span>
             </h3>
 
             {/* Brightness */}
             <div>
-              <div className="flex justify-between text-xs text-slate-400 mb-1">
+              <div className="flex justify-between text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant mb-1">
                 <span>Brightness</span>
-                <span className="font-mono text-cyan-400">{brightness}%</span>
+                <span className="font-mono omni-accent-text">{brightness}%</span>
               </div>
               <input 
                 type="range" 
@@ -402,15 +402,15 @@ export default function ImageEditorView({ theme, initialImageUrl, onNavigateFold
                 max="200" 
                 value={brightness} 
                 onChange={e => setBrightness(Number(e.target.value))}
-                className="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-cyan-400"
+                className="w-full h-1.5 bg-light-surface-container dark:bg-dark-surface-container-high rounded-lg appearance-none cursor-pointer accent-cyan-400"
               />
             </div>
 
             {/* Contrast */}
             <div>
-              <div className="flex justify-between text-xs text-slate-400 mb-1">
+              <div className="flex justify-between text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant mb-1">
                 <span>Contrast</span>
-                <span className="font-mono text-cyan-400">{contrast}%</span>
+                <span className="font-mono omni-accent-text">{contrast}%</span>
               </div>
               <input 
                 type="range" 
@@ -418,15 +418,15 @@ export default function ImageEditorView({ theme, initialImageUrl, onNavigateFold
                 max="200" 
                 value={contrast} 
                 onChange={e => setContrast(Number(e.target.value))}
-                className="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-cyan-400"
+                className="w-full h-1.5 bg-light-surface-container dark:bg-dark-surface-container-high rounded-lg appearance-none cursor-pointer accent-cyan-400"
               />
             </div>
 
             {/* Saturation */}
             <div>
-              <div className="flex justify-between text-xs text-slate-400 mb-1">
+              <div className="flex justify-between text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant mb-1">
                 <span>Saturation</span>
-                <span className="font-mono text-cyan-400">{saturation}%</span>
+                <span className="font-mono omni-accent-text">{saturation}%</span>
               </div>
               <input 
                 type="range" 
@@ -434,15 +434,15 @@ export default function ImageEditorView({ theme, initialImageUrl, onNavigateFold
                 max="250" 
                 value={saturation} 
                 onChange={e => setSaturation(Number(e.target.value))}
-                className="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-cyan-400"
+                className="w-full h-1.5 bg-light-surface-container dark:bg-dark-surface-container-high rounded-lg appearance-none cursor-pointer accent-cyan-400"
               />
             </div>
 
             {/* Exposure */}
             <div>
-              <div className="flex justify-between text-xs text-slate-400 mb-1">
+              <div className="flex justify-between text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant mb-1">
                 <span>Exposure / Highlights</span>
-                <span className="font-mono text-cyan-400">{exposure}%</span>
+                <span className="font-mono omni-accent-text">{exposure}%</span>
               </div>
               <input 
                 type="range" 
@@ -450,15 +450,15 @@ export default function ImageEditorView({ theme, initialImageUrl, onNavigateFold
                 max="180" 
                 value={exposure} 
                 onChange={e => setExposure(Number(e.target.value))}
-                className="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-cyan-400"
+                className="w-full h-1.5 bg-light-surface-container dark:bg-dark-surface-container-high rounded-lg appearance-none cursor-pointer accent-cyan-400"
               />
             </div>
 
             {/* Blur */}
             <div>
-              <div className="flex justify-between text-xs text-slate-400 mb-1">
+              <div className="flex justify-between text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant mb-1">
                 <span>Soft Focus / Blur</span>
-                <span className="font-mono text-cyan-400">{blur}px</span>
+                <span className="font-mono omni-accent-text">{blur}px</span>
               </div>
               <input 
                 type="range" 
@@ -466,15 +466,15 @@ export default function ImageEditorView({ theme, initialImageUrl, onNavigateFold
                 max="20" 
                 value={blur} 
                 onChange={e => setBlur(Number(e.target.value))}
-                className="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-cyan-400"
+                className="w-full h-1.5 bg-light-surface-container dark:bg-dark-surface-container-high rounded-lg appearance-none cursor-pointer accent-cyan-400"
               />
             </div>
           </div>
 
           {/* 3. Crop & Aspect Ratio */}
-          <div className="p-4 rounded-2xl bg-[#0a0f24] border border-slate-800">
-            <h3 className="text-xs font-bold text-slate-300 uppercase tracking-wider mb-2.5 flex items-center gap-1.5">
-              <Crop className="w-3.5 h-3.5 text-purple-400" />
+          <div className="p-4 rounded-2xl bg-white dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant">
+            <h3 className="text-xs font-bold text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase tracking-wider mb-2.5 flex items-center gap-1.5">
+              <Crop className="w-3.5 h-3.5 omni-accent-text" />
               <span>Aspect Ratio</span>
             </h3>
             <div className="grid grid-cols-3 gap-2">
@@ -490,8 +490,8 @@ export default function ImageEditorView({ theme, initialImageUrl, onNavigateFold
                   onClick={() => setAspectRatio(ratio.id)}
                   className={`py-1.5 px-2 rounded-xl text-xs font-medium cursor-pointer transition-colors border ${
                     aspectRatio === ratio.id
-                      ? "bg-purple-500/20 border-purple-400 text-purple-300 font-bold"
-                      : "bg-slate-900 border-slate-800 text-slate-400 hover:text-white"
+                      ? "bg-[var(--omni-accent-soft)] border-[var(--omni-accent)]/35 omni-accent-text font-bold"
+                      : "bg-white dark:bg-dark-surface-container border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface"
                   }`}
                 >
                   {ratio.label}
@@ -501,12 +501,12 @@ export default function ImageEditorView({ theme, initialImageUrl, onNavigateFold
           </div>
 
           {/* 4. AI Generative Inpaint / Prompt Synthesis */}
-          <div className="p-4 rounded-2xl bg-gradient-to-br from-indigo-950/40 to-purple-950/40 border border-indigo-500/20 space-y-2.5">
-            <h3 className="text-xs font-bold text-indigo-300 uppercase tracking-wider flex items-center gap-1.5">
-              <Wand2 className="w-3.5 h-3.5 text-indigo-400" />
+          <div className="p-4 rounded-2xl bg-gradient-to-br from-light-surface-container-low dark:from-dark-surface-container to-light-surface-container dark:to-dark-surface-container-high border border-[var(--omni-accent)]/35 space-y-2.5">
+            <h3 className="text-xs font-bold omni-accent-text uppercase tracking-wider flex items-center gap-1.5">
+              <Wand2 className="w-3.5 h-3.5 omni-accent-text" />
               <span>Generative Restyle Prompt</span>
             </h3>
-            <p className="text-[11px] text-slate-400">
+            <p className="text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
               Describe additions, lighting modifications, or background shifts to re-render with Gemini AI.
             </p>
             <div className="flex gap-2">
@@ -515,12 +515,12 @@ export default function ImageEditorView({ theme, initialImageUrl, onNavigateFold
                 value={aiPrompt} 
                 onChange={e => setAiPrompt(e.target.value)}
                 placeholder="e.g., add dramatic volumetric sunbeams and neon rain..."
-                className="flex-1 px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-700 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-400"
+                className="flex-1 px-3 py-2 rounded-xl bg-white dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-xs text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:outline-none focus:border-[var(--omni-accent)]/35"
               />
               <button
                 onClick={handleAiEnhance}
                 disabled={aiLoading || !aiPrompt.trim()}
-                className="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer shrink-0 shadow-md shadow-indigo-600/20"
+                className="px-3.5 py-2 rounded-xl omni-accent-bg hover:omni-accent-bg disabled:opacity-50 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer shrink-0 shadow-md"
               >
                 {aiLoading ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Wand2 className="w-3.5 h-3.5" />}
                 <span>Restyle</span>

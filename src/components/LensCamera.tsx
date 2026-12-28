@@ -166,17 +166,17 @@ export default function LensCamera({ isOpen, onClose, onSearchQuery, theme }: Le
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md animate-fade-in" id="lens-modal-overlay">
       <div 
-        className={`relative w-full max-w-4xl h-[85vh] overflow-hidden rounded-3xl shadow-2xl transition-all duration-300 border flex flex-col md:flex-row ${
+        className={`relative w-full max-w-4xl h-[85vh] overflow-hidden rounded-2xl transition-all duration-300 border flex flex-col md:flex-row ${
           isDark 
-            ? "bg-slate-950/95 border-slate-800 text-slate-100" 
-            : "bg-white/95 border-slate-200 text-slate-800"
+            ? "bg-light-surface-container-low dark:bg-dark-surface-container-low border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface" 
+            : "bg-white dark:bg-dark-surface-container/95 border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface"
         }`}
         id="lens-modal"
       >
         <button 
           onClick={() => { stopCamera(); onClose(); }}
           className={`absolute top-4 right-4 z-20 p-2 rounded-full transition-colors ${
-            isDark ? "hover:bg-slate-800 text-slate-400 hover:text-white" : "hover:bg-slate-100 text-slate-500 hover:text-slate-900"
+            isDark ? "hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface" : "hover:bg-light-surface-container dark:hover:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface"
           }`}
           id="btn-close-lens"
         >
@@ -189,19 +189,19 @@ export default function LensCamera({ isOpen, onClose, onSearchQuery, theme }: Le
           onDragLeave={handleDragLeave}
           onDrop={handleDrop}
           className={`relative flex-1 flex flex-col items-center justify-center p-6 border-r ${
-            isDark ? "border-slate-800 bg-slate-950" : "border-slate-100 bg-slate-50"
-          } ${isDragging ? (isDark ? "bg-blue-500/10" : "bg-blue-500/5") : ""}`}
+            isDark ? "border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low" : "border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low"
+          } ${isDragging ? (isDark ? "bg-[var(--omni-accent-soft)]" : "bg-[var(--omni-accent-soft)]") : ""}`}
           id="lens-viewfinder-zone"
         >
           {isDragging && (
-            <div className="absolute inset-0 z-10 flex items-center justify-center bg-blue-500/10 border-2 border-dashed border-blue-500 m-4 rounded-2xl pointer-events-none">
-              <span className="text-sm font-semibold text-blue-500">Drop your file to scan</span>
+            <div className="absolute inset-0 z-10 flex items-center justify-center bg-[var(--omni-accent-soft)] border-2 border-dashed border-[var(--omni-accent)]/35 m-4 rounded-2xl pointer-events-none">
+              <span className="text-sm font-semibold omni-accent-text">Drop your file to scan</span>
             </div>
           )}
 
           {/* Active Camera viewport */}
           {isCameraActive && (
-            <div className="relative w-full h-full max-h-[50vh] md:max-h-[70vh] rounded-2xl overflow-hidden bg-black shadow-lg">
+            <div className="relative w-full h-full max-h-[50vh] md:max-h-[70vh] rounded-2xl overflow-hidden bg-black">
               <video 
                 ref={videoRef} 
                 playsInline 
@@ -218,14 +218,14 @@ export default function LensCamera({ isOpen, onClose, onSearchQuery, theme }: Le
               <div className="absolute bottom-6 left-1/2 -translate-x-1/2 flex items-center gap-4">
                 <button
                   onClick={handleCapture}
-                  className="px-6 py-3 bg-red-600 hover:bg-red-500 text-white rounded-full font-semibold shadow-lg text-xs tracking-wide active:scale-95 transition-all cursor-pointer"
+                  className="px-6 py-3 bg-red-600 hover:bg-red-500 text-white rounded-full font-semibold text-xs tracking-wide active:scale-95 transition-all cursor-pointer"
                   id="btn-camera-capture"
                 >
                   Capture Photo
                 </button>
                 <button
                   onClick={stopCamera}
-                  className="px-4 py-3 bg-slate-800 hover:bg-slate-700 text-white rounded-full font-semibold text-xs active:scale-95 transition-all cursor-pointer"
+                  className="px-4 py-3 bg-light-surface-container dark:bg-dark-surface-container-high hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface rounded-full font-semibold text-xs active:scale-95 transition-all cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -236,18 +236,18 @@ export default function LensCamera({ isOpen, onClose, onSearchQuery, theme }: Le
           {/* Image Upload Prompt / Selected Image View */}
           {!isCameraActive && !selectedImage && (
             <div className="text-center py-12 max-w-sm">
-              <div className="w-16 h-16 rounded-2xl bg-blue-500/10 text-blue-500 flex items-center justify-center mx-auto mb-4 border border-blue-500/20">
+              <div className="w-16 h-16 rounded-2xl bg-[var(--omni-accent-soft)] omni-accent-text flex items-center justify-center mx-auto mb-4 border border-[var(--omni-accent)]/35">
                 <Camera className="w-8 h-8" />
               </div>
-              <h3 className="font-display font-bold text-lg mb-2">Google Lens Vision Search</h3>
-              <p className="text-xs text-slate-400 mb-6 leading-relaxed">
+              <h3 className="font-display font-medium text-lg mb-2">Google Lens Vision Search</h3>
+              <p className="text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant mb-6 leading-relaxed">
                 Identify landmarks, items, books, translate text, or reverse search similar images instantly using AI.
               </p>
 
               <div className="space-y-3">
                 <button
                   onClick={startCamera}
-                  className="w-full py-3 px-4 bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold rounded-xl tracking-wide transition-all shadow-md shadow-blue-500/10 flex items-center justify-center gap-2 cursor-pointer"
+                  className="w-full py-3 px-4 omni-accent-bg hover:omni-accent-bg text-xs font-semibold rounded-xl tracking-wide transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer"
                   id="btn-lens-camera-start"
                 >
                   <Camera className="w-4 h-4" />
@@ -258,8 +258,8 @@ export default function LensCamera({ isOpen, onClose, onSearchQuery, theme }: Le
                   onClick={() => fileInputRef.current?.click()}
                   className={`w-full py-3 px-4 text-xs font-semibold rounded-xl border flex items-center justify-center gap-2 transition-all cursor-pointer ${
                     isDark 
-                      ? "bg-slate-900 border-slate-800 hover:bg-slate-800 text-slate-200" 
-                      : "bg-white border-slate-200 hover:bg-slate-50 text-slate-700"
+                      ? "bg-white dark:bg-dark-surface-container border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface" 
+                      : "bg-white border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface"
                   }`}
                   id="btn-lens-upload"
                 >
@@ -275,7 +275,7 @@ export default function LensCamera({ isOpen, onClose, onSearchQuery, theme }: Le
                 />
               </div>
 
-              <div className="mt-6 text-[10px] text-slate-500">
+              <div className="mt-6 text-[10px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
                 Supports drag-and-drop from your files
               </div>
             </div>
@@ -283,7 +283,7 @@ export default function LensCamera({ isOpen, onClose, onSearchQuery, theme }: Le
 
           {/* Display selected image */}
           {selectedImage && !isCameraActive && (
-            <div className="relative w-full h-full max-h-[50vh] md:max-h-[65vh] flex items-center justify-center rounded-2xl overflow-hidden bg-slate-900 shadow-md">
+            <div className="relative w-full h-full max-h-[50vh] md:max-h-[65vh] flex items-center justify-center rounded-2xl overflow-hidden bg-white dark:bg-dark-surface-container shadow-md">
               <img 
                 src={selectedImage} 
                 alt="Uploaded Scan" 
@@ -297,13 +297,13 @@ export default function LensCamera({ isOpen, onClose, onSearchQuery, theme }: Le
               )}
               {/* Animated scan line overlay */}
               {loading && (
-                <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-blue-500 to-transparent shadow-lg shadow-blue-500 animate-[bounce_1.5s_infinite]" />
+                <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-[var(--omni-accent)] to-transparent shadow-lg animate-[bounce_1.5s_infinite]" />
               )}
               
               {!loading && (
                 <button
                   onClick={handleReset}
-                  className="absolute bottom-4 right-4 py-2 px-3.5 bg-slate-900/80 hover:bg-slate-900 text-white rounded-xl text-xs font-semibold backdrop-blur-sm transition-all border border-slate-700 flex items-center gap-1.5"
+                  className="absolute bottom-4 right-4 py-2 px-3.5 bg-white dark:bg-dark-surface-container hover:bg-white dark:hover:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface rounded-xl text-xs font-semibold backdrop-blur-sm transition-all border border-light-outline-variant dark:border-dark-outline-variant flex items-center gap-1.5"
                   id="btn-lens-scan-another"
                 >
                   <RefreshCw className="w-3.5 h-3.5" />
@@ -324,10 +324,10 @@ export default function LensCamera({ isOpen, onClose, onSearchQuery, theme }: Le
         </div>
 
         {/* Right Side: Lens Recognition Search Results */}
-        <div className={`flex-1 flex flex-col h-[40vh] md:h-auto ${isDark ? "bg-slate-900" : "bg-slate-50"}`}>
-          <div className="p-6 border-b border-slate-800/40">
+        <div className={`flex-1 flex flex-col h-[40vh] md:h-auto ${isDark ? "bg-white dark:bg-dark-surface-container" : "bg-light-surface-container-low dark:bg-dark-surface-container-low"}`}>
+          <div className="p-6 border-b border-light-outline-variant dark:border-dark-outline-variant">
             <h4 className="font-bold text-sm tracking-wide font-display flex items-center gap-2">
-              <Sparkles className="w-4.5 h-4.5 text-blue-500" />
+              <Sparkles className="w-4.5 h-4.5 omni-accent-text" />
               AI Lens Results
             </h4>
           </div>
@@ -336,16 +336,16 @@ export default function LensCamera({ isOpen, onClose, onSearchQuery, theme }: Le
             
             {!selectedImage && !loading && (
               <div className="h-full flex flex-col items-center justify-center text-center opacity-45 py-8">
-                <ImageIcon className="w-12 h-12 text-slate-500 mb-2" />
-                <p className="text-xs text-slate-400">Capture or upload an image to view scan results.</p>
+                <ImageIcon className="w-12 h-12 text-light-on-surface-variant dark:text-dark-on-surface-variant mb-2" />
+                <p className="text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">Capture or upload an image to view scan results.</p>
               </div>
             )}
 
             {loading && (
               <div className="space-y-4">
-                <div className="h-4 bg-slate-800 animate-pulse rounded-md w-3/4" />
-                <div className="h-16 bg-slate-800 animate-pulse rounded-md w-full" />
-                <div className="h-10 bg-slate-800 animate-pulse rounded-md w-1/2" />
+                <div className="h-4 bg-light-surface-container dark:bg-dark-surface-container-high animate-pulse rounded-md w-3/4" />
+                <div className="h-16 bg-light-surface-container dark:bg-dark-surface-container-high animate-pulse rounded-md w-full" />
+                <div className="h-10 bg-light-surface-container dark:bg-dark-surface-container-high animate-pulse rounded-md w-1/2" />
               </div>
             )}
 
@@ -354,7 +354,7 @@ export default function LensCamera({ isOpen, onClose, onSearchQuery, theme }: Le
                 
                 {/* Description */}
                 <div>
-                  <h5 className="text-[10px] uppercase tracking-wider text-slate-400 font-mono mb-2">
+                  <h5 className="text-[10px] uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant font-mono mb-2">
                     Primary Recognition
                   </h5>
                   <p className="text-xs font-medium leading-relaxed">
@@ -364,7 +364,7 @@ export default function LensCamera({ isOpen, onClose, onSearchQuery, theme }: Le
 
                 {/* Key Labels */}
                 <div>
-                  <h5 className="text-[10px] uppercase tracking-wider text-slate-400 font-mono mb-2 flex items-center gap-1">
+                  <h5 className="text-[10px] uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant font-mono mb-2 flex items-center gap-1">
                     <Tag className="w-3 h-3" />
                     Detected Tags ({visionResult.labels.length})
                   </h5>
@@ -373,7 +373,7 @@ export default function LensCamera({ isOpen, onClose, onSearchQuery, theme }: Le
                       <span 
                         key={i}
                         className={`text-[10px] font-semibold px-2 py-1 rounded-md ${
-                          isDark ? "bg-slate-800 text-slate-300" : "bg-slate-200 text-slate-700"
+                          isDark ? "bg-light-surface-container dark:bg-dark-surface-container-high text-light-on-surface-variant dark:text-dark-on-surface-variant" : "bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface"
                         }`}
                       >
                         {l}
@@ -384,7 +384,7 @@ export default function LensCamera({ isOpen, onClose, onSearchQuery, theme }: Le
 
                 {/* Similar Searches */}
                 <div>
-                  <h5 className="text-[10px] uppercase tracking-wider text-slate-400 font-mono mb-2">
+                  <h5 className="text-[10px] uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant font-mono mb-2">
                     Visual Matches & Searches
                   </h5>
                   <div className="space-y-1.5">
@@ -397,15 +397,15 @@ export default function LensCamera({ isOpen, onClose, onSearchQuery, theme }: Le
                         }}
                         className={`w-full text-left flex items-center justify-between text-xs font-semibold px-3 py-2.5 rounded-xl border transition-colors cursor-pointer ${
                           isDark 
-                            ? "bg-slate-950/40 hover:bg-slate-950 border-slate-800 text-blue-400 hover:text-blue-300" 
-                            : "bg-white hover:bg-slate-100 border-slate-200 text-blue-600"
+                            ? "bg-light-surface-container-low dark:bg-dark-surface-container-low hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low border-light-outline-variant dark:border-dark-outline-variant omni-accent-text hover:omni-accent-text" 
+                            : "bg-white hover:bg-light-surface-container dark:hover:bg-dark-surface-container border-light-outline-variant dark:border-dark-outline-variant omni-accent-text"
                         }`}
                       >
                         <span className="flex items-center gap-2">
-                          <Search className="w-3.5 h-3.5 text-slate-400" />
+                          <Search className="w-3.5 h-3.5 text-light-on-surface-variant dark:text-dark-on-surface-variant" />
                           {q}
                         </span>
-                        <ArrowLeftRight className="w-3 h-3 text-slate-500" />
+                        <ArrowLeftRight className="w-3 h-3 text-light-on-surface-variant dark:text-dark-on-surface-variant" />
                       </button>
                     ))}
                   </div>
@@ -413,7 +413,7 @@ export default function LensCamera({ isOpen, onClose, onSearchQuery, theme }: Le
 
                 {/* Shoppable Products */}
                 <div>
-                  <h5 className="text-[10px] uppercase tracking-wider text-slate-400 font-mono mb-2.5 flex items-center gap-1">
+                  <h5 className="text-[10px] uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant font-mono mb-2.5 flex items-center gap-1">
                     <ShoppingCart className="w-3.5 h-3.5" />
                     Shoppable Products Found
                   </h5>
@@ -425,20 +425,20 @@ export default function LensCamera({ isOpen, onClose, onSearchQuery, theme }: Le
                         target="_blank"
                         rel="noreferrer"
                         className={`flex items-center gap-3 p-2.5 rounded-xl border transition-colors ${
-                          isDark ? "bg-slate-950/40 hover:bg-slate-950 border-slate-800" : "bg-white hover:bg-slate-100 border-slate-200"
+                          isDark ? "bg-light-surface-container-low dark:bg-dark-surface-container-low hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low border-light-outline-variant dark:border-dark-outline-variant" : "bg-white hover:bg-light-surface-container dark:hover:bg-dark-surface-container border-light-outline-variant dark:border-dark-outline-variant"
                         }`}
                       >
                         <img 
                           src={p.imageUrl} 
                           alt={p.name} 
-                          className="w-12 h-12 rounded-lg object-cover bg-slate-800 border"
+                          className="w-12 h-12 rounded-lg object-cover bg-light-surface-container dark:bg-dark-surface-container-high border"
                           referrerPolicy="no-referrer"
                         />
                         <div className="flex-1 overflow-hidden">
-                          <h6 className="text-xs font-semibold truncate text-slate-200">{p.name}</h6>
+                          <h6 className="text-xs font-semibold truncate text-light-on-surface dark:text-dark-on-surface">{p.name}</h6>
                           <span className="text-xs font-bold text-emerald-500 font-mono mt-0.5 block">{p.price}</span>
                         </div>
-                        <span className="text-[10px] font-mono font-semibold text-blue-500 mr-2">Shop</span>
+                        <span className="text-[10px] font-mono font-semibold omni-accent-text mr-2">Shop</span>
                       </a>
                     ))}
                   </div>

@@ -14,29 +14,11 @@ interface SearchHomeProps {
   onNavigate?: (view: AppView, payload?: any) => void;
 }
 
-export default function SearchHome({
-  onSearch,
-  settings,
-  theme = 'dark',
-  onTriggerLens,
-  onNavigate
-}: SearchHomeProps) {
-  const [query, setQuery] = useState("");
-  const [isAiMode, setIsAiMode] = useState(true);
-  const [suggestions, setSuggestions] = useState<string[]>([]);
-  const [showSuggestions, setShowSuggestions] = useState(false);
-  const [isListening, setIsListening] = useState(false);
-  const [isDraggingFile, setIsDraggingFile] = useState(false);
+const HomeLiveClock = React.memo(function HomeLiveClock() {
   const [clockOffsetMs, setClockOffsetMs] = useState(0);
   const [currentTime, setCurrentTime] = useState<Date>(() => new Date());
   const [activeTz, setActiveTz] = useState<string>("Asia/Kolkata");
 
-  const suggestionsRef = useRef<HTMLDivElement>(null);
-  const searchInputRef = useRef<HTMLTextAreaElement>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  const recognitionRef = useRef<any>(null);
-
-  // Sync live clock with system time API (defaults to Asia/Kolkata)
   useEffect(() => {
     let active = true;
     const syncClock = async () => {
@@ -65,35 +47,72 @@ export default function SearchHome({
 
   useEffect(() => {
     const tick = () => setCurrentTime(new Date(Date.now() + clockOffsetMs));
-    tick();
     const timer = setInterval(tick, 1000);
     return () => clearInterval(timer);
   }, [clockOffsetMs]);
 
-  const tzParam = activeTz === "local" ? undefined : activeTz;
+  const formatters = React.useMemo(() => {
+    const tzParam = activeTz === "local" ? undefined : activeTz;
+    try {
+      return {
+        date: new Intl.DateTimeFormat("en-GB", { timeZone: tzParam, day: "2-digit", month: "2-digit", year: "numeric" }),
+        day: new Intl.DateTimeFormat("en-US", { timeZone: tzParam, weekday: "long" }),
+        time: new Intl.DateTimeFormat("en-US", { timeZone: tzParam, hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true }),
+        tz: new Intl.DateTimeFormat("en-US", { timeZone: tzParam, timeZoneName: "short" }),
+      };
+    } catch {
+      return null;
+    }
+  }, [activeTz]);
+
   let formattedDate = "";
   let formattedTime = "";
-  let tzLabel = "IST";
-  try {
-    const dayName = new Intl.DateTimeFormat("en-US", { timeZone: tzParam, weekday: "long" }).format(currentTime);
-    const dd = new Intl.DateTimeFormat("en-GB", { timeZone: tzParam, day: "2-digit" }).format(currentTime);
-    const mm = new Intl.DateTimeFormat("en-GB", { timeZone: tzParam, month: "2-digit" }).format(currentTime);
-    const yyyy = new Intl.DateTimeFormat("en-GB", { timeZone: tzParam, year: "numeric" }).format(currentTime);
-    formattedDate = `${dayName}, ${dd}/${mm}/${yyyy}`;
-    formattedTime = new Intl.DateTimeFormat("en-US", {
-      timeZone: tzParam,
-      hour: "2-digit",
-      minute: "2-digit",
-      second: "2-digit",
-      hour12: true
-    }).format(currentTime);
-    const parts = new Intl.DateTimeFormat("en-US", { timeZone: tzParam, timeZoneName: "short" }).formatToParts(currentTime);
-    tzLabel = parts.find((p) => p.type === "timeZoneName")?.value || (activeTz === "local" ? "Local" : "IST");
-  } catch {
+  let tzLabel = activeTz === "local" ? "Local" : "IST";
+  if (formatters) {
+    formattedDate = `${formatters.day.format(currentTime)}, ${formatters.date.format(currentTime)}`;
+    formattedTime = formatters.time.format(currentTime);
+    tzLabel = formatters.tz.formatToParts(currentTime).find((p) => p.type === "timeZoneName")?.value || tzLabel;
+  } else {
     formattedDate = currentTime.toLocaleDateString();
     formattedTime = currentTime.toLocaleTimeString();
-    tzLabel = "Local";
   }
+
+  return (
+    <button
+      type="button"
+      onClick={() => setActiveTz((prev) => (prev === "Asia/Kolkata" ? "local" : "Asia/Kolkata"))}
+      title="Click to switch between IST and local device time"
+      id="home-live-clock"
+      className="inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 text-xs sm:text-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors cursor-pointer tabular-nums"
+    >
+      <span className="font-medium">{formattedDate}</span>
+      <span aria-hidden="true">·</span>
+      <span className="font-mono font-medium text-light-on-surface dark:text-dark-on-surface">
+        {formattedTime}
+      </span>
+      <span className="text-[11px] font-medium opacity-80">{tzLabel}</span>
+    </button>
+  );
+});
+
+export default function SearchHome({
+  onSearch,
+  settings,
+  theme = 'dark',
+  onTriggerLens,
+  onNavigate
+}: SearchHomeProps) {
+  const [query, setQuery] = useState("");
+  const [isAiMode, setIsAiMode] = useState(true);
+  const [suggestions, setSuggestions] = useState<string[]>([]);
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  const [isListening, setIsListening] = useState(false);
+  const [isDraggingFile, setIsDraggingFile] = useState(false);
+
+  const suggestionsRef = useRef<HTMLDivElement>(null);
+  const searchInputRef = useRef<HTMLTextAreaElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const recognitionRef = useRef<any>(null);
 
   // Setup Web Speech Recognition API
   useEffect(() => {
@@ -210,7 +229,7 @@ export default function SearchHome({
 
   return (
     <div
-      className="relative min-h-[calc(100vh-5rem)] w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col justify-between gap-12"
+      className="relative min-h-[calc(100vh-3.5rem)] w-full max-w-5xl mx-auto px-4 sm:px-6 py-4 flex flex-col justify-between gap-6"
       id="omni-home-view"
       onDragOver={(e) => { e.preventDefault(); setIsDraggingFile(true); }}
       onDragLeave={() => setIsDraggingFile(false)}
@@ -246,10 +265,10 @@ export default function SearchHome({
       )}
 
       {/* Main Focal Search Stage */}
-      <div className="flex-1 flex flex-col items-center justify-center py-6 sm:py-10">
+      <div className="flex-1 flex flex-col items-center justify-center py-4 sm:py-6">
         <section
           aria-labelledby="hero-omni-title"
-          className="w-full max-w-3xl mx-auto flex flex-col items-center text-center gap-7"
+          className="w-full max-w-3xl mx-auto flex flex-col items-center text-center gap-6"
         >
           {/* Brand Emblem, Wordmark & Live Date/Clock */}
           <div className="flex flex-col items-center gap-4">
@@ -265,38 +284,21 @@ export default function SearchHome({
             <div className="flex flex-col items-center gap-2">
               <h1
                 id="hero-omni-title"
-                className="font-display font-bold text-4xl sm:text-[56px] sm:leading-[64px] tracking-tight text-light-on-surface dark:text-dark-on-surface text-balance"
+                className="font-display font-medium text-4xl sm:text-[54px] sm:leading-[62px] tracking-tight text-light-on-surface dark:text-dark-on-surface text-balance"
               >
                 OMNI
               </h1>
-              <button
-                type="button"
-                onClick={() => setActiveTz((prev) => (prev === "Asia/Kolkata" ? "local" : "Asia/Kolkata"))}
-                title="Click to switch between IST and local device time"
-                id="home-live-clock"
-                className="inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 text-xs sm:text-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors cursor-pointer tabular-nums"
-              >
-                <span className="font-medium">{formattedDate}</span>
-                <span aria-hidden="true">·</span>
-                <span className="font-mono font-medium text-light-on-surface dark:text-dark-on-surface">
-                  {formattedTime}
-                </span>
-                <span className="text-[11px] font-medium opacity-80">{tzLabel}</span>
-              </button>
+              <HomeLiveClock />
             </div>
           </div>
 
-          {/* Primary Multimodal Search Bar */}
+          {/* Primary Multimodal Search Composer */}
           <div className="w-full flex flex-col items-center gap-4 relative z-20">
             <form
               onSubmit={handleSubmit}
               role="search"
               id="omni-search-bar"
-              className={`flex items-center gap-2 w-full px-4 py-2 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-low border transition-colors duration-150 ${
-                isAiMode
-                  ? "border-light-primary dark:border-dark-primary"
-                  : "border-light-outline-variant dark:border-dark-outline-variant focus-within:border-light-primary dark:focus-within:border-dark-primary"
-              }`}
+              className="flex items-center gap-2 w-full px-4 py-2.5 rounded-2xl bg-white dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant focus-within:border-[var(--omni-accent)] shadow-[0_2px_12px_rgba(26,25,21,0.04)] dark:shadow-none transition-colors duration-150"
             >
               <Search
                 className="w-5 h-5 text-light-on-surface-variant dark:text-dark-on-surface-variant ml-1 shrink-0"
@@ -335,10 +337,10 @@ export default function SearchHome({
                   aria-label="Voice search"
                   title={isListening ? "Listening... click to stop" : "Voice search"}
                   id="btn-search-mic"
-                  className={`inline-flex items-center justify-center w-9 h-9 rounded-full transition-colors cursor-pointer ${
+                  className={`inline-flex items-center justify-center w-9 h-9 rounded-lg transition-colors cursor-pointer ${
                     isListening
-                      ? "bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary"
-                      : "text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container"
+                      ? "omni-accent-bg"
+                      : "text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high"
                   }`}
                 >
                   <Mic className="w-4 h-4" />
@@ -350,7 +352,7 @@ export default function SearchHome({
                   aria-label="Upload image"
                   title="Upload image"
                   id="btn-search-upload"
-                  className="hidden sm:inline-flex items-center justify-center w-9 h-9 rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors cursor-pointer"
+                  className="hidden sm:inline-flex items-center justify-center w-9 h-9 rounded-lg text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high transition-colors cursor-pointer"
                 >
                   <Upload className="w-4 h-4" />
                 </button>
@@ -361,7 +363,7 @@ export default function SearchHome({
                   aria-label="Visual search"
                   title="Visual search"
                   id="btn-search-lens"
-                  className="hidden sm:inline-flex items-center justify-center w-9 h-9 rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors cursor-pointer"
+                  className="hidden sm:inline-flex items-center justify-center w-9 h-9 rounded-lg text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high transition-colors cursor-pointer"
                 >
                   <Camera className="w-4 h-4" />
                 </button>
@@ -373,10 +375,10 @@ export default function SearchHome({
                   aria-pressed={isAiMode}
                   title={isAiMode ? "AI Mode Active" : "Switch to AI Mode"}
                   id="btn-search-ai-toggle"
-                  className={`inline-flex items-center justify-center w-9 h-9 rounded-full transition-colors cursor-pointer ${
+                  className={`inline-flex items-center justify-center w-9 h-9 rounded-lg transition-colors cursor-pointer ${
                     isAiMode
-                      ? "bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface border border-light-primary dark:border-dark-primary"
-                      : "text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container"
+                      ? "omni-accent-soft"
+                      : "text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high"
                   }`}
                 >
                   <Sparkles className="w-4 h-4" />
@@ -388,7 +390,7 @@ export default function SearchHome({
                   aria-label="Submit search"
                   title="Search"
                   id="btn-execute-search"
-                  className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:bg-light-secondary dark:hover:bg-dark-secondary active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                  className="inline-flex items-center justify-center w-10 h-10 rounded-xl omni-accent-bg active:scale-95 disabled:opacity-35 disabled:cursor-not-allowed transition-all cursor-pointer"
                 >
                   <ArrowRight className="w-4 h-4" />
                 </button>
@@ -399,7 +401,7 @@ export default function SearchHome({
             {showSuggestions && suggestions.length > 0 && (
               <div
                 ref={suggestionsRef}
-                className="w-full mt-1 rounded-lg bg-light-surface dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-1.5 text-left shadow-lg z-30"
+                className="w-full mt-1 rounded-xl bg-white dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant p-1.5 text-left shadow-lg z-30"
                 id="omni-suggestions-dropdown"
               >
                 {suggestions.map((s, index) => (
@@ -407,7 +409,7 @@ export default function SearchHome({
                     key={index}
                     type="button"
                     onClick={() => handleSuggestionClick(s)}
-                    className="w-full flex items-center justify-between px-3 py-2 rounded-md text-sm text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors cursor-pointer text-left"
+                    className="w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high transition-colors cursor-pointer text-left"
                   >
                     <span className="flex items-center gap-2.5 truncate">
                       <Search className="w-3.5 h-3.5 text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0" />
@@ -421,7 +423,7 @@ export default function SearchHome({
 
             {/* Minimal Direct Answer / Web Results Toggle */}
             <div
-              className="inline-flex items-center gap-1 p-1 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant"
+              className="inline-flex items-center gap-1 p-1 rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant"
               role="group"
               aria-label="Search mode"
             >
@@ -430,13 +432,13 @@ export default function SearchHome({
                 onClick={() => setIsAiMode(true)}
                 aria-pressed={isAiMode}
                 id="btn-mode-direct-answer"
-                className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
                   isAiMode
-                    ? "bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary"
-                    : "text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface"
+                    ? "bg-white dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface shadow-xs border border-light-outline-variant/60 dark:border-dark-outline-variant"
+                    : "text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface border border-transparent"
                 }`}
               >
-                <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
+                <Sparkles className={`w-3.5 h-3.5 ${isAiMode ? "omni-accent-text" : ""}`} aria-hidden="true" />
                 <span>Direct Answer</span>
               </button>
               <button
@@ -444,13 +446,13 @@ export default function SearchHome({
                 onClick={() => setIsAiMode(false)}
                 aria-pressed={!isAiMode}
                 id="btn-mode-web-results"
-                className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
                   !isAiMode
-                    ? "bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary"
-                    : "text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface"
+                    ? "bg-white dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface shadow-xs border border-light-outline-variant/60 dark:border-dark-outline-variant"
+                    : "text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface border border-transparent"
                 }`}
               >
-                <Globe className="w-3.5 h-3.5" aria-hidden="true" />
+                <Globe className={`w-3.5 h-3.5 ${!isAiMode ? "omni-accent-text" : ""}`} aria-hidden="true" />
                 <span>Web Results</span>
               </button>
             </div>
@@ -459,7 +461,7 @@ export default function SearchHome({
       </div>
 
       {/* Minimal Footer */}
-      <footer className="w-full pt-6 border-t border-light-outline-variant dark:border-dark-outline-variant flex flex-col sm:flex-row items-center justify-between gap-4">
+      <footer className="w-full pt-4 pb-1 border-t border-light-outline-variant dark:border-dark-outline-variant flex flex-col sm:flex-row items-center justify-between gap-3">
         <p className="text-xs font-medium text-light-on-surface-variant dark:text-dark-on-surface-variant">
           OMNI Intelligent Search &amp; Discovery
         </p>

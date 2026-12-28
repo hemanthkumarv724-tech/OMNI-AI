@@ -1,8 +1,8 @@
-import React, { useState } from "react";
-import { 
-  Settings, Palette, Sliders, Sparkles, Shield, 
-  Check, Trash2, PauseCircle, PlayCircle, ExternalLink,
-  Download, ArrowLeft, RefreshCw, Moon, Sun
+import React, { useState, useEffect } from "react";
+import {
+  Palette, Sliders, Sparkles, Shield,
+  Check, Trash2, PauseCircle, PlayCircle,
+  Download, ArrowLeft, Moon, Sun
 } from "lucide-react";
 import { SearchSettings } from "../types";
 
@@ -13,6 +13,16 @@ interface SettingsViewProps {
   onClose?: () => void;
 }
 
+const ACCENT_OPTIONS = [
+  { label: "Black & White", color: "#0A0A0A" },
+  { label: "Grey", color: "#6B7280" },
+  { label: "Terracotta", color: "#C96442" },
+  { label: "Slate", color: "#5B6B7F" },
+  { label: "Forest", color: "#3F6E57" },
+  { label: "Plum", color: "#7B5EA7" },
+  { label: "Ocean", color: "#3B6E8C" }
+];
+
 export default function SettingsView({ theme, settings, onUpdateSettings, onClose }: SettingsViewProps) {
   const [activeTab, setActiveTab] = useState<'appearance' | 'search' | 'ai' | 'privacy'>('appearance');
   const [savedSuccess, setSavedSuccess] = useState(false);
@@ -21,11 +31,11 @@ export default function SettingsView({ theme, settings, onUpdateSettings, onClos
     safeSearch: settings.safeSearch || 'moderate',
     region: settings.region || 'US',
     language: settings.language || 'en',
-    theme: settings.theme || theme,
+    theme: theme,
     trackingEnabled: settings.trackingEnabled !== false,
     aiAutoAnswer: settings.aiAutoAnswer !== false,
     historyPaused: settings.historyPaused || false,
-    accentColor: settings.accentColor || '#06b6d4',
+    accentColor: settings.accentColor || '#0A0A0A',
     fontSize: settings.fontSize || 'base',
     resultsPerPage: settings.resultsPerPage || 10,
     openInNewTab: settings.openInNewTab !== false,
@@ -36,7 +46,9 @@ export default function SettingsView({ theme, settings, onUpdateSettings, onClos
     personalization: settings.personalization !== false
   });
 
-  const isDark = theme === "dark";
+  useEffect(() => {
+    setLocalSettings(prev => ({ ...prev, theme }));
+  }, [theme]);
 
   const updateField = <K extends keyof SearchSettings>(field: K, value: SearchSettings[K]) => {
     const updated = { ...localSettings, [field]: value };
@@ -78,34 +90,25 @@ export default function SettingsView({ theme, settings, onUpdateSettings, onClos
     URL.revokeObjectURL(url);
   };
 
-  const accentOptions = [
-    { label: "Cyan", color: "#06b6d4" },
-    { label: "Electric Blue", color: "#3b82f6" },
-    { label: "Purple", color: "#8b5cf6" },
-    { label: "Emerald", color: "#10b981" },
-    { label: "Amber", color: "#f59e0b" },
-    { label: "Rose", color: "#f43f5e" }
-  ];
-
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8" id="settings-view">
-      
+    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10" id="settings-view">
       {/* Header */}
-      <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-800/60">
+      <div className="mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-light-outline-variant dark:border-dark-outline-variant">
         <div>
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 mb-1.5">
-            <Settings className="w-3.5 h-3.5" />
-            <span>Preferences & Controls</span>
-          </div>
-          <h1 className="text-2xl font-bold font-display text-white">System Settings</h1>
-          <p className="text-xs text-slate-400 mt-0.5">
-            Personalize search algorithms, neural AI models, appearance themes, and security controls.
+          <p className="text-xs font-medium text-light-on-surface-variant dark:text-dark-on-surface-variant mb-1">
+            Preferences &amp; Controls
+          </p>
+          <h1 className="text-3xl font-medium font-display text-light-on-surface dark:text-dark-on-surface">
+            Settings
+          </h1>
+          <p className="text-sm text-light-on-surface-variant dark:text-dark-on-surface-variant mt-1">
+            Choose your reading theme, accent color, search defaults, and privacy controls.
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 shrink-0">
           {(savedSuccess || historyStatus) && (
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface text-xs font-medium">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface text-xs font-medium">
               <Check className="w-3.5 h-3.5 text-success" />
               <span>{historyStatus || "Saved"}</span>
             </span>
@@ -114,7 +117,7 @@ export default function SettingsView({ theme, settings, onUpdateSettings, onClos
             <button
               type="button"
               onClick={onClose}
-              className="px-3.5 py-1.5 rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low hover:bg-light-surface-container dark:hover:bg-dark-surface-container text-xs font-semibold text-light-on-surface dark:text-dark-on-surface flex items-center gap-1.5 cursor-pointer transition-colors"
+              className="px-3.5 py-2 rounded-lg border border-light-outline-variant dark:border-dark-outline-variant bg-white dark:bg-dark-surface-container hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high text-xs font-medium text-light-on-surface dark:text-dark-on-surface flex items-center gap-1.5 cursor-pointer transition-colors"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>Back</span>
@@ -124,7 +127,7 @@ export default function SettingsView({ theme, settings, onUpdateSettings, onClos
       </div>
 
       {/* Tabs Navigation */}
-      <div className="flex items-center gap-2 border-b border-slate-800 pb-3 mb-6 overflow-x-auto">
+      <div className="flex items-center gap-1.5 border-b border-light-outline-variant dark:border-dark-outline-variant pb-3 mb-8 overflow-x-auto">
         {[
           { id: 'appearance', label: 'Appearance', icon: Palette },
           { id: 'search', label: 'Search Engine', icon: Sliders },
@@ -136,92 +139,150 @@ export default function SettingsView({ theme, settings, onUpdateSettings, onClos
           return (
             <button
               key={tab.id}
+              type="button"
               onClick={() => setActiveTab(tab.id as any)}
-              className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-all cursor-pointer whitespace-nowrap ${
+              className={`px-3.5 py-2 rounded-lg text-xs font-medium flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                 isActive
-                  ? "bg-cyan-600 text-white shadow-md shadow-cyan-600/25"
-                  : isDark
-                    ? "bg-slate-900/60 text-slate-400 hover:text-slate-200 hover:bg-slate-800"
-                    : "bg-white text-slate-600 hover:text-slate-900 border border-slate-200"
+                  ? "bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface font-semibold"
+                  : "text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low"
               }`}
               id={`tab-settings-${tab.id}`}
             >
-              <Icon className="w-4 h-4" />
+              <Icon className={`w-3.5 h-3.5 ${isActive ? "omni-accent-text" : ""}`} />
               <span>{tab.label}</span>
             </button>
           );
         })}
       </div>
 
-      {/* Tab Contents */}
-      <div className={`p-6 rounded-2xl border ${
-        isDark ? "bg-slate-900/80 border-slate-800" : "bg-white border-slate-200 shadow-sm"
-      }`}>
-        
+      {/* Main Content Surface */}
+      <div className="p-6 sm:p-8 rounded-2xl bg-white dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant">
         {/* 1. APPEARANCE TAB */}
         {activeTab === 'appearance' && (
-          <div className="space-y-6">
+          <div className="space-y-8">
             <div>
-              <h3 className="text-sm font-bold text-slate-200 mb-1">Theme Mode</h3>
-              <p className="text-xs text-slate-400 mb-3">Choose between high-contrast dark futuristic mode and clean daylight mode.</p>
-              <div className="grid grid-cols-2 gap-3 max-w-sm">
-                <button
-                  type="button"
-                  onClick={() => updateField('theme', 'dark')}
-                  className={`p-3 rounded-xl border flex items-center gap-2.5 cursor-pointer font-semibold text-xs transition-all ${
-                    localSettings.theme === 'dark' ? "bg-cyan-500/15 border-cyan-500 text-cyan-300" : "border-slate-800 text-slate-400 hover:bg-slate-800"
-                  }`}
-                >
-                  <Moon className="w-4 h-4 text-cyan-400" />
-                  <span>Futuristic Dark</span>
-                </button>
+              <h3 className="text-base font-medium font-display text-light-on-surface dark:text-dark-on-surface mb-1">
+                Color Theme
+              </h3>
+              <p className="text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant mb-4">
+                Updates every page instantly across OMNI.
+              </p>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-xl">
+                {/* Light Preview Card */}
                 <button
                   type="button"
                   onClick={() => updateField('theme', 'light')}
-                  className={`p-3 rounded-xl border flex items-center gap-2.5 cursor-pointer font-semibold text-xs transition-all ${
-                    localSettings.theme === 'light' ? "bg-cyan-500/15 border-cyan-500 text-cyan-300" : "border-slate-800 text-slate-400 hover:bg-slate-800"
+                  className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
+                    localSettings.theme === 'light'
+                      ? "border-[var(--omni-accent)] ring-1 ring-[var(--omni-accent)] bg-light-surface-container-low/50 dark:bg-dark-surface-container-high/40"
+                      : "border-light-outline-variant dark:border-dark-outline-variant hover:border-light-outline dark:hover:border-dark-outline"
                   }`}
+                  id="btn-theme-preview-light"
                 >
-                  <Sun className="w-4 h-4 text-amber-400" />
-                  <span>Clean Light</span>
+                  <div className="rounded-lg p-3 mb-3 border border-[#E5E5E5]" style={{ backgroundColor: '#FFFFFF' }}>
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="w-10 h-2 rounded-full" style={{ backgroundColor: '#0A0A0A' }} />
+                      <span className="w-3 h-3 rounded-full" style={{ backgroundColor: '#0A0A0A' }} />
+                    </div>
+                    <div className="space-y-1.5">
+                      <div className="h-2 w-4/5 rounded-full" style={{ backgroundColor: '#D4D4D4' }} />
+                      <div className="h-2 w-3/5 rounded-full" style={{ backgroundColor: '#E5E5E5' }} />
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="inline-flex items-center gap-1.5 text-sm font-medium text-light-on-surface dark:text-dark-on-surface">
+                      <Sun className="w-4 h-4 omni-accent-text" />
+                      <span>White (Light)</span>
+                    </span>
+                    {localSettings.theme === 'light' && <Check className="w-4 h-4 omni-accent-text" />}
+                  </div>
+                </button>
+
+                {/* Dark Preview Card */}
+                <button
+                  type="button"
+                  onClick={() => updateField('theme', 'dark')}
+                  className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
+                    localSettings.theme === 'dark'
+                      ? "border-[var(--omni-accent)] ring-1 ring-[var(--omni-accent)] bg-light-surface-container-low/50 dark:bg-dark-surface-container-high/40"
+                      : "border-light-outline-variant dark:border-dark-outline-variant hover:border-light-outline dark:hover:border-dark-outline"
+                  }`}
+                  id="btn-theme-preview-dark"
+                >
+                  <div className="rounded-lg p-3 mb-3 border border-[#2A2A2A]" style={{ backgroundColor: '#0A0A0A' }}>
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="w-10 h-2 rounded-full" style={{ backgroundColor: '#FAFAFA' }} />
+                      <span className="w-3 h-3 rounded-full" style={{ backgroundColor: '#FAFAFA' }} />
+                    </div>
+                    <div className="space-y-1.5">
+                      <div className="h-2 w-4/5 rounded-full" style={{ backgroundColor: '#404040' }} />
+                      <div className="h-2 w-3/5 rounded-full" style={{ backgroundColor: '#2A2A2A' }} />
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="inline-flex items-center gap-1.5 text-sm font-medium text-light-on-surface dark:text-dark-on-surface">
+                      <Moon className="w-4 h-4 omni-accent-text" />
+                      <span>Black (Dark)</span>
+                    </span>
+                    {localSettings.theme === 'dark' && <Check className="w-4 h-4 omni-accent-text" />}
+                  </div>
                 </button>
               </div>
             </div>
 
-            <div className="border-t border-slate-800/60 pt-5">
-              <h3 className="text-sm font-bold text-slate-200 mb-1">Accent Highlight Color</h3>
-              <p className="text-xs text-slate-400 mb-3">Select the primary glowing neon tint for interactive buttons and focused states.</p>
-              <div className="flex items-center gap-3">
-                {accentOptions.map(opt => (
-                  <button
-                    key={opt.color}
-                    type="button"
-                    onClick={() => updateField('accentColor', opt.color)}
-                    className={`w-8 h-8 rounded-full cursor-pointer transition-transform flex items-center justify-center ${
-                      localSettings.accentColor === opt.color ? "scale-110 ring-2 ring-white ring-offset-2 ring-offset-slate-900" : "hover:scale-105"
-                    }`}
-                    style={{ backgroundColor: opt.color }}
-                    title={opt.label}
-                  >
-                    {localSettings.accentColor === opt.color && <Check className="w-4 h-4 text-white" />}
-                  </button>
-                ))}
+            <div className="border-t border-light-outline-variant dark:border-dark-outline-variant pt-6">
+              <h3 className="text-base font-medium font-display text-light-on-surface dark:text-dark-on-surface mb-1">
+                Accent Color
+              </h3>
+              <p className="text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant mb-4">
+                Default is Black &amp; White. Pick an optional accent tint anytime.
+              </p>
+              <div className="flex flex-wrap items-center gap-3">
+                {ACCENT_OPTIONS.map(opt => {
+                  const selected = (localSettings.accentColor || '#0A0A0A') === opt.color;
+                  return (
+                    <button
+                      key={opt.color}
+                      type="button"
+                      onClick={() => updateField('accentColor', opt.color)}
+                      className={`inline-flex items-center gap-2 px-3 py-2 rounded-lg border text-xs font-medium cursor-pointer transition-colors ${
+                        selected
+                          ? "border-[var(--omni-accent)] bg-light-surface-container-low dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface"
+                          : "border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface"
+                      }`}
+                      title={opt.label}
+                    >
+                      <span
+                        className="w-3.5 h-3.5 rounded-full shrink-0 flex items-center justify-center"
+                        style={{ backgroundColor: opt.color }}
+                      >
+                        {selected && <Check className="w-2.5 h-2.5 text-white" />}
+                      </span>
+                      <span>{opt.label}</span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
-            <div className="border-t border-slate-800/60 pt-5">
-              <h3 className="text-sm font-bold text-slate-200 mb-1">Interface Font Scaling</h3>
-              <p className="text-xs text-slate-400 mb-3">Adjust UI typography sizing for optimal reading on your display.</p>
+            <div className="border-t border-light-outline-variant dark:border-dark-outline-variant pt-6">
+              <h3 className="text-base font-medium font-display text-light-on-surface dark:text-dark-on-surface mb-1">
+                Reading Size
+              </h3>
+              <p className="text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant mb-4">
+                Scale typography comfortably across all pages.
+              </p>
               <div className="flex items-center gap-2 max-w-sm">
                 {(['sm', 'base', 'lg'] as const).map(size => (
                   <button
                     key={size}
                     type="button"
                     onClick={() => updateField('fontSize', size)}
-                    className={`flex-1 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer uppercase ${
+                    className={`flex-1 py-2 px-3 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
                       localSettings.fontSize === size
-                        ? "bg-cyan-600 text-white border-cyan-500"
-                        : "border-slate-800 text-slate-400 hover:bg-slate-800"
+                        ? "omni-accent-bg border-transparent"
+                        : "border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high"
                     }`}
                   >
                     {size === 'sm' ? 'Compact' : size === 'base' ? 'Standard' : 'Spacious'}
@@ -236,18 +297,22 @@ export default function SettingsView({ theme, settings, onUpdateSettings, onClos
         {activeTab === 'search' && (
           <div className="space-y-6">
             <div>
-              <h3 className="text-sm font-bold text-slate-200 mb-1">SafeSearch Content Filter</h3>
-              <p className="text-xs text-slate-400 mb-3">Filter explicit or adult content from search results.</p>
+              <h3 className="text-base font-medium font-display text-light-on-surface dark:text-dark-on-surface mb-1">
+                SafeSearch Content Filter
+              </h3>
+              <p className="text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant mb-3">
+                Filter explicit content from search results.
+              </p>
               <div className="grid grid-cols-3 gap-2.5 max-w-md">
                 {(['strict', 'moderate', 'off'] as const).map(mode => (
                   <button
                     key={mode}
                     type="button"
                     onClick={() => updateField('safeSearch', mode)}
-                    className={`py-2 px-3 rounded-xl text-xs font-bold capitalize border transition-all cursor-pointer ${
+                    className={`py-2 px-3 rounded-lg text-xs font-medium capitalize border transition-colors cursor-pointer ${
                       localSettings.safeSearch === mode
-                        ? "bg-cyan-600 text-white border-cyan-500"
-                        : "border-slate-800 text-slate-400 hover:bg-slate-800"
+                        ? "omni-accent-bg border-transparent"
+                        : "border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high"
                     }`}
                   >
                     {mode}
@@ -256,13 +321,17 @@ export default function SettingsView({ theme, settings, onUpdateSettings, onClos
               </div>
             </div>
 
-            <div className="border-t border-slate-800/60 pt-5">
-              <h3 className="text-sm font-bold text-slate-200 mb-1">Search Region</h3>
-              <p className="text-xs text-slate-400 mb-2">Tailor regional relevancy for local weather, news, and campus info.</p>
+            <div className="border-t border-light-outline-variant dark:border-dark-outline-variant pt-5">
+              <h3 className="text-base font-medium font-display text-light-on-surface dark:text-dark-on-surface mb-1">
+                Search Region
+              </h3>
+              <p className="text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant mb-3">
+                Tailor regional relevancy for local weather, news, and information.
+              </p>
               <select
                 value={localSettings.region}
                 onChange={(e) => updateField('region', e.target.value)}
-                className="w-full max-w-xs p-2.5 rounded-xl border border-slate-800 bg-slate-950 text-slate-200 text-xs font-semibold outline-none"
+                className="w-full max-w-xs p-2.5 rounded-lg border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface text-xs font-medium"
               >
                 <option value="US">United States (Global)</option>
                 <option value="IN">India (Hyderabad / National)</option>
@@ -273,28 +342,36 @@ export default function SettingsView({ theme, settings, onUpdateSettings, onClos
               </select>
             </div>
 
-            <div className="border-t border-slate-800/60 pt-5 flex items-center justify-between">
+            <div className="border-t border-light-outline-variant dark:border-dark-outline-variant pt-5 flex items-center justify-between gap-4">
               <div>
-                <h3 className="text-sm font-bold text-slate-200 mb-0.5">Open Links in New Tab</h3>
-                <p className="text-xs text-slate-400">Launch outbound external websites in a secondary browser window.</p>
+                <h3 className="text-sm font-semibold text-light-on-surface dark:text-dark-on-surface mb-0.5">
+                  Open Links in New Tab
+                </h3>
+                <p className="text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                  Launch external websites in a separate browser tab.
+                </p>
               </div>
               <input
                 type="checkbox"
                 checked={localSettings.openInNewTab !== false}
                 onChange={(e) => updateField('openInNewTab', e.target.checked)}
-                className="w-4 h-4 accent-cyan-500 cursor-pointer"
+                className="w-4 h-4 accent-[var(--omni-accent)] cursor-pointer"
               />
             </div>
 
-            <div className="border-t border-slate-800/60 pt-5 flex items-center justify-between">
+            <div className="border-t border-light-outline-variant dark:border-dark-outline-variant pt-5 flex items-center justify-between gap-4">
               <div>
-                <h3 className="text-sm font-bold text-slate-200 mb-0.5">Results Per Page</h3>
-                <p className="text-xs text-slate-400">Number of search snippets shown per query view.</p>
+                <h3 className="text-sm font-semibold text-light-on-surface dark:text-dark-on-surface mb-0.5">
+                  Results Per Page
+                </h3>
+                <p className="text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                  Number of search snippets shown per query view.
+                </p>
               </div>
               <select
                 value={localSettings.resultsPerPage || 10}
                 onChange={(e) => updateField('resultsPerPage', Number(e.target.value))}
-                className="p-2 rounded-xl border border-slate-800 bg-slate-950 text-slate-200 text-xs font-bold outline-none"
+                className="p-2 rounded-lg border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface text-xs font-medium"
               >
                 <option value={10}>10 results</option>
                 <option value={20}>20 results</option>
@@ -308,46 +385,58 @@ export default function SettingsView({ theme, settings, onUpdateSettings, onClos
         {activeTab === 'ai' && (
           <div className="space-y-6">
             <div>
-              <h3 className="text-sm font-bold text-slate-200 mb-1">Active Neural Model Architecture</h3>
-              <p className="text-xs text-slate-400 mb-3">Select the underlying Gemini engine used to compute multi-hop syntheses.</p>
+              <h3 className="text-base font-medium font-display text-light-on-surface dark:text-dark-on-surface mb-1">
+                Active Model
+              </h3>
+              <p className="text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant mb-3">
+                Select the underlying model used for search answers and chat.
+              </p>
               <div className="space-y-2 max-w-md">
                 {[
-                  { id: 'gemini-3.5-flash-lite', name: 'Gemini 3.5 Flash Lite (Fast)', desc: 'Low-latency search synthesis, translation, and chat' },
-                  { id: 'gemini-helium', name: 'Gemini Helium (Balanced)', desc: 'Deeper reasoning and multi-step explanations' },
-                  { id: 'omni-neural-ultra', name: 'Omni Neural Ultra (Direct)', desc: 'Optimized low-latency neural synthesis' }
-                ].map(m => (
-                  <div
-                    key={m.id}
-                    onClick={() => updateField('aiModel', m.id)}
-                    className={`p-3 rounded-xl border cursor-pointer transition-all ${
-                      localSettings.aiModel === m.id
-                        ? "bg-cyan-500/15 border-cyan-500 text-white"
-                        : "border-slate-800 text-slate-300 hover:bg-slate-800/60"
-                    }`}
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold">{m.name}</span>
-                      {localSettings.aiModel === m.id && <Check className="w-3.5 h-3.5 text-cyan-400" />}
-                    </div>
-                    <p className="text-[11px] text-slate-400 mt-0.5">{m.desc}</p>
-                  </div>
-                ))}
+                  { id: 'gemini-3.5-flash-lite', name: 'Gemini 3.5 Flash Lite', desc: 'Low-latency search answers, translation, and chat' },
+                  { id: 'gemini-helium', name: 'Gemini Helium', desc: 'Deeper reasoning and multi-step explanations' },
+                  { id: 'omni-neural-ultra', name: 'Omni Direct', desc: 'Balanced speed and clarity for everyday queries' }
+                ].map(m => {
+                  const selected = localSettings.aiModel === m.id;
+                  return (
+                    <button
+                      key={m.id}
+                      type="button"
+                      onClick={() => updateField('aiModel', m.id)}
+                      className={`w-full text-left p-3.5 rounded-xl border cursor-pointer transition-colors ${
+                        selected
+                          ? "border-[var(--omni-accent)] bg-[var(--omni-accent-soft)] text-light-on-surface dark:text-dark-on-surface"
+                          : "border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm font-medium">{m.name}</span>
+                        {selected && <Check className="w-4 h-4 omni-accent-text" />}
+                      </div>
+                      <p className="text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant mt-0.5">{m.desc}</p>
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
-            <div className="border-t border-slate-800/60 pt-5">
-              <h3 className="text-sm font-bold text-slate-200 mb-1">AI Response Length</h3>
-              <p className="text-xs text-slate-400 mb-2">Control depth and verbosity of instant answer overviews.</p>
+            <div className="border-t border-light-outline-variant dark:border-dark-outline-variant pt-5">
+              <h3 className="text-base font-medium font-display text-light-on-surface dark:text-dark-on-surface mb-1">
+                Response Length
+              </h3>
+              <p className="text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant mb-3">
+                Control depth and detail of direct answers.
+              </p>
               <div className="grid grid-cols-3 gap-2.5 max-w-md">
                 {(['concise', 'balanced', 'comprehensive'] as const).map(len => (
                   <button
                     key={len}
                     type="button"
                     onClick={() => updateField('responseLength', len)}
-                    className={`py-2 px-3 rounded-xl text-xs font-bold capitalize border transition-all cursor-pointer ${
+                    className={`py-2 px-3 rounded-lg text-xs font-medium capitalize border transition-colors cursor-pointer ${
                       localSettings.responseLength === len
-                        ? "bg-cyan-600 text-white border-cyan-500"
-                        : "border-slate-800 text-slate-400 hover:bg-slate-800"
+                        ? "omni-accent-bg border-transparent"
+                        : "border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high"
                     }`}
                   >
                     {len}
@@ -356,19 +445,23 @@ export default function SettingsView({ theme, settings, onUpdateSettings, onClos
               </div>
             </div>
 
-            <div className="border-t border-slate-800/60 pt-5">
-              <h3 className="text-sm font-bold text-slate-200 mb-1">Tone & Persona</h3>
-              <p className="text-xs text-slate-400 mb-2">Adjust conversational delivery style.</p>
-              <div className="grid grid-cols-4 gap-2 max-w-lg">
+            <div className="border-t border-light-outline-variant dark:border-dark-outline-variant pt-5">
+              <h3 className="text-base font-medium font-display text-light-on-surface dark:text-dark-on-surface mb-1">
+                Tone &amp; Style
+              </h3>
+              <p className="text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant mb-3">
+                Adjust how answers are phrased.
+              </p>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 max-w-lg">
                 {(['neutral', 'academic', 'creative', 'direct'] as const).map(t => (
                   <button
                     key={t}
                     type="button"
                     onClick={() => updateField('aiTone', t)}
-                    className={`py-2 px-2.5 rounded-xl text-xs font-bold capitalize border transition-all cursor-pointer ${
+                    className={`py-2 px-3 rounded-lg text-xs font-medium capitalize border transition-colors cursor-pointer ${
                       localSettings.aiTone === t
-                        ? "bg-purple-600 text-white border-purple-500"
-                        : "border-slate-800 text-slate-400 hover:bg-slate-800"
+                        ? "omni-accent-bg border-transparent"
+                        : "border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high"
                     }`}
                   >
                     {t}
@@ -377,16 +470,20 @@ export default function SettingsView({ theme, settings, onUpdateSettings, onClos
               </div>
             </div>
 
-            <div className="border-t border-slate-800/60 pt-5 flex items-center justify-between">
+            <div className="border-t border-light-outline-variant dark:border-dark-outline-variant pt-5 flex items-center justify-between gap-4">
               <div>
-                <h3 className="text-sm font-bold text-slate-200 mb-0.5">Include Footnote Citations</h3>
-                <p className="text-xs text-slate-400">Append inline academic numbers linking directly to authoritative sources.</p>
+                <h3 className="text-sm font-semibold text-light-on-surface dark:text-dark-on-surface mb-0.5">
+                  Include Citations
+                </h3>
+                <p className="text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                  Show source links beneath supported answers.
+                </p>
               </div>
               <input
                 type="checkbox"
                 checked={localSettings.citations !== false}
                 onChange={(e) => updateField('citations', e.target.checked)}
-                className="w-4 h-4 accent-cyan-500 cursor-pointer"
+                className="w-4 h-4 accent-[var(--omni-accent)] cursor-pointer"
               />
             </div>
           </div>
@@ -395,17 +492,22 @@ export default function SettingsView({ theme, settings, onUpdateSettings, onClos
         {/* 4. PRIVACY & SECURITY TAB */}
         {activeTab === 'privacy' && (
           <div className="space-y-6">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h3 className="text-sm font-bold text-slate-200 mb-0.5">Pause Search & Activity History</h3>
-                <p className="text-xs text-slate-400">When paused, upcoming searches will not be logged to this device or account.</p>
+                <h3 className="text-sm font-semibold text-light-on-surface dark:text-dark-on-surface mb-0.5">
+                  Pause Search History
+                </h3>
+                <p className="text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                  When paused, new searches will not be recorded to this account.
+                </p>
               </div>
               <button
+                type="button"
                 onClick={() => updateField('historyPaused', !localSettings.historyPaused)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold border flex items-center gap-1.5 cursor-pointer ${
+                className={`px-3.5 py-2 rounded-lg text-xs font-medium border flex items-center gap-1.5 cursor-pointer transition-colors shrink-0 ${
                   localSettings.historyPaused
-                    ? "bg-amber-500/15 border-amber-500/40 text-amber-400"
-                    : "border-slate-800 text-slate-300 hover:bg-slate-800"
+                    ? "border-[var(--omni-accent)] bg-[var(--omni-accent-soft)] omni-accent-text"
+                    : "border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high"
                 }`}
               >
                 {localSettings.historyPaused ? <PlayCircle className="w-3.5 h-3.5" /> : <PauseCircle className="w-3.5 h-3.5" />}
@@ -413,51 +515,63 @@ export default function SettingsView({ theme, settings, onUpdateSettings, onClos
               </button>
             </div>
 
-            <div className="border-t border-slate-800/60 pt-5 flex items-center justify-between">
+            <div className="border-t border-light-outline-variant dark:border-dark-outline-variant pt-5 flex items-center justify-between gap-4">
               <div>
-                <h3 className="text-sm font-bold text-slate-200 mb-0.5">Personalized Recommendations</h3>
-                <p className="text-xs text-slate-400">Tailor related search recommendations based on your recent activity.</p>
+                <h3 className="text-sm font-semibold text-light-on-surface dark:text-dark-on-surface mb-0.5">
+                  Personalized Recommendations
+                </h3>
+                <p className="text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                  Tailor suggestions based on your recent searches.
+                </p>
               </div>
               <input
                 type="checkbox"
                 checked={localSettings.personalization !== false}
                 onChange={(e) => updateField('personalization', e.target.checked)}
-                className="w-4 h-4 accent-cyan-500 cursor-pointer"
+                className="w-4 h-4 accent-[var(--omni-accent)] cursor-pointer"
               />
             </div>
 
-            <div className="border-t border-slate-800/60 pt-5 flex items-center justify-between">
+            <div className="border-t border-light-outline-variant dark:border-dark-outline-variant pt-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h3 className="text-sm font-bold text-slate-200 mb-0.5">Clear Search & AI History</h3>
-                <p className="text-xs text-slate-400">Permanently delete all past search queries, translations, and chat memories.</p>
+                <h3 className="text-sm font-semibold text-light-on-surface dark:text-dark-on-surface mb-0.5">
+                  Clear Search &amp; AI History
+                </h3>
+                <p className="text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                  Permanently remove past searches and saved conversation history.
+                </p>
               </div>
               <button
+                type="button"
                 onClick={handleClearHistory}
-                className="px-3.5 py-1.5 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-400 hover:bg-rose-500/25 text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                className="px-3.5 py-2 rounded-lg border border-light-error/30 dark:border-dark-error/30 text-light-error dark:text-dark-error hover:bg-light-error/10 dark:hover:bg-dark-error/10 text-xs font-medium flex items-center gap-1.5 cursor-pointer transition-colors shrink-0"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 <span>Clear All History</span>
               </button>
             </div>
 
-            <div className="border-t border-slate-800/60 pt-5 flex items-center justify-between">
+            <div className="border-t border-light-outline-variant dark:border-dark-outline-variant pt-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h3 className="text-sm font-bold text-slate-200 mb-0.5">Data Portability & Export</h3>
-                <p className="text-xs text-slate-400">Download a JSON archive of your preferences, bookmarks, and search configurations.</p>
+                <h3 className="text-sm font-semibold text-light-on-surface dark:text-dark-on-surface mb-0.5">
+                  Export Settings
+                </h3>
+                <p className="text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                  Download a JSON file containing your current preferences.
+                </p>
               </div>
               <button
+                type="button"
                 onClick={handleExportData}
-                className="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                className="px-3.5 py-2 rounded-lg border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-high hover:bg-light-surface-container dark:hover:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface text-xs font-medium flex items-center gap-1.5 cursor-pointer transition-colors shrink-0"
               >
-                <Download className="w-3.5 h-3.5 text-cyan-400" />
+                <Download className="w-3.5 h-3.5 omni-accent-text" />
                 <span>Export Data</span>
               </button>
             </div>
           </div>
         )}
-
       </div>
-
     </div>
   );
 }

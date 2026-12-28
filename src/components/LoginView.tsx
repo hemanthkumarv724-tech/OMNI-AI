@@ -104,7 +104,7 @@ export default function LoginView({ onAuthSuccess, onGuestAccess, onNavigate, th
 
           <div className="flex flex-col items-center gap-1">
             <h1
-              className="font-display font-bold text-4xl sm:text-5xl tracking-tight text-light-on-surface dark:text-dark-on-surface"
+              className="font-display font-medium text-4xl sm:text-5xl tracking-tight text-light-on-surface dark:text-dark-on-surface"
               id="login-brand-title"
             >
               OMNI
@@ -117,7 +117,7 @@ export default function LoginView({ onAuthSuccess, onGuestAccess, onNavigate, th
 
         {/* Minimal Login Card */}
         <div
-          className="w-full rounded-lg p-6 sm:p-7 bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant"
+          className="w-full rounded-2xl p-6 sm:p-7 bg-white dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant shadow-[0_2px_12px_rgba(26,25,21,0.04)] dark:shadow-none"
           id="login-card"
         >
           {errorMessage && (
@@ -200,7 +200,7 @@ export default function LoginView({ onAuthSuccess, onGuestAccess, onNavigate, th
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full py-2.5 px-4 rounded-full font-semibold text-sm bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:bg-light-secondary dark:hover:bg-dark-secondary disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-2 cursor-pointer mt-2"
+              className="w-full py-2.5 px-4 rounded-xl font-semibold text-sm omni-accent-bg disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-2 cursor-pointer mt-2"
               id="btn-sign-in"
             >
               {isLoading ? (
@@ -219,7 +219,7 @@ export default function LoginView({ onAuthSuccess, onGuestAccess, onNavigate, th
 
           <div className="relative flex items-center justify-center my-5">
             <div className="border-t border-light-outline-variant dark:border-dark-outline-variant w-full" />
-            <span className="bg-light-surface-container-low dark:bg-dark-surface-container-low px-3 text-[11px] font-medium text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0">
+            <span className="bg-white dark:bg-dark-surface-container px-3 text-[11px] font-medium text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0">
               or
             </span>
             <div className="border-t border-light-outline-variant dark:border-dark-outline-variant w-full" />

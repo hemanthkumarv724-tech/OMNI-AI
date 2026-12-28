@@ -6,6 +6,14 @@ import { createServer as createViteServer } from "vite";
 import { GoogleGenAI } from "@google/genai";
 import crypto from "crypto";
 import { getLiveWorldUpdates, getLiveWeather, getLiveFinance } from "./src/services/liveWorldService";
+import {
+  createAPIDefinitions,
+  getAPIRegistrySnapshot,
+  runAPIHealthTest,
+  validateStartupEnv,
+  type APIErrorCategory,
+  type APIStatus
+} from "./src/services/apiRegistry";
 
 // Ensure local storage directory exists for persistence
 const DATA_DIR = path.join(process.cwd(), "data");
@@ -14,6 +22,8 @@ if (!fs.existsSync(DATA_DIR)) {
 }
 
 const DB_PATH = path.join(DATA_DIR, "db.json");
+const SESSION_SECRET = process.env.AUTH_SECRET || crypto.randomBytes(32).toString("hex");
+void SESSION_SECRET;
 
 // Helper to read/write from local JSON DB
 interface LocalDB {
@@ -61,7 +71,34 @@ const defaultDB: LocalDB = {
   settings: {}
 };
 
+let dbCache: LocalDB | null = null;
+let flushTimer: ReturnType<typeof setTimeout> | null = null;
+let isFlushing = false;
+let pendingFlush = false;
+
+async function flushDBToDisk() {
+  if (!dbCache) return;
+  if (isFlushing) {
+    pendingFlush = true;
+    return;
+  }
+  isFlushing = true;
+  try {
+    const serialized = JSON.stringify(dbCache);
+    await fs.promises.writeFile(DB_PATH, serialized, "utf-8");
+  } catch (e) {
+    console.error("Failed to write to database file", e);
+  } finally {
+    isFlushing = false;
+    if (pendingFlush) {
+      pendingFlush = false;
+      void flushDBToDisk();
+    }
+  }
+}
+
 function readDB(): LocalDB {
+  if (dbCache) return dbCache;
   try {
     if (fs.existsSync(DB_PATH)) {
       const data = fs.readFileSync(DB_PATH, "utf-8");
@@ -90,7 +127,7 @@ function readDB(): LocalDB {
         };
       }
 
-      // Strict Deduplication of folders by normalized name per user/global
+      // Strict Deduplication of folders by normalized name per user/global (runs once at boot)
       const cleanFolders: any[] = [];
       const seenFolderKeys = new Set<string>();
       const folderIdRemap = new Map<string, string>();
@@ -104,7 +141,6 @@ function readDB(): LocalDB {
           seenFolderKeys.add(key);
           cleanFolders.push(f);
         } else {
-          // Find original folder to remap ID
           const canonical = cleanFolders.find(cf => (cf.ownerEmail || "global") === owner && normalizeFolderName(cf.name) === norm);
           if (canonical && f.id !== canonical.id) {
             folderIdRemap.set(f.id, canonical.id);
@@ -112,7 +148,6 @@ function readDB(): LocalDB {
         }
       });
 
-      // Remap any bookmarks pointing to duplicate folder IDs
       if (folderIdRemap.size > 0 && parsed.bookmarks) {
         parsed.bookmarks.forEach((b: any) => {
           if (b.folderId && folderIdRemap.has(b.folderId)) {
@@ -123,7 +158,6 @@ function readDB(): LocalDB {
 
       parsed.folders = cleanFolders;
 
-      // Ensure all 10 canonical default folders exist without duplicates
       defaultFolders.forEach(df => {
         const normDf = normalizeFolderName(df.name);
         if (!parsed.folders.some((f: any) => normalizeFolderName(f.name) === normDf)) {
@@ -131,20 +165,23 @@ function readDB(): LocalDB {
         }
       });
 
-      return parsed;
+      dbCache = parsed;
+      return dbCache;
     }
   } catch (e) {
     console.error("Failed to read database file, resetting", e);
   }
-  return defaultDB;
+  dbCache = { ...defaultDB, folders: [...defaultFolders] };
+  return dbCache;
 }
 
 function writeDB(db: LocalDB) {
-  try {
-    fs.writeFileSync(DB_PATH, JSON.stringify(db, null, 2), "utf-8");
-  } catch (e) {
-    console.error("Failed to write to database file", e);
-  }
+  dbCache = db;
+  if (flushTimer) return;
+  flushTimer = setTimeout(() => {
+    flushTimer = null;
+    void flushDBToDisk();
+  }, 150);
 }
 
 // Simple in-memory active sessions mapping tokens to user emails
@@ -428,13 +465,16 @@ async function startServer() {
   });
 
   app.post("/api/auth/google", (req, res) => {
-    const { email, name, avatarUrl } = req.body;
+    const { email, name, avatarUrl } = req.body || {};
     const clientId = process.env.GOOGLE_CLIENT_ID;
-    if (!clientId && !email) {
+    if (!clientId) {
       return res.status(503).json({
         configured: false,
-        error: "Google Authentication is not yet configured. Please configure GOOGLE_CLIENT_ID in server environment variables or sign in with your email and password."
+        error: "Google Sign-In is optional and not configured yet. Please sign in with your email and password, or set GOOGLE_CLIENT_ID in server secrets."
       });
+    }
+    if (!email || typeof email !== "string") {
+      return res.status(400).json({ error: "A valid Google account email is required." });
     }
 
     const userEmail = (email || "google.user@omni.ai").toLowerCase().trim();
@@ -1465,7 +1505,267 @@ async function startServer() {
       const finance = await getLiveFinance();
       res.json(finance);
     } catch (err: any) {
-      res.status(500).json({ error: "Finance service unavailable", message: err?.message });
+      res.status(503).json({ error: "Finance service unavailable", message: err?.message });
+    }
+  });
+
+  // Cache-Control for read-only public live data routes
+  app.use(["/api/live", "/api/world-updates"], (req, res, next) => {
+    if (req.method === "GET") {
+      res.setHeader("Cache-Control", "public, max-age=60, stale-while-revalidate=120");
+    }
+    next();
+  });
+
+  // -------------------------------------------------------------
+  // Keyless Public-APIs Integrations (Country, Dictionary, Books, Science)
+  // -------------------------------------------------------------
+  const publicApiCache = new Map<string, { data: any; ts: number }>();
+
+  app.get("/api/live/country", async (req, res) => {
+    const name = String(req.query.name || "").trim();
+    if (!name || name.length > 80) {
+      return res.status(400).json({ error: "Please provide a valid country name." });
+    }
+    const cacheKey = `country:${name.toLowerCase()}`;
+    const cached = publicApiCache.get(cacheKey);
+    if (cached && Date.now() - cached.ts < 60 * 60 * 1000) return res.json(cached.data);
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 5500);
+      try {
+        const [capRes, curRes, wikiRes] = await Promise.allSettled([
+          fetch(`https://countriesnow.space/api/v0.1/countries/capital/q?country=${encodeURIComponent(name)}`, {
+            headers: { "User-Agent": "OMNI-Platform/1.0" },
+            signal: controller.signal
+          }),
+          fetch(`https://countriesnow.space/api/v0.1/countries/currency/q?country=${encodeURIComponent(name)}`, {
+            headers: { "User-Agent": "OMNI-Platform/1.0" },
+            signal: controller.signal
+          }),
+          fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(name)}`, {
+            headers: { "User-Agent": "OMNI-Platform/1.0" },
+            signal: controller.signal
+          })
+        ]);
+
+        const capData = capRes.status === "fulfilled" && capRes.value.ok ? await capRes.value.json().catch(() => null) : null;
+        if (!capData || capData.error || !capData.data?.name) {
+          return res.status(404).json({ error: "Country information not found." });
+        }
+        const curData = curRes.status === "fulfilled" && curRes.value.ok ? await curRes.value.json().catch(() => null) : null;
+        const wikiData = wikiRes.status === "fulfilled" && wikiRes.value.ok ? await wikiRes.value.json().catch(() => null) : null;
+
+        const payload = {
+          name: capData.data.name,
+          capital: capData.data.capital || "",
+          iso2: capData.data.iso2 || "",
+          iso3: capData.data.iso3 || "",
+          currency: curData?.data?.currency || "",
+          summary: wikiData?.extract || "",
+          flagUrl: wikiData?.thumbnail?.source || "",
+          source: "CountriesNow API & Wikipedia REST"
+        };
+        publicApiCache.set(cacheKey, { data: payload, ts: Date.now() });
+        res.json(payload);
+      } finally {
+        clearTimeout(timer);
+      }
+    } catch (err: any) {
+      res.status(502).json({ error: "Country API unavailable.", message: err?.message });
+    }
+  });
+
+  app.get("/api/live/dictionary", async (req, res) => {
+    const word = String(req.query.word || "").trim();
+    if (!word || word.length > 60 || !/^[a-zA-Z\-'\s]+$/.test(word)) {
+      return res.status(400).json({ error: "Please provide a valid English word." });
+    }
+    const cacheKey = `dict:${word.toLowerCase()}`;
+    const cached = publicApiCache.get(cacheKey);
+    if (cached && Date.now() - cached.ts < 60 * 60 * 1000) return res.json(cached.data);
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 5000);
+      try {
+        const apiRes = await fetch(
+          `https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(word)}`,
+          { headers: { "User-Agent": "OMNI-Platform/1.0" }, signal: controller.signal }
+        );
+        if (!apiRes.ok) {
+          return res.status(apiRes.status === 404 ? 404 : 502).json({ error: "Word definition not found." });
+        }
+        const rows = await apiRes.json();
+        const entry = Array.isArray(rows) ? rows[0] : null;
+        if (!entry) return res.status(404).json({ error: "Word definition not found." });
+        const payload = {
+          word: entry.word || word,
+          phonetic: entry.phonetic || entry.phonetics?.find((p: any) => p.text)?.text || "",
+          meanings: (entry.meanings || []).slice(0, 3).map((m: any) => ({
+            partOfSpeech: m.partOfSpeech,
+            definitions: (m.definitions || []).slice(0, 3).map((d: any) => ({
+              definition: d.definition,
+              example: d.example || ""
+            }))
+          })),
+          source: "Free Dictionary API"
+        };
+        publicApiCache.set(cacheKey, { data: payload, ts: Date.now() });
+        res.json(payload);
+      } finally {
+        clearTimeout(timer);
+      }
+    } catch (err: any) {
+      res.status(502).json({ error: "Dictionary API unavailable.", message: err?.message });
+    }
+  });
+
+  app.get("/api/live/books", async (req, res) => {
+    const q = String(req.query.q || "").trim();
+    if (!q || q.length > 100) {
+      return res.status(400).json({ error: "Please provide a search topic." });
+    }
+    const cacheKey = `books:${q.toLowerCase()}`;
+    const cached = publicApiCache.get(cacheKey);
+    if (cached && Date.now() - cached.ts < 30 * 60 * 1000) return res.json(cached.data);
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 7000);
+      try {
+        const apiRes = await fetch(
+          `https://openlibrary.org/search.json?q=${encodeURIComponent(q)}&limit=6&fields=key,title,author_name,first_publish_year,subject`,
+          { headers: { "User-Agent": "OMNI-Platform/1.0" }, signal: controller.signal }
+        );
+        if (!apiRes.ok) {
+          return res.status(502).json({ error: "Open Library returned an error." });
+        }
+        const data = await apiRes.json();
+        const payload = {
+          query: q,
+          books: (data.docs || []).map((b: any) => ({
+            title: b.title || "Untitled",
+            authors: Array.isArray(b.author_name) ? b.author_name.slice(0, 2) : [],
+            firstPublishYear: b.first_publish_year || null,
+            url: b.key ? `https://openlibrary.org${b.key}` : "https://openlibrary.org"
+          })),
+          source: "Open Library API"
+        };
+        publicApiCache.set(cacheKey, { data: payload, ts: Date.now() });
+        res.json(payload);
+      } finally {
+        clearTimeout(timer);
+      }
+    } catch (err: any) {
+      res.status(502).json({ error: "Open Library API unavailable.", message: err?.message });
+    }
+  });
+
+  app.get("/api/live/science/earthquakes", async (_req, res) => {
+    const cacheKey = "usgs:earthquakes";
+    const cached = publicApiCache.get(cacheKey);
+    if (cached && Date.now() - cached.ts < 5 * 60 * 1000) return res.json(cached.data);
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 6000);
+      try {
+        const apiRes = await fetch(
+          "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_day.geojson",
+          { headers: { "User-Agent": "OMNI-Platform/1.0" }, signal: controller.signal }
+        );
+        if (!apiRes.ok) {
+          return res.status(502).json({ error: "USGS earthquake feed unavailable." });
+        }
+        const data = await apiRes.json();
+        const payload = {
+          count: Array.isArray(data.features) ? data.features.length : 0,
+          events: (data.features || []).slice(0, 10).map((f: any) => ({
+            id: f.id,
+            magnitude: f.properties?.mag ?? null,
+            place: f.properties?.place || "Unknown location",
+            time: f.properties?.time ? new Date(f.properties.time).toISOString() : null,
+            url: f.properties?.url || ""
+          })),
+          source: "USGS Earthquake Hazards Program"
+        };
+        publicApiCache.set(cacheKey, { data: payload, ts: Date.now() });
+        res.json(payload);
+      } finally {
+        clearTimeout(timer);
+      }
+    } catch (err: any) {
+      res.status(502).json({ error: "USGS feed unavailable.", message: err?.message });
+    }
+  });
+
+  app.get("/api/live/sports", async (req, res) => {
+    const sport = String(req.query.sport || "soccer").toLowerCase().trim();
+    if (!["soccer", "nba", "f1"].includes(sport)) {
+      return res.status(400).json({ error: "Supported sports: soccer, nba, f1." });
+    }
+    const cacheKey = `sports:${sport}`;
+    const cached = publicApiCache.get(cacheKey);
+    if (cached && Date.now() - cached.ts < 2 * 60 * 1000) return res.json(cached.data);
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 5500);
+      try {
+        if (sport === "f1") {
+          const apiRes = await fetch("https://api.jolpi.ca/ergast/f1/current/last/results.json", {
+            headers: { "User-Agent": "OMNI-Platform/1.0" },
+            signal: controller.signal
+          });
+          if (!apiRes.ok) return res.status(502).json({ error: "Formula 1 feed unavailable." });
+          const data = await apiRes.json();
+          const race = data?.MRData?.RaceTable?.Races?.[0];
+          const payload = {
+            sport: "f1",
+            raceName: race?.raceName || "Latest Grand Prix",
+            circuit: race?.Circuit?.circuitName || "",
+            date: race?.date || "",
+            results: (race?.Results || []).slice(0, 10).map((r: any) => ({
+              position: r.position,
+              driver: `${r.Driver?.givenName || ""} ${r.Driver?.familyName || ""}`.trim(),
+              team: r.Constructor?.name || "",
+              time: r.Time?.time || r.status || ""
+            })),
+            source: "Jolpica / Ergast F1 API (Keyless)"
+          };
+          publicApiCache.set(cacheKey, { data: payload, ts: Date.now() });
+          return res.json(payload);
+        }
+
+        const espnPath = sport === "nba"
+          ? "basketball/nba/scoreboard"
+          : "soccer/eng.1/scoreboard";
+        const apiRes = await fetch(`https://site.api.espn.com/apis/site/v2/sports/${espnPath}`, {
+          headers: { "User-Agent": "OMNI-Platform/1.0" },
+          signal: controller.signal
+        });
+        if (!apiRes.ok) return res.status(502).json({ error: "ESPN scoreboard unavailable." });
+        const data = await apiRes.json();
+        const payload = {
+          sport,
+          league: data?.leagues?.[0]?.name || (sport === "nba" ? "NBA" : "English Premier League"),
+          events: (data?.events || []).slice(0, 12).map((ev: any) => ({
+            id: ev.id,
+            name: ev.name || "",
+            date: ev.date || "",
+            status: ev?.status?.type?.shortDetail || "",
+            teams: (ev?.competitions?.[0]?.competitors || []).map((c: any) => ({
+              name: c?.team?.displayName || "",
+              score: c?.score ?? "0",
+              homeAway: c?.homeAway || ""
+            }))
+          })),
+          source: "ESPN Public Scoreboard API (Keyless)"
+        };
+        publicApiCache.set(cacheKey, { data: payload, ts: Date.now() });
+        res.json(payload);
+      } finally {
+        clearTimeout(timer);
+      }
+    } catch (err: any) {
+      res.status(502).json({ error: "Live sports API unavailable.", message: err?.message });
     }
   });
 
@@ -1715,16 +2015,43 @@ async function startServer() {
     return combined;
   }
 
+  function isSpecificOmniLeaderQuery(q: string): boolean {
+    const lower = (q || "").toLowerCase();
+    const mentionsLeaderRole =
+      lower.includes("ceo") ||
+      lower.includes("chief executive") ||
+      lower.includes("founder") ||
+      lower.includes("co-founder") ||
+      lower.includes("who created") ||
+      lower.includes("who built") ||
+      lower.includes("who made") ||
+      lower.includes("who owns") ||
+      lower.includes("who started") ||
+      lower.includes("who designed") ||
+      lower.includes("creator of omni") ||
+      lower.includes("owner of omni");
+    const mentionsFullIdentity =
+      lower.includes("vasannagari") ||
+      lower.includes("v hemanth kumar") ||
+      (lower.includes("hemanth") && (lower.includes("omni") || lower.includes("website") || lower.includes("platform") || lower.includes("company")));
+    return mentionsLeaderRole || mentionsFullIdentity;
+  }
+
   function buildSearchPrompt(cleanQuery: string, intent: string, topSnippets: string): string {
-    const platformContext = `Platform context: OMNI is an AI-powered search, Q&A, translation, document analysis, and live world updates platform created on 08/08/2026 by Founder & CEO VASANNAGARI HEMANTH KUMAR (V HEMANTH KUMAR).`;
+    const isLeaderQuery = isSpecificOmniLeaderQuery(cleanQuery);
+    const platformContext = isLeaderQuery
+      ? `Platform context: OMNI is an AI-powered search, Q&A, translation, document analysis, and live world updates platform created on 08/08/2026 by Founder & CEO VASANNAGARI HEMANTH KUMAR (V HEMANTH KUMAR).`
+      : `Platform context: OMNI is an AI-powered search, Q&A, translation, document analysis, and live world updates platform created on 08/08/2026.`;
     if (intent === "direct_answer") {
       return `You are OMNI Search Engine.
 ${platformContext}
 The user asked a direct question: "${cleanQuery}".
 MANDATORY INSTRUCTIONS:
 - Give a clear, direct, and accurate answer to the exact question asked.
-- If the user asks about OMNI itself (e.g. "What is OMNI?" or "Who created OMNI?"), explain the OMNI platform using the platform context above accurately and concisely.
-- Keep the answer concise by default (1-3 paragraphs or bullet points if explaining a process).
+- ${isLeaderQuery
+    ? "The user explicitly asked about OMNI's leadership/creator; answer using the verified platform context above accurately and concisely."
+    : "If the user searches for a general person's name (for example, 'Hemanth Kumar' or 'Hemanth'), list the world's well-known and notable public figures sharing that name (such as athletes, actors, filmmakers, scientists, authors, or business leaders). Do NOT assume they are asking about OMNI's founder or CEO unless they explicitly ask for OMNI's founder, CEO, or creator."}
+- Keep the answer concise by default (1-3 paragraphs or bullet points if listing notable people or explaining a process).
 - Do NOT repeat the user's question.
 - Do NOT add unrelated background information, unsolicited suggestions, or filler text.
 - Do NOT add website links or a list of websites unless the user explicitly requested them.
@@ -2197,8 +2524,6 @@ MANDATORY INSTRUCTIONS:
       "who created this platform",
       "who is the ceo",
       "ceo of this website",
-      "vasannagari hemanth kumar",
-      "hemanth kumar",
       
       // Technology & AI
       "artificial intelligence latest trends",
@@ -2306,11 +2631,14 @@ MANDATORY INSTRUCTIONS:
       ? "Conversation history context:\n" + history.map((h: any) => `${h.role === 'user' ? 'User' : 'Assistant'}: ${h.content}`).join("\n") + "\n\n"
       : "";
 
-    const systemPrompt = `You are Omni AI on the Omni platform (Search. Ask. Create.). 
-    Founder: VASANNAGARI HEMANTH KUMAR
-    CEO: V HEMANTH KUMAR (VASANNAGARI HEMANTH KUMAR)
+    const isLeaderQuery = isSpecificOmniLeaderQuery(query);
+    const leaderLine = isLeaderQuery
+      ? `\n    Founder: VASANNAGARI HEMANTH KUMAR\n    CEO: V HEMANTH KUMAR (VASANNAGARI HEMANTH KUMAR)`
+      : "";
+    const systemPrompt = `You are Omni AI on the Omni platform (Search. Ask. Create.).${leaderLine}
     Platform Creation Date: 08/08/2026
     
+    ${!isLeaderQuery ? "If asked generally about a person's name (such as 'Hemanth Kumar' or 'Hemanth'), return well-known notable public figures worldwide sharing that name. Do NOT mention OMNI's founder or CEO unless specifically asked." : ""}
     STRICT OPERATING RULES:
     - Answer ONLY what the user explicitly asks. Provide a direct, concise, and accurate answer to their specific question.
     - Do NOT provide preset questions, example prompts, default explanations, or unwanted topic suggestions.
@@ -2425,23 +2753,121 @@ Do not include markdown tags, codeblocks, or other text outside the JSON object.
     }
   });
 
-  // Internal Developer API Status Screen
-  app.get("/api/status", (req, res) => {
-    const hasGemini = !!process.env.GEMINI_API_KEY;
-    const hasSearch = !!process.env.SEARCH_API_KEY || hasGemini;
-    const hasTranslation = !!process.env.TRANSLATION_API_KEY || hasGemini;
+  // Central API Inventory Definitions (never exposes secrets)
+  validateStartupEnv();
+  const apiDefinitions = createAPIDefinitions({
+    testGemini: async () => {
+      try {
+        const reply = await runFastInteraction({
+          input: "Reply with exactly: OK",
+          timeoutMs: 12000,
+          retries: 0,
+        });
+        if (reply && reply.trim().length > 0) {
+          return { ok: true, status: "Working" as APIStatus, errorCategory: "none" as APIErrorCategory, message: "Gemini API responded cleanly." };
+        }
+        return { ok: false, status: "Provider unavailable" as APIStatus, errorCategory: "http_error" as APIErrorCategory, message: "Gemini returned an empty response." };
+      } catch (err: any) {
+        const classified = classifyAIError(err);
+        const status: APIStatus =
+          classified.status === 429
+            ? "Rate limit reached"
+            : classified.status === 502 && /auth/i.test(classified.message)
+              ? "Invalid credentials"
+              : "Provider unavailable";
+        const errorCategory: APIErrorCategory =
+          classified.status === 429
+            ? "rate_limited"
+            : classified.status === 504
+              ? "timeout"
+              : /auth/i.test(classified.message)
+                ? "auth_error"
+                : "http_error";
+        return { ok: false, status, errorCategory, message: classified.message };
+      }
+    },
+    checkStorage: () => {
+      const dbOk = fs.existsSync(DB_PATH);
+      const dirOk = fs.existsSync(DATA_DIR);
+      return {
+        ok: dbOk && dirOk,
+        message: dbOk && dirOk ? "Local JSON database and storage directory are accessible." : "Local storage path missing."
+      };
+    }
+  });
+
+  // Honest Backward-Compatible Status Endpoint
+  app.get("/api/status", (_req, res) => {
+    const hasGemini = Boolean(process.env.GEMINI_API_KEY);
+    const hasSearchKey = Boolean(process.env.SEARCH_API_KEY);
+    const hasTranslationKey = Boolean(process.env.TRANSLATION_API_KEY);
+    const hasImageKey = Boolean(process.env.IMAGE_API_KEY);
+    const hasGoogleClientId = Boolean(process.env.GOOGLE_CLIENT_ID);
     const hasDatabase = fs.existsSync(DB_PATH);
     const hasStorage = fs.existsSync(DATA_DIR);
-    const hasImageGen = hasGemini;
 
     res.json({
       gemini: hasGemini ? "connected" : "not_configured",
-      search: hasSearch ? "connected" : "not_configured",
-      translation: hasTranslation ? "connected" : "not_configured",
+      search: "connected",
+      searchMode: hasSearchKey ? "dedicated" : "keyless_fallback",
+      translation: hasTranslationKey ? "connected" : hasGemini ? "connected" : "not_configured",
+      translationMode: hasTranslationKey ? "dedicated" : hasGemini ? "gemini_fallback" : "unavailable",
+      weather: "connected",
+      news: "connected",
+      sports: "connected",
+      finance: "connected",
+      googleAuth: hasGoogleClientId ? "connected" : "optional_not_configured",
       database: hasDatabase ? "connected" : "error",
       storage: hasStorage ? "connected" : "error",
-      imageGeneration: hasImageGen ? "connected" : "not_configured"
+      imageGeneration: hasImageKey ? "connected" : "not_configured"
     });
+  });
+
+  // Complete API Registry Inventory (Admin Management Dashboard)
+  app.get("/api/admin/apis", (_req, res) => {
+    const apis = getAPIRegistrySnapshot(apiDefinitions);
+    const summary = {
+      total: apis.length,
+      working: apis.filter((a) => a.status === "Working").length,
+      connected: apis.filter((a) => a.status === "Connected").length,
+      missingKey: apis.filter((a) => !a.optional && (a.status === "Missing API key" || a.status === "Not configured")).length,
+      optionalUnset: apis.filter((a) => a.optional && (a.status === "Missing API key" || a.status === "Not configured")).length,
+      errors: apis.filter((a) => a.status === "Invalid credentials" || a.status === "Rate limit reached" || a.status === "Provider unavailable").length,
+    };
+    res.json({ apis, summary, timestamp: new Date().toISOString() });
+  });
+
+  // Rate-limited live API connection tester (never accepts or returns secret values)
+  const apiTestHits = new Map<string, number[]>();
+  app.post("/api/admin/apis/test", async (req, res) => {
+    const ip = req.ip || "local";
+    const nowMs = Date.now();
+    const recent = (apiTestHits.get(ip) || []).filter((ts) => nowMs - ts < 60_000);
+    if (recent.length >= 12) {
+      return res.status(429).json({ error: "Too many connection tests. Please wait a minute and retry." });
+    }
+    recent.push(nowMs);
+    apiTestHits.set(ip, recent);
+
+    const targetId = typeof req.body?.id === "string" && req.body.id.trim() ? req.body.id.trim() : undefined;
+    if (targetId && !apiDefinitions.some((d) => d.id === targetId)) {
+      return res.status(404).json({ error: "API provider ID not found in registry." });
+    }
+
+    try {
+      const apis = await runAPIHealthTest(apiDefinitions, targetId);
+      const summary = {
+        total: apis.length,
+        working: apis.filter((a) => a.status === "Working").length,
+        connected: apis.filter((a) => a.status === "Connected").length,
+        missingKey: apis.filter((a) => !a.optional && (a.status === "Missing API key" || a.status === "Not configured")).length,
+        optionalUnset: apis.filter((a) => a.optional && (a.status === "Missing API key" || a.status === "Not configured")).length,
+        errors: apis.filter((a) => a.status === "Invalid credentials" || a.status === "Rate limit reached" || a.status === "Provider unavailable").length,
+      };
+      res.json({ apis, summary, testedId: targetId || "all", timestamp: new Date().toISOString() });
+    } catch (err: any) {
+      res.status(500).json({ error: "Failed to run API connection test.", message: err?.message });
+    }
   });
 
   // Real-Time Streaming AI Assistant endpoint (Server-Sent Events)
@@ -2498,10 +2924,13 @@ Do not include markdown tags, codeblocks, or other text outside the JSON object.
 
     try {
       const ai = getAIClient();
-      const systemInstruction = `You are Omni AI, an intelligent, helpful, and versatile AI companion on the Omni platform (Search. Ask. Create.).
-Founder: VASANNAGARI HEMANTH KUMAR
-CEO: V HEMANTH KUMAR (VASANNAGARI HEMANTH KUMAR)
+      const isLeaderQuery = isSpecificOmniLeaderQuery(message);
+      const leaderInfo = isLeaderQuery
+        ? `\nFounder: VASANNAGARI HEMANTH KUMAR\nCEO: V HEMANTH KUMAR (VASANNAGARI HEMANTH KUMAR)`
+        : "";
+      const systemInstruction = `You are Omni AI, an intelligent, helpful, and versatile AI companion on the Omni platform (Search. Ask. Create.).${leaderInfo}
 Platform Creation Date: 08/08/2026
+${!isLeaderQuery ? "When asked generally about a person's name (such as 'Hemanth Kumar' or 'Hemanth'), describe notable public figures worldwide with that name. Do NOT mention OMNI's founder or CEO unless explicitly asked." : ""}
 
 STRICT GUIDELINES:
 - Respond strictly and directly to the user's actual request. Do not introduce unsolicited theories, website recommendations, or topics unless specifically asked.
@@ -2600,10 +3029,13 @@ STRICT GUIDELINES:
       timestamp: new Date().toISOString()
     });
 
-    const systemInstruction = `You are Omni AI on the Omni platform (Search. Ask. Create.).
-Founder: VASANNAGARI HEMANTH KUMAR
-CEO: V HEMANTH KUMAR (VASANNAGARI HEMANTH KUMAR)
+    const isLeaderQuery = isSpecificOmniLeaderQuery(message);
+    const leaderInfo = isLeaderQuery
+      ? `\nFounder: VASANNAGARI HEMANTH KUMAR\nCEO: V HEMANTH KUMAR (VASANNAGARI HEMANTH KUMAR)`
+      : "";
+    const systemInstruction = `You are Omni AI on the Omni platform (Search. Ask. Create.).${leaderInfo}
 Platform Creation Date: 08/08/2026
+${!isLeaderQuery ? "When asked generally about a person's name (such as 'Hemanth Kumar' or 'Hemanth'), describe notable public figures worldwide with that name. Do NOT mention OMNI's founder or CEO unless explicitly asked." : ""}
 
 STRICT OPERATING RULES:
 1. Answer ONLY what the user explicitly asks. Provide a direct, concise, and accurate answer to their specific question.

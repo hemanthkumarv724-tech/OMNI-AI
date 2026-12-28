@@ -46,7 +46,7 @@ export default function FuturisticBackground() {
 
   return (
     <div 
-      className="fixed inset-0 pointer-events-none overflow-hidden z-0 select-none bg-[#020617]"
+      className="fixed inset-0 pointer-events-none overflow-hidden z-0 select-none bg-light-surface dark:bg-dark-surface"
       aria-hidden="true"
     >
       {/* 1. Deep Space Midnight Navy Base */}

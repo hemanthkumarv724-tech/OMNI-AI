@@ -146,9 +146,75 @@ export async function getLiveWeather(cityQuery?: string, lat?: number, lon?: num
 
   const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${targetLat}&longitude=${targetLon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m,is_day&hourly=temperature_2m,precipitation_probability,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=7`;
 
-  const res = await fetch(weatherUrl);
-  if (!res.ok) {
-    throw new Error(`Open-Meteo API returned HTTP ${res.status}`);
+  let res: Response | null = null;
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 5000);
+    try {
+      res = await fetch(weatherUrl, { signal: controller.signal });
+    } finally {
+      clearTimeout(timer);
+    }
+  } catch (primaryErr) {
+    console.warn("Open-Meteo unavailable, attempting wttr.in fallback:", primaryErr);
+  }
+
+  if (!res || !res.ok) {
+    // Real secondary provider fallback: wttr.in (Auth: No)
+    const fallbackQuery = cityQuery || `${targetLat},${targetLon}`;
+    const fbController = new AbortController();
+    const fbTimer = setTimeout(() => fbController.abort(), 5500);
+    try {
+      const fbRes = await fetch(`https://wttr.in/${encodeURIComponent(fallbackQuery)}?format=j1`, {
+        headers: { "User-Agent": "OMNI-Search/1.0" },
+        signal: fbController.signal
+      });
+      if (!fbRes.ok) {
+        throw new Error(`Weather fallback returned HTTP ${fbRes.status}`);
+      }
+      const fbData = await fbRes.json();
+      const cur = fbData?.current_condition?.[0];
+      const area = fbData?.nearest_area?.[0];
+      if (!cur) throw new Error("Weather fallback returned empty conditions");
+      const tempC = Number(cur.temp_C ?? 0);
+      const tempF = Math.round((tempC * 9 / 5 + 32) * 10) / 10;
+      const feelsC = Number(cur.FeelsLikeC ?? tempC);
+      const fbCity = area?.areaName?.[0]?.value || cityName;
+      const fbCountry = area?.country?.[0]?.value || countryName;
+      const fbDaily = (fbData?.weather || []).slice(0, 7).map((day: any, idx: number) => ({
+        date: day.date || "",
+        dayLabel: idx === 0 ? "Today" : new Date(day.date).toLocaleDateString("en-US", { weekday: "short" }),
+        maxTempC: Number(day.maxtempC ?? tempC),
+        minTempC: Number(day.mintempC ?? tempC),
+        maxTempF: Math.round((Number(day.maxtempC ?? tempC) * 9 / 5 + 32) * 10) / 10,
+        minTempF: Math.round((Number(day.mintempC ?? tempC) * 9 / 5 + 32) * 10) / 10,
+        rainProbabilityMax: Number(day?.hourly?.[0]?.chanceofrain ?? 0),
+        weatherCode: 2,
+        condition: day?.hourly?.[4]?.weatherDesc?.[0]?.value || cur?.weatherDesc?.[0]?.value || "Partly Cloudy"
+      }));
+      return {
+        city: fbCity,
+        country: fbCountry,
+        latitude: Number(area?.latitude ?? targetLat),
+        longitude: Number(area?.longitude ?? targetLon),
+        timezone: "UTC",
+        currentTempC: tempC,
+        currentTempF: tempF,
+        apparentTempC: feelsC,
+        humidity: Number(cur.humidity ?? 0),
+        windSpeedKmh: Number(cur.windspeedKmph ?? 0),
+        rainMm: Number(cur.precipMM ?? 0),
+        weatherCode: 2,
+        condition: cur?.weatherDesc?.[0]?.value || "Partly Cloudy",
+        isDay: true,
+        hourly: [],
+        daily: fbDaily,
+        lastUpdated: new Date().toISOString(),
+        source: "wttr.in (Fallback Weather Service)"
+      };
+    } finally {
+      clearTimeout(fbTimer);
+    }
   }
 
   const data = await res.json();
@@ -238,40 +304,53 @@ export async function getLiveWeather(cityQuery?: string, lat?: number, lon?: num
  * Fetch live currency exchange rates
  */
 export async function getLiveFinance(): Promise<LiveFinanceReport> {
+  // Primary: ExchangeRate-API (open, keyless)
   try {
-    const res = await fetch("https://open.er-api.com/v6/latest/USD");
-    if (res.ok) {
-      const data = await res.json();
-      return {
-        base: data.base_code || "USD",
-        rates: data.rates || {},
-        lastUpdatedUtc: data.time_last_update_utc || new Date().toUTCString(),
-        source: "ExchangeRate-API Global Financial Stream"
-      };
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 5000);
+    try {
+      const res = await fetch("https://open.er-api.com/v6/latest/USD", { signal: controller.signal });
+      if (res.ok) {
+        const data = await res.json();
+        if (data?.rates && Object.keys(data.rates).length > 0) {
+          return {
+            base: data.base_code || "USD",
+            rates: data.rates,
+            lastUpdatedUtc: data.time_last_update_utc || new Date().toUTCString(),
+            source: "ExchangeRate-API (Live)"
+          };
+        }
+      }
+    } finally {
+      clearTimeout(timer);
     }
   } catch (e) {
-    console.warn("Live finance rate fetch notice:", e);
+    console.warn("ExchangeRate-API unavailable, attempting Frankfurter ECB fallback:", e);
   }
 
-  // Reliable fallback baseline rates
-  return {
-    base: "USD",
-    rates: {
-      USD: 1,
-      INR: 84.15,
-      EUR: 0.92,
-      GBP: 0.78,
-      JPY: 152.4,
-      CAD: 1.38,
-      AUD: 1.51,
-      AED: 3.67,
-      SGD: 1.32,
-      CNY: 7.12,
-      CHF: 0.86
-    },
-    lastUpdatedUtc: new Date().toUTCString(),
-    source: "OMNI Verified Reserve Financial Matrix"
-  };
+  // Secondary real fallback: Frankfurter (European Central Bank, keyless)
+  const fbController = new AbortController();
+  const fbTimer = setTimeout(() => fbController.abort(), 5000);
+  try {
+    const fbRes = await fetch("https://api.frankfurter.app/latest?from=USD", { signal: fbController.signal });
+    if (fbRes.ok) {
+      const fbData = await fbRes.json();
+      if (fbData?.rates && Object.keys(fbData.rates).length > 0) {
+        return {
+          base: fbData.base || "USD",
+          rates: { USD: 1, ...fbData.rates },
+          lastUpdatedUtc: fbData.date || new Date().toUTCString(),
+          source: "Frankfurter ECB Reference Rates (Fallback)"
+        };
+      }
+    }
+  } catch (e) {
+    console.warn("Frankfurter fallback unavailable:", e);
+  } finally {
+    clearTimeout(fbTimer);
+  }
+
+  throw new Error("Live currency exchange-rate providers are temporarily unavailable.");
 }
 
 function cleanHtml(str: string): string {

@@ -1,50 +1,48 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, Suspense, lazy } from "react";
 import { X } from "lucide-react";
 
 import { 
-  WebResult, ImageResult, VideoResult, ChatMessage, 
+  WebResult, ImageResult, VideoResult, 
   BookmarkItem, UserProfile, SearchSettings, AppView 
 } from "./types";
 
-// Import subcomponents
+// Core eager shell components for instant initial render
 import Navbar from "./components/Navbar";
 import SearchHome from "./components/SearchHome";
 import SearchResults from "./components/SearchResults";
-import AIChatConsole from "./components/AIChatConsole";
-import AIChatWorkspace from "./components/AIChatWorkspace";
-import LensCamera from "./components/LensCamera";
-import UserDashboard from "./components/UserDashboard";
 import AuthModal from "./components/AuthModal";
-import LandingView from "./components/LandingView";
-import TranslatorView from "./components/TranslatorView";
-import StudentPDFReader from "./components/StudentPDFReader";
-import StudentAssistantView from "./components/StudentAssistantView";
-import ImageUnderstandingView from "./components/ImageUnderstandingView";
-import ImageGeneratorView from "./components/ImageGeneratorView";
-import AIToolsView from "./components/AIToolsView";
-import FoldersView from "./components/FoldersView";
-import AboutView from "./components/AboutView";
-import AdminDashboardView from "./components/AdminDashboardView";
-import VoiceAssistantModal from "./components/VoiceAssistantModal";
-import SettingsView from "./components/SettingsView";
-import CinematicStudio from "./components/CinematicStudio";
-import DownloadsView from "./components/DownloadsView";
-import ImageEditorView from "./components/ImageEditorView";
-import SavedView from "./components/SavedView";
-import { Sidebar } from "./components/Sidebar";
-import { WorkspaceView } from "./components/WorkspaceView";
 import LoginView from "./components/LoginView";
 import SignupView from "./components/SignupView";
 import ForgotPasswordView from "./components/ForgotPasswordView";
 import OmniSpiralLogo from "./components/OmniSpiralLogo";
 import OmniSpiralLoader from "./components/OmniSpiralLoader";
-import WorldUpdatesView from "./components/WorldUpdatesView";
+
+// Lazy-loaded heavy views (loaded on demand to keep startup fast)
+const AIChatWorkspace = lazy(() => import("./components/AIChatWorkspace"));
+const LensCamera = lazy(() => import("./components/LensCamera"));
+const UserDashboard = lazy(() => import("./components/UserDashboard"));
+const LandingView = lazy(() => import("./components/LandingView"));
+const TranslatorView = lazy(() => import("./components/TranslatorView"));
+const StudentPDFReader = lazy(() => import("./components/StudentPDFReader"));
+const StudentAssistantView = lazy(() => import("./components/StudentAssistantView"));
+const ImageUnderstandingView = lazy(() => import("./components/ImageUnderstandingView"));
+const ImageGeneratorView = lazy(() => import("./components/ImageGeneratorView"));
+const AIToolsView = lazy(() => import("./components/AIToolsView"));
+const FoldersView = lazy(() => import("./components/FoldersView"));
+const AboutView = lazy(() => import("./components/AboutView"));
+const AdminDashboardView = lazy(() => import("./components/AdminDashboardView"));
+const VoiceAssistantModal = lazy(() => import("./components/VoiceAssistantModal"));
+const SettingsView = lazy(() => import("./components/SettingsView"));
+const CinematicStudio = lazy(() => import("./components/CinematicStudio"));
+const DownloadsView = lazy(() => import("./components/DownloadsView"));
+const ImageEditorView = lazy(() => import("./components/ImageEditorView"));
+const SavedView = lazy(() => import("./components/SavedView"));
+const WorkspaceView = lazy(() => import("./components/WorkspaceView"));
+const WorldUpdatesView = lazy(() => import("./components/WorldUpdatesView"));
 
 export default function App() {
   const [activeView, setActiveView] = useState<AppView>('login');
   const [authChecking, setAuthChecking] = useState(true);
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
   const [searchMode, setSearchMode] = useState<'web' | 'ai'>('web');
   const [results, setResults] = useState<{
@@ -65,10 +63,6 @@ export default function App() {
   const [searchError, setSearchError] = useState<string | null>(null);
   const searchAbortRef = useRef<AbortController | null>(null);
   const activeQueryRef = useRef<string>("");
-
-  // Chat thread states (for follow-ups)
-  const [chatHistory, setChatHistory] = useState<ChatMessage[]>([]);
-  const [chatLoading, setChatLoading] = useState(false);
 
   // Auth, Popovers, & Settings states
   const [user, setUser] = useState<UserProfile | null>(null);
@@ -300,17 +294,41 @@ export default function App() {
     }
   }, [activeView, authChecking]);
 
-  // Update body theme tags
+  // Update body theme, canvas color, live accent color, and font scale (Black & White default)
   useEffect(() => {
     const root = window.document.documentElement;
     if (theme === 'dark') {
       root.classList.add('dark');
-      root.style.backgroundColor = '#0A0A0C';
+      root.style.backgroundColor = '#0A0A0A';
     } else {
       root.classList.remove('dark');
-      root.style.backgroundColor = '#FAFAFA';
+      root.style.backgroundColor = '#FFFFFF';
     }
-  }, [theme]);
+
+    const accentPalette: Record<string, { light: string; lightHover: string; lightFg: string; dark: string; darkHover: string; darkFg: string; rgb: string; darkRgb: string }> = {
+      '#0A0A0A': { light: '#0A0A0A', lightHover: '#262626', lightFg: '#FFFFFF', dark: '#FAFAFA', darkHover: '#E5E5E5', darkFg: '#0A0A0A', rgb: '10, 10, 10', darkRgb: '250, 250, 250' },
+      '#6B7280': { light: '#6B7280', lightHover: '#525866', lightFg: '#FFFFFF', dark: '#9CA3AF', darkHover: '#B2B8C2', darkFg: '#0A0A0A', rgb: '107, 114, 128', darkRgb: '156, 163, 175' },
+      '#C96442': { light: '#C96442', lightHover: '#B35536', lightFg: '#FFFFFF', dark: '#D97757', darkHover: '#E0876A', darkFg: '#FFFFFF', rgb: '201, 100, 66', darkRgb: '217, 119, 87' },
+      '#5B6B7F': { light: '#4F5F73', lightHover: '#414F60', lightFg: '#FFFFFF', dark: '#8A9DB5', darkHover: '#9FB0C4', darkFg: '#0A0A0A', rgb: '79, 95, 115', darkRgb: '138, 157, 181' },
+      '#3F6E57': { light: '#35614B', lightHover: '#2B503E', lightFg: '#FFFFFF', dark: '#6DA88B', darkHover: '#82B69C', darkFg: '#0A0A0A', rgb: '53, 97, 75', darkRgb: '109, 168, 139' },
+      '#7B5EA7': { light: '#6A4E94', lightHover: '#58407D', lightFg: '#FFFFFF', dark: '#A68CD0', darkHover: '#B6A0DA', darkFg: '#0A0A0A', rgb: '106, 78, 148', darkRgb: '166, 140, 208' },
+      '#3B6E8C': { light: '#2E5E7A', lightHover: '#244C64', lightFg: '#FFFFFF', dark: '#6DA2C2', darkHover: '#82B2CE', darkFg: '#0A0A0A', rgb: '46, 94, 122', darkRgb: '109, 162, 194' },
+    };
+    const chosen = accentPalette[settings.accentColor || '#0A0A0A'] || accentPalette['#0A0A0A'];
+    if (theme === 'dark') {
+      root.style.setProperty('--omni-accent', chosen.dark);
+      root.style.setProperty('--omni-accent-hover', chosen.darkHover);
+      root.style.setProperty('--omni-accent-fg', chosen.darkFg);
+      root.style.setProperty('--omni-accent-soft', `rgba(${chosen.darkRgb}, 0.14)`);
+    } else {
+      root.style.setProperty('--omni-accent', chosen.light);
+      root.style.setProperty('--omni-accent-hover', chosen.lightHover);
+      root.style.setProperty('--omni-accent-fg', chosen.lightFg);
+      root.style.setProperty('--omni-accent-soft', `rgba(${chosen.rgb}, 0.08)`);
+    }
+
+    root.setAttribute('data-font-size', settings.fontSize || 'base');
+  }, [theme, settings.accentColor, settings.fontSize]);
 
   const showNotice = (msg: string) => {
     setNotice(msg);
@@ -419,7 +437,6 @@ export default function App() {
     setSearchError(null);
     setSearchStatus('loading');
     setAiLoading(true);
-    setChatHistory([]);
     setActiveView('results');
 
     // Quick offline detection
@@ -624,65 +641,6 @@ export default function App() {
     }
   };
 
-  // Handle conversational chat followups in Search Results sidebar
-  const handleSendChatMessage = async (text: string) => {
-    if (!text.trim()) return;
-    
-    const userMsg: ChatMessage = {
-      id: "chat-msg-user-" + Math.random().toString(36).substring(2),
-      role: "user",
-      content: text,
-      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-    };
-
-    const updatedHistory = [...chatHistory, userMsg];
-    setChatHistory(updatedHistory);
-    setChatLoading(true);
-
-    try {
-      const aiRes = await fetch("/api/ai-answer", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ 
-          query: text,
-          history: updatedHistory
-        })
-      });
-      const rawText = await aiRes.text();
-      let aiData: any = {};
-      if (rawText) {
-        try {
-          aiData = JSON.parse(rawText);
-        } catch {
-          aiData = {};
-        }
-      }
-      if (!aiRes.ok) {
-        throw new Error(aiData.error || aiData.message || "Unable to fetch follow-up answer.");
-      }
-
-      const modelMsg: ChatMessage = {
-        id: "chat-msg-model-" + Math.random().toString(36).substring(2),
-        role: "model",
-        content: aiData.answer || "No response was returned. Please retry.",
-        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-      };
-
-      setChatHistory(prev => [...prev, modelMsg]);
-    } catch (e: any) {
-      console.error(e);
-      const errMsg: ChatMessage = {
-        id: "chat-msg-error-" + Math.random().toString(36).substring(2),
-        role: "model",
-        content: e?.message || "Unable to complete the follow-up request. Please retry.",
-        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-      };
-      setChatHistory(prev => [...prev, errMsg]);
-    } finally {
-      setChatLoading(false);
-    }
-  };
-
   // Bookmark saved results
   const handleBookmark = async (item: { title: string; url: string; type: string; snippet?: string }) => {
     const token = localStorage.getItem("search_token");
@@ -716,6 +674,9 @@ export default function App() {
 
   const handleUpdateSettings = async (newSettings: SearchSettings) => {
     setSettings(newSettings);
+    if (newSettings.theme === 'light' || newSettings.theme === 'dark') {
+      setTheme(newSettings.theme);
+    }
     const token = localStorage.getItem("search_token");
     fetch("/api/settings", {
       method: "POST",
@@ -822,21 +783,12 @@ export default function App() {
         theme={theme}
         setTheme={setTheme}
         onOpenVoice={() => setVoiceModalOpen(true)}
-        onToggleSidebar={() => setSidebarOpen(prev => !prev)}
-      />
-
-      {/* Clean Unified Sidebar */}
-      <Sidebar
-        activeView={activeView}
-        onNavigate={handleNavigate}
-        isOpen={sidebarOpen}
-        onClose={() => setSidebarOpen(false)}
-        isCollapsed={sidebarCollapsed}
-        onToggleCollapse={() => setSidebarCollapsed(prev => !prev)}
       />
 
       {/* Main View Router */}
-      <main className={`flex-1 relative z-10 transition-all duration-300 ${activeView === 'home' ? 'pl-0' : (sidebarCollapsed ? 'md:pl-16' : 'md:pl-56')}`}>
+      <main className="flex-1 w-full relative z-10">
+        <Suspense fallback={<div className="min-h-[50vh] flex items-center justify-center"><OmniSpiralLoader theme={theme} /></div>}>
+        <div key={activeView} className="omni-page-enter">
         
         {/* VIEW 1: HOME SEARCH LANDING SCREEN */}
         {activeView === 'home' && (
@@ -858,40 +810,23 @@ export default function App() {
           />
         )}
 
-        {/* VIEW 3: SEARCH RESULTS & SIDEWAYS CO-PILOT CHAT PANEL */}
+        {/* VIEW 3: DIRECT SEARCH RESULTS */}
         {activeView === 'results' && (
-          <div className="flex flex-col xl:flex-row h-[calc(100vh-4rem)] overflow-hidden">
-            {/* Left Search results list viewport */}
-            <div className="flex-1 overflow-y-auto" id="left-results-viewport">
-              <SearchResults
-                query={searchQuery}
-                results={results}
-                aiAnswer={aiAnswer}
-                aiLoading={aiLoading}
-                searchError={searchError}
-                onRetry={() => handleSearch(searchQuery, searchMode, undefined, true)}
-                onBookmark={handleBookmark}
-                savedBookmarks={savedBookmarks}
-                settings={settings}
-                theme={theme}
-                onFollowUpSearch={(q) => handleSearch(q, searchMode)}
-                onTriggerLens={() => setLensModalOpen(true)}
-              />
-            </div>
-
-            {/* Right Chat assistant co-pilot panel (if AI Mode is enabled) */}
-            {searchMode === 'ai' && (
-              <div className="w-full xl:w-96 border-t xl:border-t-0 xl:border-l shrink-0 h-96 xl:h-full p-4 flex flex-col bg-light-surface-container-low dark:bg-dark-surface-container-low border-light-outline-variant dark:border-dark-outline-variant" id="right-chat-viewport">
-                <AIChatConsole
-                  query={searchQuery}
-                  chatHistory={chatHistory}
-                  onSendMessage={handleSendChatMessage}
-                  loading={chatLoading}
-                  onClearHistory={() => setChatHistory([])}
-                  theme={theme}
-                />
-              </div>
-            )}
+          <div className="min-h-[calc(100vh-3.5rem)] w-full">
+            <SearchResults
+              query={searchQuery}
+              results={results}
+              aiAnswer={aiAnswer}
+              aiLoading={aiLoading}
+              searchError={searchError}
+              onRetry={() => handleSearch(searchQuery, searchMode, undefined, true)}
+              onBookmark={handleBookmark}
+              savedBookmarks={savedBookmarks}
+              settings={settings}
+              theme={theme}
+              onFollowUpSearch={(q) => handleSearch(q, searchMode)}
+              onTriggerLens={() => setLensModalOpen(true)}
+            />
           </div>
         )}
 
@@ -1036,6 +971,8 @@ export default function App() {
           />
         )}
 
+        </div>
+        </Suspense>
       </main>
 
       {/* FLOATING DIALOGS & OVERLAYS */}
@@ -1046,19 +983,27 @@ export default function App() {
         theme={theme}
       />
 
-      <LensCamera
-        isOpen={lensModalOpen}
-        onClose={() => setLensModalOpen(false)}
-        onSearchQuery={handleSearch}
-        theme={theme}
-      />
+      {lensModalOpen && (
+        <Suspense fallback={null}>
+          <LensCamera
+            isOpen={lensModalOpen}
+            onClose={() => setLensModalOpen(false)}
+            onSearchQuery={handleSearch}
+            theme={theme}
+          />
+        </Suspense>
+      )}
 
-      <VoiceAssistantModal
-        isOpen={voiceModalOpen}
-        onClose={() => setVoiceModalOpen(false)}
-        onSearch={handleSearch}
-        theme={theme}
-      />
+      {voiceModalOpen && (
+        <Suspense fallback={null}>
+          <VoiceAssistantModal
+            isOpen={voiceModalOpen}
+            onClose={() => setVoiceModalOpen(false)}
+            onSearch={handleSearch}
+            theme={theme}
+          />
+        </Suspense>
+      )}
 
       {notice && (
         <div

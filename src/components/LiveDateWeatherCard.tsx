@@ -156,7 +156,6 @@ export default function LiveDateWeatherCard({ query }: LiveDateWeatherCardProps)
   // Tick live every second (updates seconds, minutes, hours, and daily date rollover automatically)
   useEffect(() => {
     const tick = () => setNow(new Date(Date.now() + clockOffsetMs));
-    tick();
     const interval = setInterval(tick, 1000);
     return () => clearInterval(interval);
   }, [clockOffsetMs]);
@@ -266,20 +265,20 @@ export default function LiveDateWeatherCard({ query }: LiveDateWeatherCardProps)
       className="mb-5 grid grid-cols-1 md:grid-cols-2 gap-4"
     >
       {/* Live Second-by-Second Date & Clock Panel */}
-      <div className="p-5 rounded-lg border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface flex flex-col justify-between gap-4">
+      <div className="p-5 rounded-xl border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface flex flex-col justify-between gap-4">
         <div className="flex items-center justify-between gap-2 text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">
           <span className="inline-flex items-center gap-1.5 font-medium text-light-on-surface dark:text-dark-on-surface">
-            <Calendar className="w-3.5 h-3.5" aria-hidden="true" />
+            <Calendar className="w-3.5 h-3.5 omni-accent-text" aria-hidden="true" />
             <span>{headingLabel}</span>
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="w-1.5 h-1.5 rounded-full bg-light-primary dark:bg-dark-primary animate-pulse" />
+            <span className="w-1.5 h-1.5 rounded-full omni-accent-bg animate-pulse" />
             <span>Live</span>
           </span>
         </div>
 
         <div className="space-y-1.5">
-          <div className="text-xl sm:text-2xl font-display font-semibold tracking-tight text-light-on-surface dark:text-dark-on-surface">
+          <div className="text-xl sm:text-2xl font-display font-medium tracking-tight text-light-on-surface dark:text-dark-on-surface">
             {dateLong}
           </div>
           <div className="text-xs font-mono text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
@@ -324,10 +323,10 @@ export default function LiveDateWeatherCard({ query }: LiveDateWeatherCardProps)
       </div>
 
       {/* Live Weather Panel */}
-      <div className="p-5 rounded-lg border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface flex flex-col justify-between gap-4">
+      <div className="p-5 rounded-xl border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface flex flex-col justify-between gap-4">
         <div className="flex items-center justify-between gap-2 text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">
           <span className="inline-flex items-center gap-1.5 font-medium text-light-on-surface dark:text-dark-on-surface truncate">
-            <MapPin className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            <MapPin className="w-3.5 h-3.5 shrink-0 omni-accent-text" aria-hidden="true" />
             <span className="truncate">
               {weather ? `${weather.city}, ${weather.country}` : ctx.weatherCity}
             </span>

@@ -139,18 +139,18 @@ export default function UserDashboard({ user, theme, settings, onUpdateSettings,
       
       {/* Title & User Bio Panel */}
       <div className={`p-6 rounded-2xl border mb-8 flex flex-col md:flex-row items-center justify-between gap-6 text-left ${
-        isDark ? "bg-slate-900/40 border-slate-800" : "bg-white border-slate-200"
+        isDark ? "bg-white dark:bg-dark-surface-container border-light-outline-variant dark:border-dark-outline-variant" : "bg-white border-light-outline-variant dark:border-dark-outline-variant"
       }`}>
         <div className="flex items-center gap-4">
           <img 
             src={user?.avatarUrl || "https://api.dicebear.com/7.x/adventurer/svg?seed=user"} 
             alt="User avatar large" 
-            className="w-16 h-16 rounded-2xl border-2 border-blue-500/20 bg-slate-800 shadow-md"
+            className="w-16 h-16 rounded-2xl border-2 border-[var(--omni-accent)]/35 bg-light-surface-container dark:bg-dark-surface-container-high shadow-md"
           />
           <div>
-            <h2 className="text-xl font-bold font-display">{user?.name || "OmniSearch Guest"}</h2>
-            <p className="text-xs text-slate-400 mt-0.5">{user?.email}</p>
-            <div className="flex items-center gap-1.5 mt-2 text-[10px] text-slate-500 font-mono">
+            <h2 className="text-xl font-medium font-display">{user?.name || "OmniSearch Guest"}</h2>
+            <p className="text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant mt-0.5">{user?.email}</p>
+            <div className="flex items-center gap-1.5 mt-2 text-[10px] text-light-on-surface-variant dark:text-dark-on-surface-variant font-mono">
               <Calendar className="w-3.5 h-3.5" />
               Member since {user?.joinedDate ? new Date(user.joinedDate).toLocaleDateString() : "July 2026"}
             </div>
@@ -159,16 +159,16 @@ export default function UserDashboard({ user, theme, settings, onUpdateSettings,
 
         {/* Search Statistics */}
         <div className="flex gap-4 sm:gap-6 min-w-max">
-          <div className="text-center px-4 py-2 bg-blue-500/5 rounded-xl border border-blue-500/10">
-            <span className="text-[10px] text-slate-500 font-mono uppercase">Searches</span>
-            <p className="text-xl font-bold text-blue-500 mt-0.5">{history.length || user?.searchCount || 0}</p>
+          <div className="text-center px-4 py-2 bg-[var(--omni-accent-soft)] rounded-xl border border-[var(--omni-accent)]/35">
+            <span className="text-[10px] text-light-on-surface-variant dark:text-dark-on-surface-variant font-mono uppercase">Searches</span>
+            <p className="text-xl font-bold omni-accent-text mt-0.5">{history.length || user?.searchCount || 0}</p>
           </div>
-          <div className="text-center px-4 py-2 bg-purple-500/5 rounded-xl border border-purple-500/10">
-            <span className="text-[10px] text-slate-500 font-mono uppercase">Voice Runs</span>
-            <p className="text-xl font-bold text-purple-500 mt-0.5">{voiceCount}</p>
+          <div className="text-center px-4 py-2 bg-[var(--omni-accent-soft)] rounded-xl border border-[var(--omni-accent)]/35">
+            <span className="text-[10px] text-light-on-surface-variant dark:text-dark-on-surface-variant font-mono uppercase">Voice Runs</span>
+            <p className="text-xl font-bold omni-accent-text mt-0.5">{voiceCount}</p>
           </div>
           <div className="text-center px-4 py-2 bg-emerald-500/5 rounded-xl border border-emerald-500/10">
-            <span className="text-[10px] text-slate-500 font-mono uppercase">Image Scans</span>
+            <span className="text-[10px] text-light-on-surface-variant dark:text-dark-on-surface-variant font-mono uppercase">Image Scans</span>
             <p className="text-xl font-bold text-emerald-500 mt-0.5">{imgCount}</p>
           </div>
         </div>
@@ -191,8 +191,8 @@ export default function UserDashboard({ user, theme, settings, onUpdateSettings,
                 onClick={() => setActiveTab(tab.id as any)}
                 className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-semibold tracking-wide transition-all cursor-pointer ${
                   active 
-                    ? "bg-blue-600 text-white shadow-lg shadow-blue-500/15" 
-                    : (isDark ? "text-slate-400 hover:text-slate-200 hover:bg-slate-900" : "text-slate-600 hover:text-slate-900 hover:bg-slate-50")
+                    ? "omni-accent-bg" 
+                    : (isDark ? "text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-white dark:hover:bg-dark-surface-container" : "text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low")
                 }`}
                 id={`btn-dash-tab-${tab.id}`}
               >
@@ -202,13 +202,13 @@ export default function UserDashboard({ user, theme, settings, onUpdateSettings,
             );
           })}
 
-          <div className="pt-6 border-t border-slate-800/40 mt-6">
+          <div className="pt-6 border-t border-light-outline-variant dark:border-dark-outline-variant mt-6">
             <button
               onClick={onBackHome}
               className={`w-full py-2.5 px-4 rounded-xl text-xs font-semibold text-center transition-all border cursor-pointer ${
                 isDark 
-                  ? "bg-slate-900 border-slate-800 text-slate-200 hover:bg-slate-800" 
-                  : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
+                  ? "bg-white dark:bg-dark-surface-container border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high" 
+                  : "bg-white border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low"
               }`}
               id="btn-dash-back-home"
             >
@@ -223,12 +223,12 @@ export default function UserDashboard({ user, theme, settings, onUpdateSettings,
           {/* View: Search History timeline */}
           {activeTab === 'history' && (
             <div className={`p-6 rounded-2xl border text-left ${
-              isDark ? "bg-slate-900/20 border-slate-800" : "bg-white border-slate-200"
+              isDark ? "bg-white dark:bg-dark-surface-container border-light-outline-variant dark:border-dark-outline-variant" : "bg-white border-light-outline-variant dark:border-dark-outline-variant"
             }`} id="dash-history-panel">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 border-b border-slate-800/35 pb-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 border-b border-light-outline-variant dark:border-dark-outline-variant pb-4">
                 <div>
-                  <h3 className="font-display font-bold text-sm">Search Activity Timelines</h3>
-                  <p className="text-[11px] text-slate-500 mt-0.5">Manage and audit your active search entries.</p>
+                  <h3 className="font-display font-medium text-sm">Search Activity Timelines</h3>
+                  <p className="text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant mt-0.5">Manage and audit your active search entries.</p>
                 </div>
 
                 {history.length > 0 && (
@@ -236,7 +236,7 @@ export default function UserDashboard({ user, theme, settings, onUpdateSettings,
                     <button
                       onClick={handleDownloadHistory}
                       className={`py-1.5 px-3 rounded-lg border text-[11px] font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
-                        isDark ? "hover:bg-slate-800 border-slate-800 text-slate-300" : "hover:bg-slate-100 border-slate-200 text-slate-700"
+                        isDark ? "hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant" : "hover:bg-light-surface-container dark:hover:bg-dark-surface-container border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface"
                       }`}
                       id="btn-download-history"
                     >
@@ -261,7 +261,7 @@ export default function UserDashboard({ user, theme, settings, onUpdateSettings,
 
               {/* Filters row */}
               <div className="flex items-center gap-1.5 mb-6 overflow-x-auto pb-1">
-                <span className="text-[10px] uppercase font-mono tracking-wider text-slate-500 mr-2 shrink-0">Filter by</span>
+                <span className="text-[10px] uppercase font-mono tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant mr-2 shrink-0">Filter by</span>
                 {[
                   { id: 'all', label: 'All Searches', icon: History },
                   { id: 'text', label: 'Text Input', icon: Search },
@@ -276,8 +276,8 @@ export default function UserDashboard({ user, theme, settings, onUpdateSettings,
                       onClick={() => setFilterType(type.id as any)}
                       className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer shrink-0 ${
                         active
-                          ? (isDark ? "bg-slate-800 text-blue-400 border border-slate-700/60" : "bg-slate-100 text-slate-800")
-                          : "text-slate-500 hover:text-slate-400"
+                          ? (isDark ? "bg-light-surface-container dark:bg-dark-surface-container-high omni-accent-text border border-light-outline-variant dark:border-dark-outline-variant" : "bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface")
+                          : "text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface-variant dark:hover:text-dark-on-surface-variant"
                       }`}
                     >
                       <Icon className="w-3.5 h-3.5" />
@@ -290,47 +290,47 @@ export default function UserDashboard({ user, theme, settings, onUpdateSettings,
               {/* Timeline feed */}
               {loading ? (
                 <div className="py-12 text-center">
-                  <div className="w-6 h-6 border-2 border-blue-500 border-t-transparent rounded-full animate-spin mx-auto mb-2" />
-                  <p className="text-xs text-slate-500">Loading history timeline...</p>
+                  <div className="w-6 h-6 border-2 border-[var(--omni-accent)]/35 border-t-transparent rounded-full animate-spin mx-auto mb-2" />
+                  <p className="text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">Loading history timeline...</p>
                 </div>
               ) : filteredHistory.length === 0 ? (
                 <div className="py-16 text-center">
-                  <History className="w-12 h-12 text-slate-500 opacity-25 mx-auto mb-2" />
-                  <p className="text-xs text-slate-400">No matching search logs found.</p>
-                  <p className="text-[10px] text-slate-500 mt-1">Queries you perform while logged in will display here.</p>
+                  <History className="w-12 h-12 text-light-on-surface-variant dark:text-dark-on-surface-variant opacity-25 mx-auto mb-2" />
+                  <p className="text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">No matching search logs found.</p>
+                  <p className="text-[10px] text-light-on-surface-variant dark:text-dark-on-surface-variant mt-1">Queries you perform while logged in will display here.</p>
                 </div>
               ) : (
-                <div className="relative border-l border-slate-800 pl-4 ml-2.5 space-y-6">
+                <div className="relative border-l border-light-outline-variant dark:border-dark-outline-variant pl-4 ml-2.5 space-y-6">
                   {filteredHistory.map((item) => {
                     return (
                       <div key={item.id} className="relative group/timeline animate-fade-in text-left">
                         {/* Bullet circle icon indicator */}
                         <div className={`absolute -left-[24.5px] top-1.5 w-4 h-4 rounded-full border-2 flex items-center justify-center ${
                           item.type === 'voice' 
-                            ? "bg-purple-950 border-purple-500 text-purple-400" 
-                            : (item.type === 'image' ? "bg-emerald-950 border-emerald-500 text-emerald-400" : "bg-blue-950 border-blue-500 text-blue-400")
+                            ? "bg-light-surface-container dark:bg-dark-surface-container-high border-[var(--omni-accent)]/35 omni-accent-text" 
+                            : (item.type === 'image' ? "bg-emerald-950 border-emerald-500 text-emerald-400" : "bg-light-surface-container dark:bg-dark-surface-container-high border-[var(--omni-accent)]/35 omni-accent-text")
                         }`}>
                           <div className="w-1.5 h-1.5 rounded-full bg-current" />
                         </div>
 
                         <div className="flex items-start justify-between gap-4">
                           <div>
-                            <span className="text-[9px] font-mono font-bold uppercase tracking-wide text-slate-500">
+                            <span className="text-[9px] font-mono font-bold uppercase tracking-wide text-light-on-surface-variant dark:text-dark-on-surface-variant">
                               {new Date(item.timestamp).toLocaleDateString()} {new Date(item.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                             </span>
                             <h4 
                               onClick={() => onSelectQuery && onSelectQuery(item.query, item.mode)}
-                              className="text-xs font-bold text-slate-200 mt-0.5 hover:text-blue-400 cursor-pointer transition-colors flex items-center gap-1.5 group/link"
+                              className="text-xs font-bold text-light-on-surface dark:text-dark-on-surface mt-0.5 hover:omni-accent-text cursor-pointer transition-colors flex items-center gap-1.5 group/link"
                               title="Click to re-search this query"
                             >
                               "{item.query}"
-                              <Search className="w-3 h-3 text-blue-400 opacity-0 group-hover/link:opacity-100 transition-opacity" />
+                              <Search className="w-3 h-3 omni-accent-text opacity-0 group-hover/link:opacity-100 transition-opacity" />
                             </h4>
                             <div className="flex items-center gap-2 mt-1">
-                              <span className="text-[9px] font-semibold px-1.5 py-0.5 rounded-sm bg-slate-800 text-slate-400 uppercase tracking-wide">
+                              <span className="text-[9px] font-semibold px-1.5 py-0.5 rounded-sm bg-light-surface-container dark:bg-dark-surface-container-high text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase tracking-wide">
                                 {item.type} query
                               </span>
-                              <span className="text-[9px] font-semibold px-1.5 py-0.5 rounded-sm bg-slate-800 text-slate-400 uppercase tracking-wide">
+                              <span className="text-[9px] font-semibold px-1.5 py-0.5 rounded-sm bg-light-surface-container dark:bg-dark-surface-container-high text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase tracking-wide">
                                 {item.mode} mode
                               </span>
                             </div>
@@ -338,7 +338,7 @@ export default function UserDashboard({ user, theme, settings, onUpdateSettings,
 
                           <button 
                             onClick={() => handleDeleteItem(item.id)}
-                            className="p-1.5 rounded-lg text-slate-500 hover:text-red-400 hover:bg-red-500/10 transition-all opacity-0 group-hover/timeline:opacity-100"
+                            className="p-1.5 rounded-lg text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-red-400 hover:bg-red-500/10 transition-all opacity-0 group-hover/timeline:opacity-100"
                             title="Delete Search Record"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -355,29 +355,29 @@ export default function UserDashboard({ user, theme, settings, onUpdateSettings,
           {/* View: API Keys & Security */}
           {activeTab === 'security' && (
             <div className={`p-6 rounded-2xl border text-left space-y-6 ${
-              isDark ? "bg-slate-900/20 border-slate-800" : "bg-white border-slate-200"
+              isDark ? "bg-white dark:bg-dark-surface-container border-light-outline-variant dark:border-dark-outline-variant" : "bg-white border-light-outline-variant dark:border-dark-outline-variant"
             }`} id="dash-security-panel">
               <div>
-                <h3 className="font-display font-bold text-sm flex items-center gap-1.5">
-                  <KeyRound className="w-4.5 h-4.5 text-blue-500" />
+                <h3 className="font-display font-medium text-sm flex items-center gap-1.5">
+                  <KeyRound className="w-4.5 h-4.5 omni-accent-text" />
                   Developer API Access
                 </h3>
-                <p className="text-[11px] text-slate-500 mt-0.5">Utilize your OmniSearch account capabilities via custom API tokens.</p>
+                <p className="text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant mt-0.5">Utilize your OmniSearch account capabilities via custom API tokens.</p>
               </div>
 
               {/* API Token Box */}
-              <div className={`p-4 rounded-xl border ${isDark ? "bg-slate-950/40 border-slate-800" : "bg-slate-50 border-slate-200"}`}>
-                <label className="text-[10px] font-mono text-slate-400 uppercase tracking-wide">Your Active API Token</label>
+              <div className={`p-4 rounded-xl border ${isDark ? "bg-light-surface-container-low dark:bg-dark-surface-container-low border-light-outline-variant dark:border-dark-outline-variant" : "bg-light-surface-container-low dark:bg-dark-surface-container-low border-light-outline-variant dark:border-dark-outline-variant"}`}>
+                <label className="text-[10px] font-mono text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase tracking-wide">Your Active API Token</label>
                 <div className="flex items-center gap-3 mt-1.5">
                   <input
                     type="password"
                     readOnly
                     value="sk_omnisearch_2239408fh9082h3u"
-                    className="flex-1 bg-slate-900 border border-slate-800 text-xs p-2 rounded-lg font-mono text-slate-400 outline-none"
+                    className="flex-1 bg-white dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-xs p-2 rounded-lg font-mono text-light-on-surface-variant dark:text-dark-on-surface-variant outline-none"
                   />
                   <button
                     onClick={copyApiKeyToken}
-                    className="py-2 px-3 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-semibold cursor-pointer shrink-0 transition-all active:scale-95 flex items-center gap-1"
+                    className="py-2 px-3 omni-accent-bg hover:omni-accent-bg rounded-lg text-xs font-semibold cursor-pointer shrink-0 transition-all active:scale-95 flex items-center gap-1"
                   >
                     {copiedKey ? <Check className="w-3.5 h-3.5" /> : "Copy"}
                   </button>
@@ -385,19 +385,19 @@ export default function UserDashboard({ user, theme, settings, onUpdateSettings,
               </div>
 
               {/* Safety controls */}
-              <div className="pt-4 border-t border-slate-800/40 space-y-4">
-                <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider font-display">Privacy Controls</h4>
+              <div className="pt-4 border-t border-light-outline-variant dark:border-dark-outline-variant space-y-4">
+                <h4 className="text-xs font-bold text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase tracking-wider font-display">Privacy Controls</h4>
 
                 <div className="space-y-3">
-                  <div className="flex items-center justify-between p-3 rounded-xl bg-slate-950/20 border border-slate-800/40">
+                  <div className="flex items-center justify-between p-3 rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
                     <div>
-                      <h5 className="text-xs font-bold text-slate-200">SafeSearch Filtering Mode</h5>
-                      <p className="text-[10px] text-slate-500 mt-0.5">Block explicit contents from display during web crawlers results parsing.</p>
+                      <h5 className="text-xs font-bold text-light-on-surface dark:text-dark-on-surface">SafeSearch Filtering Mode</h5>
+                      <p className="text-[10px] text-light-on-surface-variant dark:text-dark-on-surface-variant mt-0.5">Block explicit contents from display during web crawlers results parsing.</p>
                     </div>
                     <select
                       value={settings.safeSearch}
                       onChange={(e) => onUpdateSettings({ ...settings, safeSearch: e.target.value as any })}
-                      className="bg-slate-900 border border-slate-800 text-xs p-1.5 rounded-lg outline-none text-slate-300"
+                      className="bg-white dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-xs p-1.5 rounded-lg outline-none text-light-on-surface-variant dark:text-dark-on-surface-variant"
                     >
                       <option value="strict">Strict</option>
                       <option value="moderate">Moderate</option>
@@ -405,16 +405,16 @@ export default function UserDashboard({ user, theme, settings, onUpdateSettings,
                     </select>
                   </div>
 
-                  <div className="flex items-center justify-between p-3 rounded-xl bg-slate-950/20 border border-slate-800/40">
+                  <div className="flex items-center justify-between p-3 rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
                     <div>
-                      <h5 className="text-xs font-bold text-slate-200">Active Search Logs Tracking</h5>
-                      <p className="text-[10px] text-slate-500 mt-0.5">Disable standard histories caching to allow full anonymous search sandboxes.</p>
+                      <h5 className="text-xs font-bold text-light-on-surface dark:text-dark-on-surface">Active Search Logs Tracking</h5>
+                      <p className="text-[10px] text-light-on-surface-variant dark:text-dark-on-surface-variant mt-0.5">Disable standard histories caching to allow full anonymous search sandboxes.</p>
                     </div>
                     <input
                       type="checkbox"
                       checked={settings.trackingEnabled}
                       onChange={(e) => onUpdateSettings({ ...settings, trackingEnabled: e.target.checked })}
-                      className="w-4.5 h-4.5 text-blue-600 border-slate-800 rounded focus:ring-blue-500"
+                      className="w-4.5 h-4.5 omni-accent-text border-light-outline-variant dark:border-dark-outline-variant rounded focus:ring-[var(--omni-accent)]/40"
                     />
                   </div>
                 </div>
@@ -425,11 +425,11 @@ export default function UserDashboard({ user, theme, settings, onUpdateSettings,
           {/* View: Saved Files */}
           {activeTab === 'files' && (
             <div className={`p-6 rounded-2xl border text-left ${
-              isDark ? "bg-slate-900/20 border-slate-800" : "bg-white border-slate-200"
+              isDark ? "bg-white dark:bg-dark-surface-container border-light-outline-variant dark:border-dark-outline-variant" : "bg-white border-light-outline-variant dark:border-dark-outline-variant"
             }`} id="dash-files-panel">
-              <div className="mb-6 border-b border-slate-800/40 pb-4">
-                <h3 className="font-display font-bold text-sm">Saved Uploads & Vision Scans</h3>
-                <p className="text-[11px] text-slate-500 mt-0.5">Manage photographic logs scanned during AI Lens visual inputs.</p>
+              <div className="mb-6 border-b border-light-outline-variant dark:border-dark-outline-variant pb-4">
+                <h3 className="font-display font-medium text-sm">Saved Uploads & Vision Scans</h3>
+                <p className="text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant mt-0.5">Manage photographic logs scanned during AI Lens visual inputs.</p>
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
@@ -439,11 +439,11 @@ export default function UserDashboard({ user, theme, settings, onUpdateSettings,
                   { id: 2, name: "smart_watch_runner.jpg", date: "1 day ago", size: "820 KB", url: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=400&q=80" },
                   { id: 3, name: "historical_landmark.jpg", date: "5 days ago", size: "3.1 MB", url: "https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=400&q=80" }
                 ].map((file) => (
-                  <div key={file.id} className="rounded-xl overflow-hidden border border-slate-800 bg-slate-950/40 flex flex-col group relative">
+                  <div key={file.id} className="rounded-xl overflow-hidden border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low flex flex-col group relative">
                     <img src={file.url} alt={file.name} className="h-28 w-full object-cover" />
                     <div className="p-2.5">
-                      <h5 className="text-[11px] font-bold truncate text-slate-200">{file.name}</h5>
-                      <span className="text-[9px] font-mono text-slate-500 block mt-1">{file.date} • {file.size}</span>
+                      <h5 className="text-[11px] font-bold truncate text-light-on-surface dark:text-dark-on-surface">{file.name}</h5>
+                      <span className="text-[9px] font-mono text-light-on-surface-variant dark:text-dark-on-surface-variant block mt-1">{file.date} • {file.size}</span>
                     </div>
                   </div>
                 ))}

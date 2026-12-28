@@ -421,7 +421,7 @@ export default function SearchResults({
       <div className="mb-6 relative">
         <form
           onSubmit={handleSearchSubmit}
-          className="flex items-center gap-2 px-4 py-1.5 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant focus-within:border-light-primary dark:focus-within:border-dark-primary transition-colors"
+          className="flex items-center gap-2 px-4 py-2 rounded-2xl bg-white dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant focus-within:border-[var(--omni-accent)] shadow-[0_2px_10px_rgba(26,25,21,0.03)] dark:shadow-none transition-colors"
         >
           <Search
             className="w-4 h-4 text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0"
@@ -447,7 +447,7 @@ export default function SearchResults({
             onClick={handleVoiceSearch}
             className={`p-2 rounded-full transition-colors cursor-pointer ${
               isListening
-                ? "bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary"
+                ? "omni-accent-bg"
                 : "text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container"
             }`}
             title="Voice Search"
@@ -473,7 +473,7 @@ export default function SearchResults({
           <button
             type="submit"
             disabled={aiLoading}
-            className="px-4 py-2 min-h-9 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:bg-light-secondary dark:hover:bg-dark-secondary disabled:opacity-50 disabled:cursor-not-allowed text-xs font-semibold flex items-center gap-1.5 shrink-0 transition-colors cursor-pointer"
+            className="px-4 py-2 min-h-9 rounded-xl omni-accent-bg disabled:opacity-50 disabled:cursor-not-allowed text-xs font-semibold flex items-center gap-1.5 shrink-0 transition-colors cursor-pointer"
             id="btn-results-research"
           >
             <span>Search</span>
@@ -484,7 +484,7 @@ export default function SearchResults({
         {showSuggestions && suggestions.length > 0 && (
           <div
             ref={suggestionsRef}
-            className="absolute left-0 right-0 mt-2 rounded-xl border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface-container-low shadow-lg z-40 p-1.5 overflow-hidden"
+            className="absolute left-0 right-0 mt-2 rounded-xl border border-light-outline-variant dark:border-dark-outline-variant bg-white dark:bg-dark-surface-container shadow-lg z-40 p-1.5 overflow-hidden"
           >
             {suggestions.map((s, idx) => (
               <button
@@ -495,7 +495,7 @@ export default function SearchResults({
                   setShowSuggestions(false);
                   onFollowUpSearch(s);
                 }}
-                className="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-left rounded-lg text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors cursor-pointer"
+                className="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-left rounded-lg text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high transition-colors cursor-pointer"
               >
                 <Search className="w-3 h-3 text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0" />
                 <span className="truncate">{s}</span>
@@ -511,26 +511,26 @@ export default function SearchResults({
           <button
             type="button"
             onClick={() => setActiveTab("answer")}
-            className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5 whitespace-nowrap ${
+            className={`px-4 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5 whitespace-nowrap ${
               activeTab === "answer"
-                ? "bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary"
-                : "text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container"
+                ? "bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface"
+                : "text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low"
             }`}
           >
-            <Sparkles className="w-3.5 h-3.5" />
+            <Sparkles className={`w-3.5 h-3.5 ${activeTab === "answer" ? "omni-accent-text" : ""}`} />
             <span>Direct Answer</span>
           </button>
 
           <button
             type="button"
             onClick={() => setActiveTab("web")}
-            className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5 whitespace-nowrap ${
+            className={`px-4 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5 whitespace-nowrap ${
               activeTab === "web"
-                ? "bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary"
-                : "text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container"
+                ? "bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface"
+                : "text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low"
             }`}
           >
-            <Globe className="w-3.5 h-3.5" />
+            <Globe className={`w-3.5 h-3.5 ${activeTab === "web" ? "omni-accent-text" : ""}`} />
             <span>Web Results</span>
             {webResults.length > 0 && (
               <span className="font-mono tabular-nums opacity-75">
@@ -548,7 +548,7 @@ export default function SearchResults({
       {/* Direct Answer Tab */}
       {activeTab === "answer" && (
         <div className="space-y-6">
-          <div className="p-6 rounded-xl border bg-light-surface-container-low dark:bg-dark-surface-container-low border-light-outline-variant dark:border-dark-outline-variant">
+          <div className="p-6 sm:p-7 rounded-2xl border bg-white dark:bg-dark-surface-container border-light-outline-variant dark:border-dark-outline-variant">
             <div className="flex items-center justify-between pb-3 mb-4 border-b border-light-outline-variant dark:border-dark-outline-variant">
               <h2 className="text-xs font-semibold uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant">
                 Direct Response
@@ -608,7 +608,7 @@ export default function SearchResults({
                   <button
                     type="button"
                     onClick={onRetry}
-                    className="px-5 py-2 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:bg-light-secondary dark:hover:bg-dark-secondary text-xs font-semibold cursor-pointer transition-colors"
+                    className="px-5 py-2 rounded-xl omni-accent-bg text-xs font-semibold cursor-pointer transition-colors"
                   >
                     Retry Search
                   </button>
@@ -685,11 +685,11 @@ export default function SearchResults({
       {activeTab === "web" && (
         <div className="space-y-4 text-left">
           {webStatus === "loading" ? (
-            <div className="py-16 rounded-xl border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low flex items-center justify-center">
+            <div className="py-16 rounded-2xl border border-light-outline-variant dark:border-dark-outline-variant bg-white dark:bg-dark-surface-container flex items-center justify-center">
               <OmniSpiralLoader theme={theme} />
             </div>
           ) : webStatus === "error" ? (
-            <div className="py-12 text-center rounded-xl border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low p-8 space-y-3">
+            <div className="py-12 text-center rounded-2xl border border-light-outline-variant dark:border-dark-outline-variant bg-white dark:bg-dark-surface-container p-8 space-y-3">
               <div className="flex items-center justify-center gap-2 text-light-error dark:text-dark-error">
                 <AlertCircle className="w-4 h-4 shrink-0" />
                 <span className="text-sm font-medium">{webError || "Unable to load web results. Please retry."}</span>
@@ -697,7 +697,7 @@ export default function SearchResults({
               <button
                 type="button"
                 onClick={() => fetchIndependentWebResults(query)}
-                className="px-5 py-2 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:bg-light-secondary dark:hover:bg-dark-secondary text-xs font-semibold cursor-pointer transition-colors"
+                className="px-5 py-2 rounded-xl omni-accent-bg text-xs font-semibold cursor-pointer transition-colors"
               >
                 Retry Search
               </button>
@@ -706,7 +706,7 @@ export default function SearchResults({
             webResults.map((item, idx) => (
               <article
                 key={item.id || idx}
-                className="p-5 rounded-xl border bg-light-surface-container-low dark:bg-dark-surface-container-low border-light-outline-variant dark:border-dark-outline-variant hover:border-light-primary/50 dark:hover:border-dark-primary/50 transition-colors"
+                className="p-5 sm:p-6 rounded-2xl border bg-white dark:bg-dark-surface-container border-light-outline-variant dark:border-dark-outline-variant hover:border-[var(--omni-accent)]/50 transition-colors"
               >
                 <div className="flex items-center gap-2 mb-2 text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">
                   {faviconErrors[item.url] || !item.favicon ? (
@@ -789,7 +789,7 @@ export default function SearchResults({
               </article>
             ))
           ) : (
-            <div className="py-16 text-center rounded-xl border border-dashed border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low p-8 space-y-2">
+            <div className="py-16 text-center rounded-2xl border border-dashed border-light-outline-variant dark:border-dark-outline-variant bg-white dark:bg-dark-surface-container p-8 space-y-2">
               <Globe className="w-7 h-7 text-light-on-surface-variant dark:text-dark-on-surface-variant mx-auto mb-2" />
               <h4 className="text-sm font-semibold text-light-on-surface dark:text-dark-on-surface">
                 No Web Results Found

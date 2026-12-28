@@ -257,7 +257,7 @@ export default function AIChatWorkspace({ theme, initialQuery }: AIChatWorkspace
             <OmniSpiralLogo size={22} animated={false} theme={theme} />
           </div>
           <div className="text-left">
-            <h2 className="text-base font-bold font-display text-light-on-surface dark:text-dark-on-surface">
+            <h2 className="text-lg font-medium font-display text-light-on-surface dark:text-dark-on-surface">
               OMNI AI Assistant
             </h2>
             <p className="text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">
@@ -277,11 +277,11 @@ export default function AIChatWorkspace({ theme, initialQuery }: AIChatWorkspace
               setLoading(false);
               setMessages([]);
             }}
-            className="px-3 py-1.5 rounded-full text-xs font-medium border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container flex items-center gap-1.5 cursor-pointer transition-colors"
+            className="px-3.5 py-1.5 rounded-xl text-xs font-medium border border-light-outline-variant dark:border-dark-outline-variant bg-white dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high flex items-center gap-1.5 cursor-pointer transition-colors"
             title="Start New Conversation"
             id="btn-new-chat"
           >
-            <Plus className="w-3.5 h-3.5" />
+            <Plus className="w-3.5 h-3.5 omni-accent-text" />
             <span className="hidden sm:inline">New Chat</span>
           </button>
 
@@ -289,7 +289,7 @@ export default function AIChatWorkspace({ theme, initialQuery }: AIChatWorkspace
             type="button"
             onClick={handleDownload}
             disabled={messages.length === 0}
-            className="px-3 py-1.5 rounded-full text-xs font-medium border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1.5 cursor-pointer transition-colors"
+            className="px-3.5 py-1.5 rounded-xl text-xs font-medium border border-light-outline-variant dark:border-dark-outline-variant bg-white dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1.5 cursor-pointer transition-colors"
             title="Download Transcript"
             id="btn-download-chat"
           >
@@ -302,7 +302,7 @@ export default function AIChatWorkspace({ theme, initialQuery }: AIChatWorkspace
       {/* Messages Viewport */}
       <div
         ref={scrollRef}
-        className="flex-1 overflow-y-auto p-4 sm:p-6 rounded-xl border bg-light-surface-container-low dark:bg-dark-surface-container-low border-light-outline-variant dark:border-dark-outline-variant space-y-5"
+        className="flex-1 overflow-y-auto p-4 sm:p-6 rounded-2xl border bg-white dark:bg-dark-surface-container border-light-outline-variant dark:border-dark-outline-variant space-y-5"
       >
         {messages.length === 0 && (
           <div className="h-full min-h-[280px] flex flex-col items-center justify-center text-center p-6 select-none">
@@ -344,9 +344,9 @@ export default function AIChatWorkspace({ theme, initialQuery }: AIChatWorkspace
               </div>
 
               <div
-                className={`p-4 rounded-xl text-sm leading-relaxed ${
+                className={`p-4 rounded-2xl text-sm leading-relaxed ${
                   isUser
-                    ? "bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary"
+                    ? "bg-light-surface-container dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface"
                     : "bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface"
                 }`}
               >
@@ -360,7 +360,7 @@ export default function AIChatWorkspace({ theme, initialQuery }: AIChatWorkspace
                       <button
                         type="button"
                         onClick={() => handleSendMessage(msg.retryText)}
-                        className="px-3.5 py-1.5 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary text-xs font-semibold flex items-center gap-1.5 cursor-pointer hover:bg-light-secondary dark:hover:bg-dark-secondary transition-colors"
+                        className="px-3.5 py-1.5 rounded-xl omni-accent-bg text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
                       >
                         <RefreshCw className="w-3.5 h-3.5" />
                         <span>Retry</span>
@@ -449,7 +449,7 @@ export default function AIChatWorkspace({ theme, initialQuery }: AIChatWorkspace
         }}
         className="relative"
       >
-        <div className="flex items-end gap-2 px-4 py-2.5 rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant focus-within:border-light-primary dark:focus-within:border-dark-primary transition-colors">
+        <div className="flex items-end gap-2 px-4 py-2.5 rounded-2xl bg-white dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant focus-within:border-[var(--omni-accent)] shadow-[0_2px_10px_rgba(26,25,21,0.03)] dark:shadow-none transition-colors">
           <div className="flex-1 flex flex-col justify-center min-w-0">
             <textarea
               ref={textareaRef}
@@ -474,7 +474,7 @@ export default function AIChatWorkspace({ theme, initialQuery }: AIChatWorkspace
             type="submit"
             disabled={loading || !inputText.trim()}
             aria-label="Send message"
-            className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:bg-light-secondary dark:hover:bg-dark-secondary active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer shrink-0"
+            className="inline-flex items-center justify-center w-10 h-10 rounded-xl omni-accent-bg active:scale-95 disabled:opacity-35 disabled:cursor-not-allowed transition-all cursor-pointer shrink-0"
             title="Send Message"
             id="btn-send-ai-message"
           >

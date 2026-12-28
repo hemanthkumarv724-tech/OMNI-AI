@@ -596,11 +596,11 @@ export default function AIToolsView({ onNavigate, theme = "dark" }: AIToolsViewP
     (activeConfig?.endpoint === "ocr" ? Boolean(uploadedImageData) : Boolean(modalPrompt.trim()));
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10" id="ai-tools-view">
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6" id="ai-tools-view">
       {/* Header */}
-      <div className="mb-8 pb-6 border-b border-light-outline-variant dark:border-dark-outline-variant flex flex-col md:flex-row md:items-end justify-between gap-4">
+      <div className="mb-6 pb-4 border-b border-light-outline-variant dark:border-dark-outline-variant flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl sm:text-4xl font-bold font-display tracking-tight text-light-on-surface dark:text-dark-on-surface">
+          <h1 className="text-3xl sm:text-4xl font-medium font-display tracking-tight text-light-on-surface dark:text-dark-on-surface">
             AI Tools
           </h1>
           <p className="text-sm sm:text-base text-light-on-surface-variant dark:text-dark-on-surface-variant mt-2 max-w-2xl">
@@ -621,14 +621,14 @@ export default function AIToolsView({ onNavigate, theme = "dark" }: AIToolsViewP
             placeholder="Search tools..."
             aria-label="Search AI tools"
             id="ai-tools-search"
-            className="w-full pl-10 pr-9 py-2.5 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant focus:border-light-primary dark:focus:border-dark-primary outline-none text-sm text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant transition-colors"
+            className="w-full pl-10 pr-9 py-2.5 rounded-xl bg-white dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant focus:border-[var(--omni-accent)] outline-none text-sm text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant transition-colors"
           />
           {searchQuery && (
             <button
               type="button"
               onClick={() => setSearchQuery("")}
               aria-label="Clear search"
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface cursor-pointer"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-lg text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface cursor-pointer"
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -648,10 +648,10 @@ export default function AIToolsView({ onNavigate, theme = "dark" }: AIToolsViewP
               key={cat.id}
               type="button"
               onClick={() => setSelectedCategory(cat.id)}
-              className={`px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-colors cursor-pointer whitespace-nowrap border ${
+              className={`px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors cursor-pointer whitespace-nowrap border ${
                 isActive
-                  ? "bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary border-light-primary dark:border-dark-primary"
-                  : "bg-light-surface-container-low dark:bg-dark-surface-container-low text-light-on-surface-variant dark:text-dark-on-surface-variant border-light-outline-variant dark:border-dark-outline-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:border-light-outline dark:hover:border-dark-outline"
+                  ? "bg-[var(--omni-accent-soft)] omni-accent-text border-[var(--omni-accent)]/35 font-semibold"
+                  : "bg-white dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border-light-outline-variant dark:border-dark-outline-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:border-light-outline dark:hover:border-dark-outline"
               }`}
             >
               {cat.label}
@@ -672,11 +672,11 @@ export default function AIToolsView({ onNavigate, theme = "dark" }: AIToolsViewP
               <div className="flex items-baseline justify-between gap-2 pb-2 border-b border-light-outline-variant/60 dark:border-dark-outline-variant/60">
                 <h2
                   id={`tools-section-${section.id}`}
-                  className="font-display text-xl font-semibold tracking-tight text-light-on-surface dark:text-dark-on-surface"
+                  className="font-display text-xl font-medium tracking-tight text-light-on-surface dark:text-dark-on-surface"
                 >
                   {section.label}
                 </h2>
-                <span className="text-xs font-medium text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                <span className="text-xs font-medium text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
                   {section.items.length} {section.items.length === 1 ? "tool" : "tools"}
                 </span>
               </div>
@@ -688,17 +688,19 @@ export default function AIToolsView({ onNavigate, theme = "dark" }: AIToolsViewP
                     <article
                       key={tool.id}
                       id={`tool-card-${tool.id}`}
-                      className="h-full p-5 rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant hover:border-light-outline dark:hover:border-dark-outline transition-colors flex flex-col justify-between gap-5"
+                      className="h-full p-5 rounded-2xl bg-white dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant hover:border-[var(--omni-accent)]/50 transition-colors flex flex-col justify-between gap-5"
                     >
                       <div className="flex flex-col gap-2">
                         <header className="flex items-center justify-between gap-3">
-                          <h3 className="font-title text-base sm:text-lg font-medium text-light-on-surface dark:text-dark-on-surface">
+                          <h3 className="font-display text-lg font-medium text-light-on-surface dark:text-dark-on-surface">
                             {tool.title}
                           </h3>
-                          <Icon
-                            className="w-5 h-5 text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0"
-                            aria-hidden="true"
-                          />
+                          <span className="w-8 h-8 rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container-high flex items-center justify-center shrink-0">
+                            <Icon
+                              className="w-4 h-4 omni-accent-text"
+                              aria-hidden="true"
+                            />
+                          </span>
                         </header>
                         <p className="text-sm text-light-on-surface-variant dark:text-dark-on-surface-variant leading-relaxed">
                           {tool.desc}
@@ -709,7 +711,7 @@ export default function AIToolsView({ onNavigate, theme = "dark" }: AIToolsViewP
                         <button
                           type="button"
                           onClick={tool.action}
-                          className="inline-flex items-center gap-2 px-4 py-2 min-h-9 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:bg-light-secondary dark:hover:bg-dark-secondary text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
+                          className="inline-flex items-center gap-2 px-4 py-2 min-h-9 rounded-xl omni-accent-bg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
                         >
                           <span>{tool.ctaLabel}</span>
                           <ArrowRight className="w-3.5 h-3.5" />
@@ -723,8 +725,8 @@ export default function AIToolsView({ onNavigate, theme = "dark" }: AIToolsViewP
           ))}
         </div>
       ) : (
-        <div className="rounded-lg border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low p-10 text-center space-y-3">
-          <p className="text-base font-medium text-light-on-surface dark:text-dark-on-surface">
+        <div className="rounded-2xl border border-light-outline-variant dark:border-dark-outline-variant bg-white dark:bg-dark-surface-container p-10 text-center space-y-3">
+          <p className="text-base font-medium font-display text-light-on-surface dark:text-dark-on-surface">
             No tools match &ldquo;{searchQuery}&rdquo;
           </p>
           <p className="text-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
@@ -737,7 +739,7 @@ export default function AIToolsView({ onNavigate, theme = "dark" }: AIToolsViewP
                 setSearchQuery("");
                 setSelectedCategory("all");
               }}
-              className="px-4 py-2 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:bg-light-secondary dark:hover:bg-dark-secondary text-xs font-semibold transition-colors cursor-pointer"
+              className="px-4 py-2 rounded-xl omni-accent-bg text-xs font-semibold transition-colors cursor-pointer"
             >
               Show all tools
             </button>
@@ -748,17 +750,17 @@ export default function AIToolsView({ onNavigate, theme = "dark" }: AIToolsViewP
       {/* Inline Working Tool Modal */}
       {activeConfig && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs"
           role="dialog"
           aria-modal="true"
           aria-labelledby="inline-tool-modal-title"
         >
-          <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-lg border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface-container-low p-6 space-y-4 shadow-xl text-light-on-surface dark:text-dark-on-surface">
+          <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl border border-light-outline-variant dark:border-dark-outline-variant bg-white dark:bg-dark-surface-container p-6 space-y-4 shadow-xl text-light-on-surface dark:text-dark-on-surface omni-page-enter">
             <div className="flex items-start justify-between gap-4 pb-3 border-b border-light-outline-variant dark:border-dark-outline-variant">
               <div>
                 <h3
                   id="inline-tool-modal-title"
-                  className="text-lg font-display font-semibold"
+                  className="text-xl font-display font-medium"
                 >
                   {activeConfig.title}
                 </h3>
@@ -881,7 +883,7 @@ export default function AIToolsView({ onNavigate, theme = "dark" }: AIToolsViewP
                 type="button"
                 onClick={handleRunModalTool}
                 disabled={!canRun}
-                className="px-5 py-2 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:bg-light-secondary dark:hover:bg-dark-secondary disabled:opacity-40 text-xs font-semibold flex items-center gap-2 cursor-pointer transition-colors"
+                className="px-5 py-2 rounded-xl omni-accent-bg disabled:opacity-40 text-xs font-semibold flex items-center gap-2 cursor-pointer transition-colors"
               >
                 {loading ? (
                   <RefreshCw className="w-3.5 h-3.5 animate-spin" />

@@ -93,12 +93,12 @@ export default function ImageUnderstandingView({ theme, onSearchQuery }: ImageUn
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8" id="image-understanding-view">
       {/* Header */}
       <div className="mb-6">
-        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-500/10 text-purple-400 border border-purple-500/20 mb-2">
+        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-[var(--omni-accent-soft)] omni-accent-text border border-[var(--omni-accent)]/35 mb-2">
           <Brain className="w-3.5 h-3.5" />
           <span>Multimodal Vision & Lens AI</span>
         </div>
-        <h1 className="text-2xl sm:text-3xl font-bold font-display">Image Understanding & Textbook Solver</h1>
-        <p className="text-xs text-slate-400 mt-1">
+        <h1 className="text-2xl sm:text-3xl font-medium font-display">Image Understanding & Textbook Solver</h1>
+        <p className="text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant mt-1">
           Upload scientific diagrams, textbook homework problems, or photos to get immediate breakdowns.
         </p>
       </div>
@@ -108,9 +108,9 @@ export default function ImageUnderstandingView({ theme, onSearchQuery }: ImageUn
         {/* Left Column: Image Canvas & Upload */}
         <div className="lg:col-span-5 space-y-4">
           <div className={`p-4 rounded-2xl border flex flex-col items-center justify-center ${
-            isDark ? "bg-slate-900/80 border-slate-800" : "bg-white border-slate-200 shadow-sm"
+            isDark ? "bg-white dark:bg-dark-surface-container border-light-outline-variant dark:border-dark-outline-variant" : "bg-white border-light-outline-variant dark:border-dark-outline-variant shadow-sm"
           }`}>
-            <div className="relative w-full aspect-square max-h-80 rounded-xl overflow-hidden bg-slate-950 flex items-center justify-center border border-slate-800">
+            <div className="relative w-full aspect-square max-h-80 rounded-xl overflow-hidden bg-light-surface-container-low dark:bg-dark-surface-container-low flex items-center justify-center border border-light-outline-variant dark:border-dark-outline-variant">
               <img
                 src={imagePreview}
                 alt="Selected reference"
@@ -118,7 +118,7 @@ export default function ImageUnderstandingView({ theme, onSearchQuery }: ImageUn
               />
               {loading && (
                 <div className="absolute inset-0 bg-black/60 backdrop-blur-xs flex flex-col items-center justify-center gap-2 text-white">
-                  <RefreshCw className="w-6 h-6 animate-spin text-purple-400" />
+                  <RefreshCw className="w-6 h-6 animate-spin omni-accent-text" />
                   <span className="text-xs font-semibold">Running Neural Vision Scan...</span>
                 </div>
               )}
@@ -128,7 +128,7 @@ export default function ImageUnderstandingView({ theme, onSearchQuery }: ImageUn
             <div className="w-full flex items-center justify-between gap-2 mt-4">
               <button
                 onClick={() => fileInputRef.current?.click()}
-                className="flex-1 py-2.5 px-4 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold flex items-center justify-center gap-2 cursor-pointer shadow-md shadow-purple-600/25"
+                className="flex-1 py-2.5 px-4 rounded-xl omni-accent-bg hover:omni-accent-bg text-xs font-bold flex items-center justify-center gap-2 cursor-pointer shadow-md"
               >
                 <Upload className="w-3.5 h-3.5" />
                 <span>Upload Image / Diagram</span>
@@ -145,9 +145,9 @@ export default function ImageUnderstandingView({ theme, onSearchQuery }: ImageUn
 
           {/* Analysis Mode Switcher */}
           <div className={`p-4 rounded-2xl border ${
-            isDark ? "bg-slate-900/60 border-slate-800" : "bg-white border-slate-200"
+            isDark ? "bg-white dark:bg-dark-surface-container border-light-outline-variant dark:border-dark-outline-variant" : "bg-white border-light-outline-variant dark:border-dark-outline-variant"
           }`}>
-            <span className="text-xs font-bold text-slate-400 uppercase tracking-wider block mb-2">Analysis Mode</span>
+            <span className="text-xs font-bold text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase tracking-wider block mb-2">Analysis Mode</span>
             <div className="grid grid-cols-2 gap-2">
               {[
                 { id: 'general', label: 'General Lens Scan' },
@@ -164,10 +164,10 @@ export default function ImageUnderstandingView({ theme, onSearchQuery }: ImageUn
                   }}
                   className={`p-2 rounded-xl text-xs font-semibold text-left border transition-all cursor-pointer ${
                     analysisMode === m.id
-                      ? "bg-purple-600/20 border-purple-500 text-purple-300"
+                      ? "bg-[var(--omni-accent-soft)] border-[var(--omni-accent)]/35 omni-accent-text"
                       : isDark
-                        ? "bg-slate-950 border-slate-800 text-slate-400 hover:text-slate-200"
-                        : "bg-slate-50 border-slate-200 text-slate-600 hover:text-slate-900"
+                        ? "bg-light-surface-container-low dark:bg-dark-surface-container-low border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface"
+                        : "bg-light-surface-container-low dark:bg-dark-surface-container-low border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface"
                   }`}
                 >
                   {m.label}
@@ -188,12 +188,12 @@ export default function ImageUnderstandingView({ theme, onSearchQuery }: ImageUn
           )}
           {result && (
             <div className={`p-6 rounded-2xl border space-y-6 ${
-              isDark ? "bg-slate-900/80 border-slate-800" : "bg-white border-slate-200 shadow-sm"
+              isDark ? "bg-white dark:bg-dark-surface-container border-light-outline-variant dark:border-dark-outline-variant" : "bg-white border-light-outline-variant dark:border-dark-outline-variant shadow-sm"
             }`}>
               {/* Description */}
               <div>
-                <span className="text-xs font-bold text-purple-400 uppercase tracking-wider block mb-1">Visual Overview</span>
-                <p className="text-sm leading-relaxed text-slate-200 font-medium">
+                <span className="text-xs font-bold omni-accent-text uppercase tracking-wider block mb-1">Visual Overview</span>
+                <p className="text-sm leading-relaxed text-light-on-surface dark:text-dark-on-surface font-medium">
                   {result.description}
                 </p>
               </div>
@@ -201,11 +201,11 @@ export default function ImageUnderstandingView({ theme, onSearchQuery }: ImageUn
               {/* Detected Objects */}
               {result.detectedObjects && result.detectedObjects.length > 0 && (
                 <div>
-                  <span className="text-xs font-bold text-slate-400 uppercase tracking-wider block mb-2">Detected Objects & Confidence</span>
+                  <span className="text-xs font-bold text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase tracking-wider block mb-2">Detected Objects & Confidence</span>
                   <div className="flex flex-wrap gap-2">
                     {result.detectedObjects.map((obj, i) => (
-                      <div key={i} className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-slate-800 border border-slate-700 text-xs">
-                        <span className="font-semibold text-slate-200">{obj.name}</span>
+                      <div key={i} className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-light-surface-container dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant text-xs">
+                        <span className="font-semibold text-light-on-surface dark:text-dark-on-surface">{obj.name}</span>
                         <span className="text-[10px] text-emerald-400 font-mono">{(obj.confidence * 100).toFixed(0)}%</span>
                       </div>
                     ))}
@@ -216,10 +216,10 @@ export default function ImageUnderstandingView({ theme, onSearchQuery }: ImageUn
               {/* Tags / Labels */}
               {result.labels && (
                 <div>
-                  <span className="text-xs font-bold text-slate-400 uppercase tracking-wider block mb-2">Visual Semantic Tags</span>
+                  <span className="text-xs font-bold text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase tracking-wider block mb-2">Visual Semantic Tags</span>
                   <div className="flex flex-wrap gap-1.5">
                     {result.labels.map((lbl, i) => (
-                      <span key={i} className="text-xs px-2.5 py-1 rounded-md bg-purple-500/10 text-purple-300 border border-purple-500/20">
+                      <span key={i} className="text-xs px-2.5 py-1 rounded-md bg-[var(--omni-accent-soft)] omni-accent-text border border-[var(--omni-accent)]/35">
                         #{lbl}
                       </span>
                     ))}
@@ -230,13 +230,13 @@ export default function ImageUnderstandingView({ theme, onSearchQuery }: ImageUn
               {/* Matching Searches */}
               {result.similarQueries && (
                 <div>
-                  <span className="text-xs font-bold text-slate-400 uppercase tracking-wider block mb-2">Related Research Inquiries</span>
+                  <span className="text-xs font-bold text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase tracking-wider block mb-2">Related Research Inquiries</span>
                   <div className="space-y-1.5">
                     {result.similarQueries.map((q, i) => (
                       <button
                         key={i}
                         onClick={() => onSearchQuery && onSearchQuery(q, 'web')}
-                        className="w-full text-left p-2 rounded-xl bg-slate-950/60 hover:bg-slate-800/80 border border-slate-800 text-xs text-blue-400 font-semibold flex items-center justify-between group cursor-pointer"
+                        className="w-full text-left p-2 rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container-low hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant text-xs omni-accent-text font-semibold flex items-center justify-between group cursor-pointer"
                       >
                         <span>{q}</span>
                         <ArrowRight className="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition-opacity" />

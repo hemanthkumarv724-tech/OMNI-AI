@@ -325,14 +325,14 @@ export default function StudentPDFReader({ theme }: StudentPDFReaderProps) {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6" id="student-pdf-reader-workspace">
       
       {/* ================= WORKSPACE HEADER ================= */}
-      <div className="mb-5 flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-800/60">
+      <div className="mb-5 flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-light-outline-variant dark:border-dark-outline-variant">
         <div>
           <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-rose-500/10 text-rose-400 border border-rose-500/20 mb-1.5">
             <GraduationCap className="w-3.5 h-3.5" />
             <span>Academic Syllabus & PDF Workspace</span>
           </div>
-          <h1 className="text-2xl font-bold font-display text-white">PDF Reader & Student Helper</h1>
-          <p className="text-xs text-slate-400 mt-0.5">
+          <h1 className="text-2xl font-medium font-display text-light-on-surface dark:text-dark-on-surface">PDF Reader & Student Helper</h1>
+          <p className="text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant mt-0.5">
             Upload your document or notes to inspect pages, search text, and extract university-level answers.
           </p>
         </div>
@@ -364,13 +364,13 @@ export default function StudentPDFReader({ theme }: StudentPDFReaderProps) {
             <span className="font-semibold">{statusMessage}</span>
           </div>
           <div className="flex items-center gap-2 text-[10px] uppercase font-mono tracking-wider text-rose-400/80">
-            <span className={processStatus === 'uploading' ? 'text-white font-bold' : ''}>1. Upload</span>
+            <span className={processStatus === 'uploading' ? 'text-light-on-surface dark:text-dark-on-surface font-bold' : ''}>1. Upload</span>
             <span>→</span>
-            <span className={processStatus === 'processing' ? 'text-white font-bold' : ''}>2. Process</span>
+            <span className={processStatus === 'processing' ? 'text-light-on-surface dark:text-dark-on-surface font-bold' : ''}>2. Process</span>
             <span>→</span>
-            <span className={processStatus === 'extracting' ? 'text-white font-bold' : ''}>3. Extract</span>
+            <span className={processStatus === 'extracting' ? 'text-light-on-surface dark:text-dark-on-surface font-bold' : ''}>3. Extract</span>
             <span>→</span>
-            <span className={processStatus === 'analyzing' ? 'text-white font-bold' : ''}>4. Analyze</span>
+            <span className={processStatus === 'analyzing' ? 'text-light-on-surface dark:text-dark-on-surface font-bold' : ''}>4. Analyze</span>
           </div>
         </div>
       )}
@@ -378,7 +378,7 @@ export default function StudentPDFReader({ theme }: StudentPDFReaderProps) {
       {/* ================= WORKSPACE TOOLBAR ================= */}
       {pages.length > 0 && (
         <div className={`p-3 rounded-2xl border mb-4 flex flex-wrap items-center justify-between gap-3 ${
-          isDark ? "bg-[#05091a]/90 border-slate-800" : "bg-white border-slate-200 shadow-sm"
+          isDark ? "bg-white dark:bg-dark-surface-container border-light-outline-variant dark:border-dark-outline-variant" : "bg-white border-light-outline-variant dark:border-dark-outline-variant shadow-sm"
         }`}>
           {/* Left: File Metadata & Remove */}
           <div className="flex items-center gap-3 min-w-0">
@@ -386,10 +386,10 @@ export default function StudentPDFReader({ theme }: StudentPDFReaderProps) {
               <FileText className="w-4 h-4" />
             </div>
             <div className="min-w-0">
-              <h3 className="text-xs font-bold text-slate-100 truncate max-w-xs sm:max-w-md" title={filename}>
+              <h3 className="text-xs font-bold text-light-on-surface dark:text-dark-on-surface truncate max-w-xs sm:max-w-md" title={filename}>
                 {filename}
               </h3>
-              <div className="flex items-center gap-2 text-[10px] text-slate-400 font-mono">
+              <div className="flex items-center gap-2 text-[10px] text-light-on-surface-variant dark:text-dark-on-surface-variant font-mono">
                 <span>{fileSize}</span>
                 <span>•</span>
                 <span className="text-rose-400 font-bold">Page {currentPage} of {totalPages}</span>
@@ -397,7 +397,7 @@ export default function StudentPDFReader({ theme }: StudentPDFReaderProps) {
             </div>
             <button
               onClick={handleRemovePDF}
-              className="p-1.5 rounded-lg text-slate-500 hover:text-red-400 hover:bg-red-500/10 transition-colors ml-1 cursor-pointer"
+              className="p-1.5 rounded-lg text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-red-400 hover:bg-red-500/10 transition-colors ml-1 cursor-pointer"
               title="Remove PDF"
               id="btn-remove-pdf"
             >
@@ -406,24 +406,24 @@ export default function StudentPDFReader({ theme }: StudentPDFReaderProps) {
           </div>
 
           {/* Center: Search inside PDF */}
-          <div className="flex items-center gap-1.5 bg-slate-950/80 border border-slate-800 rounded-xl px-2.5 py-1">
-            <Search className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+          <div className="flex items-center gap-1.5 bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant rounded-xl px-2.5 py-1">
+            <Search className="w-3.5 h-3.5 text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0" />
             <input
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Search in PDF..."
-              className="w-28 sm:w-36 bg-transparent text-xs text-slate-200 outline-none placeholder:text-slate-500"
+              className="w-28 sm:w-36 bg-transparent text-xs text-light-on-surface dark:text-dark-on-surface outline-none placeholder:text-light-on-surface-variant dark:text-dark-on-surface-variant"
             />
             {searchTerm && (
-              <span className="text-[10px] text-cyan-400 font-mono font-bold px-1.5 py-0.5 rounded bg-cyan-500/10">
+              <span className="text-[10px] omni-accent-text font-mono font-bold px-1.5 py-0.5 rounded bg-[var(--omni-accent-soft)]">
                 {searchMatches.length} matches
               </span>
             )}
             {searchMatches.length > 0 && (
               <button
                 onClick={handleNextSearchMatch}
-                className="text-[10px] text-cyan-400 hover:underline cursor-pointer font-bold px-1"
+                className="text-[10px] omni-accent-text hover:underline cursor-pointer font-bold px-1"
                 title="Jump to next match"
               >
                 Next →
@@ -435,20 +435,20 @@ export default function StudentPDFReader({ theme }: StudentPDFReaderProps) {
           <div className="flex items-center gap-1.5">
             <button
               onClick={() => setZoomLevel(prev => Math.max(prev - 15, 60))}
-              className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer"
+              className="p-1.5 rounded-lg text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high cursor-pointer"
               title="Zoom Out"
               id="btn-zoom-out"
             >
               <ZoomOut className="w-3.5 h-3.5" />
             </button>
             
-            <span className="text-xs font-mono font-bold text-slate-300 w-12 text-center select-none">
+            <span className="text-xs font-mono font-bold text-light-on-surface-variant dark:text-dark-on-surface-variant w-12 text-center select-none">
               {zoomLevel}%
             </span>
 
             <button
               onClick={() => setZoomLevel(prev => Math.min(prev + 15, 180))}
-              className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer"
+              className="p-1.5 rounded-lg text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high cursor-pointer"
               title="Zoom In"
               id="btn-zoom-in"
             >
@@ -457,19 +457,19 @@ export default function StudentPDFReader({ theme }: StudentPDFReaderProps) {
 
             <button
               onClick={() => setZoomLevel(100)}
-              className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer"
+              className="p-1.5 rounded-lg text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high cursor-pointer"
               title="Reset Zoom"
               id="btn-zoom-reset"
             >
               <RotateCcw className="w-3.5 h-3.5" />
             </button>
 
-            <div className="h-4 w-px bg-slate-800 mx-1" />
+            <div className="h-4 w-px bg-light-surface-container dark:bg-dark-surface-container-high mx-1" />
 
             <button
               disabled={currentPage <= 1}
               onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
-              className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 disabled:opacity-30 cursor-pointer"
+              className="p-1.5 rounded-lg text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high disabled:opacity-30 cursor-pointer"
               title="Previous Page"
               id="btn-prev-page"
             >
@@ -481,16 +481,16 @@ export default function StudentPDFReader({ theme }: StudentPDFReaderProps) {
                 type="text"
                 value={pageJumpInput}
                 onChange={(e) => setPageJumpInput(e.target.value)}
-                className="w-8 py-0.5 text-center bg-slate-950 border border-slate-800 rounded-md text-xs font-bold text-slate-200 outline-none focus:border-rose-500"
+                className="w-8 py-0.5 text-center bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant rounded-md text-xs font-bold text-light-on-surface dark:text-dark-on-surface outline-none focus:border-rose-500"
                 title="Jump to page"
               />
-              <span className="text-xs text-slate-500 ml-1 font-mono">/ {totalPages}</span>
+              <span className="text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant ml-1 font-mono">/ {totalPages}</span>
             </form>
 
             <button
               disabled={currentPage >= totalPages}
               onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
-              className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 disabled:opacity-30 cursor-pointer"
+              className="p-1.5 rounded-lg text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high disabled:opacity-30 cursor-pointer"
               title="Next Page"
               id="btn-next-page"
             >
@@ -518,8 +518,8 @@ export default function StudentPDFReader({ theme }: StudentPDFReaderProps) {
               isDragging
                 ? "border-rose-500 bg-rose-500/10 ring-2 ring-rose-500/30"
                 : isDark 
-                  ? "bg-[#030712]/95 border-slate-800/90 shadow-2xl" 
-                  : "bg-slate-50 border-slate-200 shadow-sm"
+                  ? "bg-white dark:bg-dark-surface-container border-light-outline-variant dark:border-dark-outline-variant" 
+                  : "bg-light-surface-container-low dark:bg-dark-surface-container-low border-light-outline-variant dark:border-dark-outline-variant shadow-sm"
             }`}
             id="pdf-document-viewer-panel"
           >
@@ -528,11 +528,11 @@ export default function StudentPDFReader({ theme }: StudentPDFReaderProps) {
                 <div className="w-16 h-16 rounded-2xl bg-rose-500/10 border border-rose-500/20 flex items-center justify-center text-rose-400 mb-4">
                   <FileText className="w-8 h-8" />
                 </div>
-                <h3 className="font-display font-bold text-lg text-white">No Document Loaded</h3>
-                <p className="text-xs text-slate-400 mt-2 max-w-sm leading-relaxed">
+                <h3 className="font-display font-medium text-lg text-light-on-surface dark:text-dark-on-surface">No Document Loaded</h3>
+                <p className="text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant mt-2 max-w-sm leading-relaxed">
                   Drag & drop your PDF, syllabus, or lecture notes here, or click below to select a file.
                 </p>
-                <label className="mt-5 px-4 py-2 rounded-xl bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-500 hover:to-pink-500 text-white text-xs font-bold flex items-center gap-2 cursor-pointer shadow-lg shadow-rose-500/25 transition-all">
+                <label className="mt-5 px-4 py-2 rounded-xl bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-500 hover:to-pink-500 text-white text-xs font-bold flex items-center gap-2 cursor-pointer shadow-rose-500/25 transition-all">
                   <Upload className="w-4 h-4" />
                   <span>Choose PDF Document</span>
                   <input
@@ -549,7 +549,7 @@ export default function StudentPDFReader({ theme }: StudentPDFReaderProps) {
             ) : (
               <>
                 {/* Top Sheet Header Simulation */}
-                <div className="flex items-center justify-between pb-3 mb-3 border-b border-slate-800/60 text-[11px] text-slate-500 font-mono">
+                <div className="flex items-center justify-between pb-3 mb-3 border-b border-light-outline-variant dark:border-dark-outline-variant text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant font-mono">
                   <span className="flex items-center gap-1.5">
                     <BookOpen className="w-3.5 h-3.5 text-rose-400" />
                     <span>PAGE SHEET #{activePageObj.pageNumber}</span>
@@ -565,8 +565,8 @@ export default function StudentPDFReader({ theme }: StudentPDFReaderProps) {
                   >
                     <div className={`p-5 rounded-xl border text-left font-sans text-xs leading-relaxed whitespace-pre-wrap ${
                       isDark 
-                        ? "bg-[#060b1e] border-slate-800/80 text-slate-200 shadow-inner" 
-                        : "bg-white border-slate-200 text-slate-800 shadow-md"
+                        ? "bg-white dark:bg-dark-surface-container border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface shadow-inner" 
+                        : "bg-white dark:bg-dark-surface-container border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface shadow-md"
                     }`}>
                       {renderHighlightedPageText(activePageObj.content)}
                     </div>
@@ -574,7 +574,7 @@ export default function StudentPDFReader({ theme }: StudentPDFReaderProps) {
                 </div>
 
                 {/* Bottom Page Thumbnails / Jump Bar */}
-                <div className="mt-3 pt-3 border-t border-slate-800/60 flex items-center justify-between">
+                <div className="mt-3 pt-3 border-t border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-between">
                   <div className="flex items-center gap-1.5 overflow-x-auto pb-1 max-w-full">
                     {pages.map((p) => (
                       <button
@@ -583,14 +583,14 @@ export default function StudentPDFReader({ theme }: StudentPDFReaderProps) {
                         className={`px-2.5 py-1 rounded-lg text-xs font-mono font-bold transition-all cursor-pointer shrink-0 ${
                           p.pageNumber === currentPage
                             ? "bg-rose-600 text-white shadow-sm"
-                            : "bg-slate-900 hover:bg-slate-800 text-slate-400 border border-slate-800"
+                            : "bg-white dark:bg-dark-surface-container hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant"
                         }`}
                       >
                         Pg {p.pageNumber}
                       </button>
                     ))}
                   </div>
-                  <span className="text-[10px] text-slate-500 font-mono shrink-0 pl-2">
+                  <span className="text-[10px] text-light-on-surface-variant dark:text-dark-on-surface-variant font-mono shrink-0 pl-2">
                     Click page to view
                   </span>
                 </div>
@@ -602,17 +602,17 @@ export default function StudentPDFReader({ theme }: StudentPDFReaderProps) {
         {/* RIGHT COLUMN (6 cols): AI ACADEMIC & STUDY SUITE */}
         <div className="lg:col-span-6 flex flex-col">
           <div className={`flex-1 rounded-2xl border p-5 flex flex-col ${
-            isDark ? "bg-[#05091a]/90 border-slate-800" : "bg-white border-slate-200 shadow-sm"
+            isDark ? "bg-white dark:bg-dark-surface-container border-light-outline-variant dark:border-dark-outline-variant" : "bg-white border-light-outline-variant dark:border-dark-outline-variant shadow-sm"
           }`} id="ai-study-assistant-panel">
             
             {/* Action Tools Carousel / Grid */}
             <div className="mb-4">
               <div className="flex items-center justify-between mb-2">
-                <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+                <span className="text-[11px] font-bold text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase tracking-wider">
                   AI Study Tools
                 </span>
                 <div className="flex items-center gap-1.5">
-                  <span className="text-[11px] text-slate-500">Output Language:</span>
+                  <span className="text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant">Output Language:</span>
                   <select
                     value={selectedLanguage}
                     onChange={(e) => {
@@ -620,7 +620,7 @@ export default function StudentPDFReader({ theme }: StudentPDFReaderProps) {
                       handleRunAnalysis(activeTab);
                     }}
                     className={`text-[11px] font-bold py-1 px-2 rounded-lg border outline-none cursor-pointer ${
-                      isDark ? "bg-slate-900 border-slate-700 text-slate-200" : "bg-slate-100 border-slate-300 text-slate-800"
+                      isDark ? "bg-white dark:bg-dark-surface-container border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface" : "bg-light-surface-container dark:bg-dark-surface-container border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface"
                     }`}
                   >
                     <option value="en">English</option>
@@ -642,8 +642,8 @@ export default function StudentPDFReader({ theme }: StudentPDFReaderProps) {
                         isActive
                           ? "bg-gradient-to-r from-rose-600 to-pink-600 text-white font-bold shadow-md shadow-rose-500/20"
                           : isDark
-                            ? "bg-slate-900/80 hover:bg-slate-800 text-slate-300 border border-slate-800"
-                            : "bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200"
+                            ? "bg-white dark:bg-dark-surface-container hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant"
+                            : "bg-light-surface-container dark:bg-dark-surface-container hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant"
                       }`}
                       id={`btn-tool-tab-${tab.id}`}
                     >
@@ -666,7 +666,7 @@ export default function StudentPDFReader({ theme }: StudentPDFReaderProps) {
               className="mb-4"
             >
               <div className={`flex items-center gap-2 p-1.5 rounded-xl border transition-all ${
-                isDark ? "bg-slate-950 border-slate-800 focus-within:border-rose-500" : "bg-slate-50 border-slate-300 focus-within:border-rose-500"
+                isDark ? "bg-light-surface-container-low dark:bg-dark-surface-container-low border-light-outline-variant dark:border-dark-outline-variant focus-within:border-rose-500" : "bg-light-surface-container-low dark:bg-dark-surface-container-low border-light-outline-variant dark:border-dark-outline-variant focus-within:border-rose-500"
               }`}>
                 <MessageSquare className="w-4 h-4 text-rose-400 ml-2 shrink-0" />
                 <input
@@ -674,7 +674,7 @@ export default function StudentPDFReader({ theme }: StudentPDFReaderProps) {
                   value={customQuestion}
                   onChange={(e) => setCustomQuestion(e.target.value)}
                   placeholder={filename ? `Ask a question about ${filename} (page ${currentPage})...` : "Ask a question about your document..."}
-                  className="flex-1 bg-transparent border-none outline-none text-xs text-slate-200 placeholder:text-slate-500 py-1"
+                  className="flex-1 bg-transparent border-none outline-none text-xs text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:text-dark-on-surface-variant py-1"
                   id="input-ask-pdf"
                 />
                 <button
@@ -690,7 +690,7 @@ export default function StudentPDFReader({ theme }: StudentPDFReaderProps) {
 
             {/* Generated AI Content Results Viewport */}
             <div className={`flex-1 overflow-y-auto p-4 rounded-xl border relative ${
-              isDark ? "bg-[#030617] border-slate-800/80 text-slate-200" : "bg-slate-50 border-slate-200 text-slate-800"
+              isDark ? "bg-white dark:bg-dark-surface-container border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface" : "bg-light-surface-container-low dark:bg-dark-surface-container-low border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface"
             }`}>
               {loadingAnalysis ? (
                 <div className="h-full flex items-center justify-center py-16">
@@ -701,7 +701,7 @@ export default function StudentPDFReader({ theme }: StudentPDFReaderProps) {
                   {analysisResult}
                 </div>
               ) : (
-                <div className="h-full flex flex-col items-center justify-center py-16 text-center text-slate-500">
+                <div className="h-full flex flex-col items-center justify-center py-16 text-center text-light-on-surface-variant dark:text-dark-on-surface-variant">
                   <GraduationCap className="w-10 h-10 opacity-30 mb-2" />
                   <p className="text-xs">Select any study tool above to extract university-ready answers.</p>
                 </div>
@@ -710,12 +710,12 @@ export default function StudentPDFReader({ theme }: StudentPDFReaderProps) {
 
             {/* Results Action Bar: Copy, Download Notes, Save to Folder */}
             {analysisResult && (
-              <div className="mt-3 pt-3 border-t border-slate-800/60 flex flex-wrap items-center justify-between gap-2">
+              <div className="mt-3 pt-3 border-t border-light-outline-variant dark:border-dark-outline-variant flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <button
                     onClick={handleCopy}
                     className={`py-1.5 px-3 rounded-lg border text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-all ${
-                      isDark ? "border-slate-800 hover:bg-slate-800 text-slate-300" : "border-slate-300 hover:bg-slate-100 text-slate-700"
+                      isDark ? "border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high text-light-on-surface-variant dark:text-dark-on-surface-variant" : "border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface"
                     }`}
                     title="Copy to clipboard"
                     id="btn-copy-pdf-notes"
@@ -727,7 +727,7 @@ export default function StudentPDFReader({ theme }: StudentPDFReaderProps) {
                   <button
                     onClick={handleDownload}
                     className={`py-1.5 px-3 rounded-lg border text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-all ${
-                      isDark ? "border-slate-800 hover:bg-slate-800 text-slate-300" : "border-slate-300 hover:bg-slate-100 text-slate-700"
+                      isDark ? "border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high text-light-on-surface-variant dark:text-dark-on-surface-variant" : "border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface"
                     }`}
                     title="Download notes as TXT"
                     id="btn-download-pdf-notes"
@@ -741,7 +741,7 @@ export default function StudentPDFReader({ theme }: StudentPDFReaderProps) {
                   <button
                     onClick={() => handleSaveToFolder("Study Workspaces")}
                     className={`py-1.5 px-3 rounded-lg border text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-all ${
-                      savedFolder ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-400" : isDark ? "border-slate-800 hover:bg-slate-800 text-slate-300" : "border-slate-300 hover:bg-slate-100 text-slate-700"
+                      savedFolder ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-400" : isDark ? "border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high text-light-on-surface-variant dark:text-dark-on-surface-variant" : "border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface"
                     }`}
                     title="Save to Workspace Folder"
                     id="btn-save-pdf-to-folder"
