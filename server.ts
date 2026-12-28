@@ -2,7 +2,7 @@ import "dotenv/config";
 import express from "express";
 import path from "path";
 import fs from "fs";
-import { createServer as createViteServer } from "vite";
+import os from "os";
 import { GoogleGenAI } from "@google/genai";
 import crypto from "crypto";
 import { getLiveWorldUpdates, getLiveWeather, getLiveFinance } from "./src/services/liveWorldService";
@@ -15,10 +15,19 @@ import {
   type APIStatus
 } from "./src/services/apiRegistry";
 
-// Ensure local storage directory exists for persistence
-const DATA_DIR = path.join(process.cwd(), "data");
-if (!fs.existsSync(DATA_DIR)) {
-  fs.mkdirSync(DATA_DIR, { recursive: true });
+// Detect serverless deployment (e.g., Vercel) where process.cwd() is read-only
+const isServerlessRuntime = Boolean(process.env.VERCEL || process.env.OMNI_SERVERLESS === "true");
+
+// Ensure storage directory exists (use /tmp on read-only serverless hosts)
+const DATA_DIR = isServerlessRuntime
+  ? path.join(os.tmpdir(), "omni-data")
+  : path.join(process.cwd(), "data");
+try {
+  if (!fs.existsSync(DATA_DIR)) {
+    fs.mkdirSync(DATA_DIR, { recursive: true });
+  }
+} catch (err) {
+  console.warn("Could not initialize persistent data directory:", err);
 }
 
 const DB_PATH = path.join(DATA_DIR, "db.json");
@@ -333,9 +342,10 @@ async function runFastInteractionStream(
   }
 }
 
-async function startServer() {
+export async function createApp(): Promise<express.Express> {
   const app = express();
-  const PORT = 3000;
+  const PORT = Number(process.env.PORT) || 3000;
+  void PORT;
 
   // Support large Base64 uploads for Google Lens image searches
   app.use(express.json({ limit: "15mb" }));
@@ -3813,26 +3823,37 @@ Return ONLY the prompt text.`
     }
   });
 
-  // --- VITE MIDDLEWARE SETUP ---
-  if (process.env.NODE_ENV !== "production") {
-    const vite = await createViteServer({
-      server: { middlewareMode: true },
-      appType: "spa",
-    });
-    app.use(vite.middlewares);
-  } else {
-    const distPath = path.join(process.cwd(), "dist");
-    app.use(express.static(distPath));
-    app.get("*", (req, res) => {
-      res.sendFile(path.join(distPath, "index.html"));
-    });
+  // --- VITE MIDDLEWARE / STATIC SERVING (skipped in serverless runtimes like Vercel) ---
+  if (!isServerlessRuntime) {
+    if (process.env.NODE_ENV !== "production") {
+      const { createServer: createViteServer } = await import("vite");
+      const vite = await createViteServer({
+        server: { middlewareMode: true },
+        appType: "spa",
+      });
+      app.use(vite.middlewares);
+    } else {
+      const distPath = path.join(process.cwd(), "dist");
+      app.use(express.static(distPath));
+      app.get("*", (_req, res) => {
+        res.sendFile(path.join(distPath, "index.html"));
+      });
+    }
   }
 
+  return app;
+}
+
+async function startServer() {
+  const app = await createApp();
+  const PORT = Number(process.env.PORT) || 3000;
   app.listen(PORT, "0.0.0.0", () => {
     console.log(`Server running on http://localhost:${PORT}`);
   });
 }
 
-startServer().catch(err => {
-  console.error("Failed to start server:", err);
-});
+if (!isServerlessRuntime) {
+  startServer().catch(err => {
+    console.error("Failed to start server:", err);
+  });
+}

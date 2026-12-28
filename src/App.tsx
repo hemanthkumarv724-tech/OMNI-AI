@@ -594,11 +594,13 @@ export default function App() {
 
         if (!fallbackRes.ok || !fallbackData) {
           setSearchStatus('error');
-          setSearchError(
+          const fallbackMessage =
             fallbackData?.error ||
             fallbackData?.message ||
-            "Search service is temporarily unavailable. Please retry."
-          );
+            (fallbackRes.status === 404
+              ? "Search API endpoint was not found on this deployment. Ensure backend API routes and GEMINI_API_KEY are deployed."
+              : "Search service is temporarily unavailable. Please retry.");
+          setSearchError(fallbackMessage);
           return;
         }
 
