@@ -2635,77 +2635,77 @@ MANDATORY INSTRUCTIONS:
   const aiAnswerCache = new Map<string, { answer: string; timestamp: number }>();
   const visionCache = new Map<string, any>();
 
-  // Smart suggestions / autocomplete API (instant, high-performance, rate-limit safe)
+  // Real-time search suggestions cache (5-minute TTL, zero hardcoded suggestions)
+  const suggestCache = new Map<string, { items: string[]; timestamp: number }>();
+
+  // Smart suggestions / autocomplete API — real live provider only (DuckDuckGo -> Wikipedia fallback)
   app.get("/api/suggest", async (req, res) => {
     const rawText = (req.query.q as string) || "";
     const text = rawText.trim();
-    if (!text) return res.json([]);
+    if (text.length < 2) return res.json([]);
 
-    const lower = text.toLowerCase();
+    const cacheKey = text.toLowerCase();
+    const cached = suggestCache.get(cacheKey);
+    if (cached && Date.now() - cached.timestamp < 5 * 60 * 1000) {
+      return res.json(cached.items);
+    }
 
-    // Comprehensive search suggestion database
-    const searchCorpus = [
-      // Custom knowledge
-      "who is the founder",
-      "founder of this website",
-      "who created this platform",
-      "who is the ceo",
-      "ceo of this website",
-      
-      // Technology & AI
-      "artificial intelligence latest trends",
-      "ai search engine architecture",
-      "how does machine learning work",
-      "deep learning neural networks explained",
-      "generative ai models comparison 2026",
-      "quantum computing simplified",
-      "react server components tutorial",
-      "next.js vs vite react fullstack",
-      "typescript best practices",
-      "tailwind css tips and tricks",
-      "web speech api javascript tutorial",
-      "computer vision object detection algorithms",
-      "fastapi python rest api",
-      "mongodb indexing and performance",
-      "docker containerization guide",
-      "kubernetes cluster setup",
-      "webassembly performance benchmarks",
-      
-      // General Knowledge & Trends
-      "space exploration missions 2026",
-      "james webb space telescope discoveries",
-      "renewable energy innovations",
-      "sustainable architecture design",
-      "electric vehicle battery technology",
-      "best productivity frameworks",
-      "how to build habit systems",
-      "top travel destinations 2026",
-      "healthy mediterranean diet recipes",
-      "modern minimal desk setups",
-      "cryptocurrency market analysis",
-      "cybersecurity best practices for developers"
-    ];
+    const fetchWithTimeout = async (url: string, ms = 2500) => {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), ms);
+      try {
+        const r = await fetch(url, {
+          signal: controller.signal,
+          headers: { "User-Agent": "OMNI-Search/1.0" }
+        });
+        if (!r.ok) return null;
+        return await r.json();
+      } catch {
+        return null;
+      } finally {
+        clearTimeout(timer);
+      }
+    };
 
-    // Find matches starting with or containing query
-    const prefixMatches = searchCorpus.filter(t => t.toLowerCase().startsWith(lower));
-    const containingMatches = searchCorpus.filter(t => !t.toLowerCase().startsWith(lower) && t.toLowerCase().includes(lower));
+    let items: string[] = [];
 
-    const combined = [...new Set([...prefixMatches, ...containingMatches])];
+    // 1. Primary: DuckDuckGo keyless autocomplete
+    const ddgData: any = await fetchWithTimeout(
+      `https://duckduckgo.com/ac/?q=${encodeURIComponent(text)}&type=list`
+    );
+    if (Array.isArray(ddgData) && Array.isArray(ddgData[1])) {
+      items = ddgData[1]
+        .filter((s: any): s is string => typeof s === "string" && s.trim().length > 0)
+        .map((s: string) => s.trim())
+        .slice(0, 6);
+    }
 
-    // Dynamic autocomplete patterns
-    const dynamicSuggestions = [
-      text,
-      `${text} overview`,
-      `${text} definition`,
-      `${text} tutorial`,
-      `${text} latest news`,
-      `how to use ${text}`,
-      `best ${text} tools`,
-      `why is ${text} important`
-    ];
+    // 2. Fallback: Wikipedia OpenSearch API
+    if (items.length === 0) {
+      const wikiData: any = await fetchWithTimeout(
+        `https://en.wikipedia.org/w/api.php?action=opensearch&search=${encodeURIComponent(text)}&limit=6&namespace=0&format=json`
+      );
+      if (Array.isArray(wikiData) && Array.isArray(wikiData[1])) {
+        items = wikiData[1]
+          .filter((s: any): s is string => typeof s === "string" && s.trim().length > 0)
+          .map((s: string) => s.trim())
+          .slice(0, 6);
+      }
+    }
 
-    const results = [...new Set([...combined, ...dynamicSuggestions])].slice(0, 6);
-    return res.json(results);
+    // Deduplicate case-insensitively and never inject hardcoded fallback phrases
+    const seen = new Set<string>();
+    const unique = items.filter(item => {
+      const k = item.toLowerCase();
+      if (seen.has(k)) return false;
+      seen.add(k);
+      return true;
+    }).slice(0, 6);
+
+    if (unique.length > 0) {
+      suggestCache.set(cacheKey, { items: unique, timestamp: Date.now() });
+    }
+    return res.json(unique);
   });
 
   // AI Answer Overviews (Perplexity/Google AI Overview)

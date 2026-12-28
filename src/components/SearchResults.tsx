@@ -54,15 +54,12 @@ export default function SearchResults({
   const [faviconErrors, setFaviconErrors] = useState<Record<string, boolean>>({});
 
   const [editableQuery, setEditableQuery] = useState(query);
-  const [suggestions, setSuggestions] = useState<string[]>([]);
-  const [showSuggestions, setShowSuggestions] = useState(false);
   const [isListening, setIsListening] = useState(false);
   const [webTabResults, setWebTabResults] = useState<WebResult[]>([]);
   const [webStatus, setWebStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [webError, setWebError] = useState<string | null>(null);
   const [webFetchedFor, setWebFetchedFor] = useState<string>("");
   const webAbortRef = useRef<AbortController | null>(null);
-  const suggestionsRef = useRef<HTMLDivElement>(null);
   const recognitionRef = useRef<any>(null);
 
   const fetchIndependentWebResults = async (targetQuery: string) => {
@@ -193,59 +190,11 @@ export default function SearchResults({
       rec.onend = () => setIsListening(false);
       recognitionRef.current = rec;
     }
-
-    const handleClickOutside = (e: MouseEvent) => {
-      if (suggestionsRef.current && !suggestionsRef.current.contains(e.target as Node)) {
-        setShowSuggestions(false);
-      }
-    };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
-
-  useEffect(() => {
-    const clean = editableQuery.trim();
-    if (!clean) {
-      setSuggestions([]);
-      return;
-    }
-    const controller = new AbortController();
-    const timer = setTimeout(() => {
-      fetch(`/api/suggest?q=${encodeURIComponent(clean)}`, {
-        signal: controller.signal
-      })
-        .then(async res => {
-          if (!res.ok) return [];
-          const text = await res.text();
-          if (!text) return [];
-          try {
-            const data = JSON.parse(text);
-            return Array.isArray(data) ? data : [];
-          } catch {
-            return [];
-          }
-        })
-        .then(data => {
-          if (!controller.signal.aborted) {
-            setSuggestions(data);
-          }
-        })
-        .catch(() => {
-          if (!controller.signal.aborted) {
-            setSuggestions([]);
-          }
-        });
-    }, 200);
-    return () => {
-      clearTimeout(timer);
-      controller.abort();
-    };
-  }, [editableQuery]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!editableQuery.trim()) return;
-    setShowSuggestions(false);
     onFollowUpSearch(editableQuery.trim());
   };
 
@@ -432,94 +381,7 @@ export default function SearchResults({
   const sources = Array.isArray(results.sources) ? results.sources : [];
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-6" id="search-results-page">
-      {/* Top Search Bar */}
-      <div className="mb-6 relative">
-        <form
-          onSubmit={handleSearchSubmit}
-          className="flex items-center gap-2 px-4 py-2 rounded-2xl bg-white dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant focus-within:border-[var(--omni-accent)] shadow-[0_2px_10px_rgba(26,25,21,0.03)] dark:shadow-none transition-colors"
-        >
-          <Search
-            className="w-4 h-4 text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0"
-            aria-hidden="true"
-          />
-
-          <input
-            type="text"
-            value={editableQuery}
-            onChange={(e) => {
-              setEditableQuery(e.target.value);
-              setShowSuggestions(true);
-            }}
-            onFocus={() => setShowSuggestions(true)}
-            placeholder="Search or ask anything..."
-            aria-label="Search or ask anything"
-            className="flex-1 min-w-0 bg-transparent border-none text-sm font-medium outline-none py-1.5 text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant"
-            id="input-results-editable-search"
-          />
-
-          <button
-            type="button"
-            onClick={handleVoiceSearch}
-            className={`p-2 rounded-full transition-colors cursor-pointer ${
-              isListening
-                ? "omni-accent-bg"
-                : "text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container"
-            }`}
-            title="Voice Search"
-            aria-label="Voice search"
-            id="btn-results-voice-mic"
-          >
-            <Mic className="w-4 h-4" />
-          </button>
-
-          {onTriggerLens && (
-            <button
-              type="button"
-              onClick={onTriggerLens}
-              className="p-2 rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors cursor-pointer"
-              title="Visual Search"
-              aria-label="Visual search"
-              id="btn-results-lens-camera"
-            >
-              <Camera className="w-4 h-4" />
-            </button>
-          )}
-
-          <button
-            type="submit"
-            disabled={aiLoading}
-            className="px-4 py-2 min-h-9 rounded-xl omni-accent-bg disabled:opacity-50 disabled:cursor-not-allowed text-xs font-semibold flex items-center gap-1.5 shrink-0 transition-colors cursor-pointer"
-            id="btn-results-research"
-          >
-            <span>Search</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </button>
-        </form>
-
-        {showSuggestions && suggestions.length > 0 && (
-          <div
-            ref={suggestionsRef}
-            className="absolute left-0 right-0 mt-2 rounded-xl border border-light-outline-variant dark:border-dark-outline-variant bg-white dark:bg-dark-surface-container shadow-lg z-40 p-1.5 overflow-hidden"
-          >
-            {suggestions.map((s, idx) => (
-              <button
-                key={idx}
-                type="button"
-                onClick={() => {
-                  setEditableQuery(s);
-                  setShowSuggestions(false);
-                  onFollowUpSearch(s);
-                }}
-                className="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-left rounded-lg text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high transition-colors cursor-pointer"
-              >
-                <Search className="w-3 h-3 text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0" />
-                <span className="truncate">{s}</span>
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
+    <div className="max-w-4xl mx-auto px-4 sm:px-6 pt-6 pb-28" id="search-results-page">
 
       {/* Tabs Bar */}
       <div className="flex items-center justify-between border-b border-light-outline-variant dark:border-dark-outline-variant pb-3 mb-6 gap-4">
@@ -817,6 +679,71 @@ export default function SearchResults({
           )}
         </div>
       )}
+
+      {/* Bottom Search Bar Dock (after search results) */}
+      <div
+        className="fixed bottom-0 inset-x-0 z-30 bg-light-surface/95 dark:bg-dark-surface/95 backdrop-blur-md border-t border-light-outline-variant dark:border-dark-outline-variant px-4 sm:px-6 pt-3 pb-[max(0.85rem,env(safe-area-inset-bottom))]"
+        id="results-bottom-search-dock"
+      >
+        <form
+          onSubmit={handleSearchSubmit}
+          className="max-w-4xl mx-auto flex items-center gap-2 px-4 py-2 rounded-2xl bg-white dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant focus-within:border-[var(--omni-accent)] shadow-[0_2px_10px_rgba(26,25,21,0.03)] dark:shadow-none transition-colors"
+        >
+          <Search
+            className="w-4 h-4 text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0"
+            aria-hidden="true"
+          />
+
+          <input
+            type="text"
+            value={editableQuery}
+            onChange={(e) => setEditableQuery(e.target.value)}
+            enterKeyHint="search"
+            placeholder="Search or ask anything..."
+            aria-label="Search or ask anything"
+            className="flex-1 min-w-0 bg-transparent border-none text-sm font-medium outline-none py-1.5 text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant"
+            id="input-results-editable-search"
+          />
+
+          <button
+            type="button"
+            onClick={handleVoiceSearch}
+            className={`p-2 rounded-full transition-colors cursor-pointer ${
+              isListening
+                ? "omni-accent-bg"
+                : "text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container"
+            }`}
+            title="Voice Search"
+            aria-label="Voice search"
+            id="btn-results-voice-mic"
+          >
+            <Mic className="w-4 h-4" />
+          </button>
+
+          {onTriggerLens && (
+            <button
+              type="button"
+              onClick={onTriggerLens}
+              className="p-2 rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors cursor-pointer"
+              title="Visual Search"
+              aria-label="Visual search"
+              id="btn-results-lens-camera"
+            >
+              <Camera className="w-4 h-4" />
+            </button>
+          )}
+
+          <button
+            type="submit"
+            disabled={aiLoading}
+            className="px-4 py-2 min-h-9 rounded-xl omni-accent-bg disabled:opacity-50 disabled:cursor-not-allowed text-xs font-semibold flex items-center gap-1.5 shrink-0 transition-colors cursor-pointer"
+            id="btn-results-research"
+          >
+            <span>Search</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </button>
+        </form>
+      </div>
     </div>
   );
 }
