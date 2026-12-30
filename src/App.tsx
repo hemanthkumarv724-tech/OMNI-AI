@@ -3,7 +3,7 @@ import { X } from "lucide-react";
 
 import { 
   WebResult, ImageResult, VideoResult, 
-  BookmarkItem, UserProfile, SearchSettings, AppView 
+  BookmarkItem, UserProfile, SearchSettings, AppView, SearchTurn
 } from "./types";
 
 // Core eager shell components for instant initial render
@@ -61,6 +61,7 @@ export default function App() {
   const [aiLoading, setAiLoading] = useState(false);
   const [searchStatus, setSearchStatus] = useState<'idle' | 'loading' | 'success' | 'error' | 'cancelled'>('idle');
   const [searchError, setSearchError] = useState<string | null>(null);
+  const [searchThread, setSearchThread] = useState<SearchTurn[]>([]);
   const searchAbortRef = useRef<AbortController | null>(null);
   const activeQueryRef = useRef<string>("");
 
@@ -408,13 +409,23 @@ export default function App() {
     window.history.replaceState(null, '', '/login');
   };
 
-  // Perform search queries with full request lifecycle (idle/loading/success/error/cancelled), cancellation & streaming
-  const handleSearch = async (query: string, mode: 'web' | 'ai', imageBase64?: string, isRetry = false) => {
+  const updateSearchTurn = (turnId: string, updater: (turn: SearchTurn) => SearchTurn) => {
+    setSearchThread(prev => prev.map(t => (t.id === turnId ? updater(t) : t)));
+  };
+
+  // Perform search queries with full request lifecycle (idle/loading/success/error/cancelled), cancellation, thread append & streaming
+  const handleSearch = async (
+    query: string,
+    mode: 'web' | 'ai',
+    imageBase64?: string,
+    isRetry = false,
+    options?: { append?: boolean; turnId?: string }
+  ) => {
     const clean = query.trim();
     if (!clean) return;
 
     // Prevent accidental duplicate submissions while the same request is in-flight (unless explicitly retrying)
-    if (!isRetry && searchStatus === 'loading' && activeQueryRef.current === clean && searchMode === mode) return;
+    if (!isRetry && !options?.append && searchStatus === 'loading' && activeQueryRef.current === clean && searchMode === mode) return;
 
     // 1. Cancel any previous in-flight search
     if (searchAbortRef.current) {
@@ -429,10 +440,53 @@ export default function App() {
     searchAbortRef.current = abortController;
     activeQueryRef.current = clean;
 
-    // Clear old state immediately so stale results/errors never bleed into the new query
+    const turnId = (isRetry && options?.turnId) ? options.turnId : `turn-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+    const emptyResults = { web: [] as WebResult[], images: [] as ImageResult[], videos: [] as VideoResult[], sources: [] as WebResult[] };
+
+    if (isRetry && options?.turnId) {
+      updateSearchTurn(turnId, t => ({
+        ...t,
+        aiAnswer: "",
+        aiLoading: true,
+        searchError: null,
+        results: emptyResults
+      }));
+    } else if (options?.append) {
+      const newTurn: SearchTurn = {
+        id: turnId,
+        query: clean,
+        mode,
+        imagePreview: imageBase64,
+        aiAnswer: "",
+        aiLoading: true,
+        searchError: null,
+        results: emptyResults,
+        timestamp: Date.now()
+      };
+      setSearchThread(prev => [
+        ...prev.map(t => (t.aiLoading ? { ...t, aiLoading: false } : t)),
+        newTurn
+      ]);
+    } else {
+      setSearchThread([
+        {
+          id: turnId,
+          query: clean,
+          mode,
+          imagePreview: imageBase64,
+          aiAnswer: "",
+          aiLoading: true,
+          searchError: null,
+          results: emptyResults,
+          timestamp: Date.now()
+        }
+      ]);
+    }
+
+    // Clear top-level active pointers immediately so stale results/errors never bleed into the new query
     setSearchQuery(clean);
     setSearchMode(mode);
-    setResults({ web: [], images: [], videos: [], sources: [] });
+    setResults(emptyResults);
     setAiAnswer("");
     setSearchError(null);
     setSearchStatus('loading');
@@ -442,9 +496,11 @@ export default function App() {
     // Quick offline detection
     if (typeof navigator !== "undefined" && navigator.onLine === false) {
       window.clearTimeout(timeoutId);
+      const offlineMsg = "Network unavailable. Check your internet connection and retry.";
       setAiLoading(false);
       setSearchStatus('error');
-      setSearchError("Network unavailable. Check your internet connection and retry.");
+      setSearchError(offlineMsg);
+      updateSearchTurn(turnId, t => ({ ...t, aiLoading: false, searchError: offlineMsg }));
       return;
     }
 
@@ -517,6 +573,12 @@ export default function App() {
               setSearchStatus('success');
             }
             setAiAnswer(prev => prev + event.text);
+            updateSearchTurn(turnId, t => ({
+              ...t,
+              aiAnswer: t.aiAnswer + event.text,
+              aiLoading: false,
+              searchError: null
+            }));
           } else if (event.type === "done" && event.metadata) {
             streamSucceeded = true;
             setResults(event.metadata);
@@ -524,6 +586,12 @@ export default function App() {
               hasReceivedFirstToken = true;
               setAiAnswer(event.metadata.aiSummary);
             }
+            updateSearchTurn(turnId, t => ({
+              ...t,
+              results: event.metadata,
+              aiAnswer: t.aiAnswer || event.metadata.aiSummary || "",
+              aiLoading: false
+            }));
             setSearchStatus('success');
             setAiLoading(false);
           } else if (event.type === "error") {
@@ -534,6 +602,14 @@ export default function App() {
               }
               setSearchError(streamErrorMsg);
               setSearchStatus('error');
+              updateSearchTurn(turnId, t => ({
+                ...t,
+                results: event.metadata || t.results,
+                searchError: streamErrorMsg,
+                aiLoading: false
+              }));
+            } else {
+              updateSearchTurn(turnId, t => ({ ...t, aiLoading: false }));
             }
             setAiLoading(false);
           }
@@ -564,12 +640,15 @@ export default function App() {
     } catch (e: any) {
       if (e?.name === "AbortError") {
         if (timedOut && searchAbortRef.current === abortController) {
+          const timeoutMsg = "Search request timed out. Please retry.";
           setSearchStatus('error');
-          setSearchError("Search request timed out. Please retry.");
+          setSearchError(timeoutMsg);
           setAiLoading(false);
+          updateSearchTurn(turnId, t => ({ ...t, aiLoading: false, searchError: timeoutMsg }));
         } else if (searchAbortRef.current === abortController) {
           setSearchStatus('cancelled');
           setAiLoading(false);
+          updateSearchTurn(turnId, t => ({ ...t, aiLoading: false }));
         }
         return;
       }
@@ -603,6 +682,7 @@ export default function App() {
               ? "Search API endpoint was not found on this deployment. Ensure backend API routes and GEMINI_API_KEY are deployed."
               : "Search service is temporarily unavailable. Please retry.");
           setSearchError(fallbackMessage);
+          updateSearchTurn(turnId, t => ({ ...t, aiLoading: false, searchError: fallbackMessage }));
           return;
         }
 
@@ -611,36 +691,54 @@ export default function App() {
           setAiAnswer(fallbackData.aiSummary);
           setSearchError(null);
           setSearchStatus('success');
+          updateSearchTurn(turnId, t => ({
+            ...t,
+            results: fallbackData,
+            aiAnswer: fallbackData.aiSummary,
+            searchError: null,
+            aiLoading: false
+          }));
         } else if (fallbackData.error) {
           setSearchStatus('error');
           setSearchError(fallbackData.error);
+          updateSearchTurn(turnId, t => ({
+            ...t,
+            results: fallbackData,
+            searchError: fallbackData.error,
+            aiLoading: false
+          }));
         } else {
+          const emptyMsg = "No response received for this query. Please retry.";
           setSearchStatus('error');
-          setSearchError("No response received for this query. Please retry.");
+          setSearchError(emptyMsg);
+          updateSearchTurn(turnId, t => ({ ...t, aiLoading: false, searchError: emptyMsg }));
         }
       } catch (fallbackErr: any) {
         if (fallbackErr?.name === "AbortError") {
           if (timedOut && searchAbortRef.current === abortController) {
+            const timeoutMsg = "Search request timed out. Please retry.";
             setSearchStatus('error');
-            setSearchError("Search request timed out. Please retry.");
+            setSearchError(timeoutMsg);
+            updateSearchTurn(turnId, t => ({ ...t, aiLoading: false, searchError: timeoutMsg }));
           }
           return;
         }
         if (searchAbortRef.current === abortController) {
           console.error("Search execution fallback error:", fallbackErr);
           const isOffline = typeof navigator !== "undefined" && navigator.onLine === false;
+          const msg = isOffline
+            ? "Network unavailable. Check your internet connection and retry."
+            : "Search service is temporarily unavailable. Please retry.";
           setSearchStatus('error');
-          setSearchError(
-            isOffline
-              ? "Network unavailable. Check your internet connection and retry."
-              : "Search service is temporarily unavailable. Please retry."
-          );
+          setSearchError(msg);
+          updateSearchTurn(turnId, t => ({ ...t, aiLoading: false, searchError: msg }));
         }
       }
     } finally {
       window.clearTimeout(timeoutId);
       if (searchAbortRef.current === abortController) {
         setAiLoading(false);
+        updateSearchTurn(turnId, t => ({ ...t, aiLoading: false }));
       }
     }
   };
@@ -823,12 +921,15 @@ export default function App() {
               aiAnswer={aiAnswer}
               aiLoading={aiLoading}
               searchError={searchError}
+              turns={searchThread}
               onRetry={() => handleSearch(searchQuery, searchMode, undefined, true)}
+              onRetryTurn={(turnId, q, m) => handleSearch(q, m, undefined, true, { turnId })}
               onBookmark={handleBookmark}
               savedBookmarks={savedBookmarks}
               settings={settings}
               theme={theme}
-              onFollowUpSearch={(q) => handleSearch(q, searchMode)}
+              onFollowUpSearch={(q) => handleSearch(q, searchMode, undefined, false, { append: true })}
+              onAttachImageSearch={(q, base64) => handleSearch(q, 'ai', base64, false, { append: true })}
               onTriggerLens={() => setLensModalOpen(true)}
             />
           </div>

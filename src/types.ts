@@ -248,3 +248,22 @@ export interface SystemAdminStats {
 }
 
 export type AdminStats = SystemAdminStats;
+
+export interface SearchTurn {
+  id: string;
+  query: string;
+  mode: 'web' | 'ai';
+  imagePreview?: string;
+  aiAnswer: string;
+  aiLoading: boolean;
+  searchError: string | null;
+  results: {
+    web: WebResult[];
+    images?: ImageResult[];
+    videos?: VideoResult[];
+    intent?: "direct_answer" | "web_request" | "current_info";
+    sources?: WebResult[];
+  };
+  timestamp: number;
+}
+
