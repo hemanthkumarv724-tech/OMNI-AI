@@ -443,6 +443,32 @@ export default function App() {
     const turnId = (isRetry && options?.turnId) ? options.turnId : `turn-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
     const emptyResults = { web: [] as WebResult[], images: [] as ImageResult[], videos: [] as VideoResult[], sources: [] as WebResult[] };
 
+    // Build recent conversation context for follow-ups (and retries of follow-up turns)
+    const conversationHistory = (() => {
+      if (isRetry && options?.turnId) {
+        const targetIndex = searchThread.findIndex(t => t.id === options.turnId);
+        const priorTurns = targetIndex > 0 ? searchThread.slice(0, targetIndex) : [];
+        return priorTurns
+          .filter(t => t.query && t.aiAnswer && !t.searchError)
+          .slice(-4)
+          .map(t => ({
+            query: t.query.slice(0, 400),
+            answer: t.aiAnswer.slice(0, 900)
+          }));
+      }
+      if (options?.append) {
+        return searchThread
+          .filter(t => t.query && t.aiAnswer && !t.searchError)
+          .slice(-4)
+          .map(t => ({
+            query: t.query.slice(0, 400),
+            answer: t.aiAnswer.slice(0, 900)
+          }));
+      }
+      return [] as Array<{ query: string; answer: string }>;
+    })();
+    const hasConversationHistory = conversationHistory.length > 0;
+
     if (isRetry && options?.turnId) {
       updateSearchTurn(turnId, t => ({
         ...t,
@@ -536,10 +562,17 @@ export default function App() {
     let streamSucceeded = false;
 
     try {
-      // 2. Streaming Search (/api/search/stream)
-      const streamRes = await fetch(`/api/search/stream?q=${encodedQ}&tz=${encodedTz}`, {
-        signal: abortController.signal
-      });
+      // 2. Streaming Search (/api/search/stream — POST with history for follow-ups, GET for fresh searches)
+      const streamRes = hasConversationHistory
+        ? await fetch("/api/search/stream", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ query: clean, tz: userTz, history: conversationHistory }),
+            signal: abortController.signal
+          })
+        : await fetch(`/api/search/stream?q=${encodedQ}&tz=${encodedTz}`, {
+            signal: abortController.signal
+          });
 
       const contentType = streamRes.headers.get("content-type") || "";
       if (!streamRes.ok || !streamRes.body || !contentType.includes("text/event-stream")) {
@@ -660,9 +693,16 @@ export default function App() {
 
       // 3. Non-streaming fallback (/api/search)
       try {
-        const fallbackRes = await fetch(`/api/search?q=${encodedQ}&tz=${encodedTz}`, {
-          signal: abortController.signal
-        });
+        const fallbackRes = hasConversationHistory
+          ? await fetch("/api/search", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ query: clean, tz: userTz, history: conversationHistory }),
+              signal: abortController.signal
+            })
+          : await fetch(`/api/search?q=${encodedQ}&tz=${encodedTz}`, {
+              signal: abortController.signal
+            });
         const rawText = await fallbackRes.text();
         let fallbackData: any = null;
         try {
@@ -878,6 +918,15 @@ export default function App() {
         user={user}
         activeView={activeView}
         onNavigate={handleNavigate}
+        onNewChat={() => {
+          setSearchQuery("");
+          setSearchThread([]);
+          setResults([]);
+          setAiAnswer(null);
+          setSearchError(null);
+          setSearchMode("ai");
+          handleNavigate("home");
+        }}
         onSignOut={handleSignOut}
         onOpenAuth={() => setAuthModalOpen(true)}
         settings={settings}

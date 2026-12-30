@@ -2081,16 +2081,68 @@ export async function createApp(): Promise<express.Express> {
     return mentionsLeaderRole || mentionsFullIdentity;
   }
 
-  function buildSearchPrompt(cleanQuery: string, intent: string, topSnippets: string): string {
-    const isLeaderQuery = isSpecificOmniLeaderQuery(cleanQuery);
+  type ConversationTurn = { query: string; answer: string };
+
+  function normalizeConversationHistory(raw: any): ConversationTurn[] {
+    let list: any = raw;
+    if (typeof list === "string") {
+      try {
+        list = JSON.parse(list);
+      } catch {
+        return [];
+      }
+    }
+    if (!Array.isArray(list)) return [];
+    return list
+      .filter((item) => item && typeof item.query === "string" && item.query.trim().length > 0)
+      .slice(-4)
+      .map((item) => ({
+        query: item.query.trim().slice(0, 400),
+        answer: typeof item.answer === "string" ? item.answer.trim().slice(0, 1000) : ""
+      }));
+  }
+
+  function isFollowUpAboutOmniLeader(cleanQuery: string, history: ConversationTurn[]): boolean {
+    if (history.length === 0) return false;
+    const lastTurn = history[history.length - 1];
+    const mentionsOmniInLastTurn = /\bomni\b/i.test(lastTurn.query);
+    const asksLeaderRole = /\b(ceo|founder|creator|owner|who built|who made|who created|launch(?:ed)?|created date|when was it made)\b/i.test(cleanQuery);
+    const mentionsOtherCompany = /\b(apple|google|microsoft|tesla|amazon|meta|openai|nvidia|netflix|adobe|samsung|infosys|tcs|wipro)\b/i.test(cleanQuery);
+    return mentionsOmniInLastTurn && asksLeaderRole && !mentionsOtherCompany;
+  }
+
+  function formatConversationContextBlock(cleanQuery: string, history: ConversationTurn[]): string {
+    if (history.length === 0) return "";
+    const formatted = history
+      .map((turn, idx) => {
+        const answerPart = turn.answer ? `\nAssistant: ${turn.answer}` : "";
+        return `[Turn ${idx + 1}]\nUser: ${turn.query}${answerPart}`;
+      })
+      .join("\n\n");
+
+    return `Previous conversation in this session (oldest to newest):
+${formatted}
+
+New user message: "${cleanQuery}"
+
+CONVERSATION CONTEXT RULE (CRITICAL):
+- Carefully determine whether the new user message is related to the previous conversation (for example: pronouns like "it", "they", "this", "that", "he", "she", "its", short follow-ups like "explain more", "give an example", "pros and cons", "why?", "how does it work", "write code for it", "in Python", "what about India?", "compare with...", or questions clearly continuing the same topic).
+- If it IS related: use the previous conversation context to understand the topic and resolve references, then answer directly and accurately as a seamless continuation.
+- If it is NOT related (it asks about a completely different topic, person, or subject): IGNORE the previous conversation completely and answer the new question cleanly on its own as a fresh standalone question.
+- Do NOT say "This is a related question" or "This is a different question" — just respond naturally with the right answer.
+`;
+  }
+
+  function buildSearchPrompt(cleanQuery: string, intent: string, topSnippets: string, history: ConversationTurn[] = []): string {
+    const isLeaderQuery = isSpecificOmniLeaderQuery(cleanQuery) || isFollowUpAboutOmniLeader(cleanQuery, history);
     const platformContext = isLeaderQuery
       ? `Platform context: OMNI is an AI-powered search, Q&A, translation, document analysis, and live world updates platform created on 08/08/2026 by Founder & CEO VASANNAGARI HEMANTH KUMAR (V HEMANTH KUMAR).`
       : `Platform context: OMNI is an AI-powered search, Q&A, translation, document analysis, and live world updates platform created on 08/08/2026.`;
+    const conversationBlock = formatConversationContextBlock(cleanQuery, history);
     if (intent === "direct_answer") {
       return `You are OMNI Search Engine.
 ${platformContext}
-The user asked a direct question: "${cleanQuery}".
-MANDATORY INSTRUCTIONS:
+${conversationBlock ? `${conversationBlock}\n` : `The user asked a direct question: "${cleanQuery}".\n`}MANDATORY INSTRUCTIONS:
 - Give a clear, direct, and accurate answer to the exact question asked.
 - ${isLeaderQuery
     ? "The user explicitly asked about OMNI's leadership/creator; answer using the verified platform context above accurately and concisely."
@@ -2102,7 +2154,7 @@ MANDATORY INSTRUCTIONS:
 - If you cannot verify a real-time fact, state the limitation clearly.`;
     } else if (intent === "web_request") {
       return `You are OMNI Search Engine.
-The user explicitly asked to find websites/sources for: "${cleanQuery}".
+${conversationBlock ? `${conversationBlock}\n` : ""}The user explicitly asked to find websites/sources for: "${cleanQuery}".
 Verified live sources available:
 ${topSnippets || "No live web snippets available."}
 
@@ -2113,7 +2165,7 @@ MANDATORY INSTRUCTIONS:
 - Keep it clean, direct, and well-structured.`;
     } else if (intent === "news_event") {
       return `You are OMNI Search Engine.
-The user is requesting live news or current events: "${cleanQuery}".
+${conversationBlock ? `${conversationBlock}\n` : ""}The user is requesting live news or current events: "${cleanQuery}".
 Verified real-time news reports:
 ${topSnippets || "No live wire reports returned."}
 
@@ -2124,7 +2176,7 @@ MANDATORY INSTRUCTIONS:
 - Keep the response organized, scannable, and directly relevant.`;
     } else {
       return `You are OMNI Search Engine.
-The user is requesting current/recent information: "${cleanQuery}".
+${conversationBlock ? `${conversationBlock}\n` : ""}The user is requesting current/recent information: "${cleanQuery}".
 Verified live sources available:
 ${topSnippets || "No live web snippets available."}
 
@@ -2196,8 +2248,10 @@ MANDATORY INSTRUCTIONS:
   const handleSearchSynthesis = async (req: any, res: any) => {
     const requestId = createRequestId();
     res.setHeader("X-Request-Id", requestId);
-    const query = (req.method === 'POST' ? req.body?.query : (req.query.q || req.query.query)) || "";
+    const query = (req.method === 'POST' ? (req.body?.query || req.body?.q) : (req.query.q || req.query.query)) || "";
     const cleanQuery = String(query).trim();
+    const conversationHistory = normalizeConversationHistory(req.method === 'POST' ? req.body?.history : req.query.history);
+    const hasConversationHistory = conversationHistory.length > 0;
 
     if (!cleanQuery) {
       return res.status(400).json({
@@ -2256,8 +2310,8 @@ MANDATORY INSTRUCTIONS:
     const isCurrentInfoRequest = isWorldNewsRequest || /\b(latest|recent|current|news|today|updates?|schemes?|202[5-9])\b/i.test(cleanQuery);
     const detectedIntent = isWorldNewsRequest ? "news_event" : isWebsiteRequest ? "web_request" : isCurrentInfoRequest ? "current_info" : "direct_answer";
 
-    // 1. Check Cache first: Instant (<2ms) return for cached queries (never cache current info or news)
-    if (!isCurrentInfoRequest && searchResponseCache.has(cacheKey)) {
+    // 1. Check Cache first: Instant (<2ms) return for cached standalone queries (never cache current info, news, or follow-ups)
+    if (!isCurrentInfoRequest && !hasConversationHistory && searchResponseCache.has(cacheKey)) {
       const cached = searchResponseCache.get(cacheKey)!;
       if (Date.now() - cached.timestamp < 3600000) {
         return res.json(cached.data);
@@ -2294,7 +2348,7 @@ MANDATORY INSTRUCTIONS:
       } else {
         try {
           const topSnippets = validWebResults.slice(0, 6).map(r => `[${r.siteName}] ${r.title} (${r.url}): ${r.snippet}`).join("\n\n");
-          const prompt = buildSearchPrompt(cleanQuery, detectedIntent, topSnippets);
+          const prompt = buildSearchPrompt(cleanQuery, detectedIntent, topSnippets, conversationHistory);
           aiSummary = await runFastInteraction({ input: prompt, timeoutMs: 20000, retries: 1 });
         } catch (geminiErr: any) {
           aiError = classifyAIError(geminiErr);
@@ -2362,7 +2416,7 @@ MANDATORY INSTRUCTIONS:
         relatedSearches: []
       };
 
-      if (!isCurrentInfoRequest && aiSummary) {
+      if (!isCurrentInfoRequest && !hasConversationHistory && aiSummary) {
         searchResponseCache.set(cacheKey, { data: responsePayload, timestamp: Date.now() });
       }
 
@@ -2397,8 +2451,10 @@ MANDATORY INSTRUCTIONS:
   const handleSearchStream = async (req: any, res: any) => {
     const requestId = createRequestId();
     res.setHeader("X-Request-Id", requestId);
-    const query = (req.query.q as string) || (req.query.query as string) || "";
-    const cleanQuery = query.trim();
+    const query = (req.method === 'POST' ? (req.body?.query || req.body?.q) : (req.query.q || req.query.query)) || "";
+    const cleanQuery = String(query).trim();
+    const conversationHistory = normalizeConversationHistory(req.method === 'POST' ? req.body?.history : req.query.history);
+    const hasConversationHistory = conversationHistory.length > 0;
 
     if (!cleanQuery) {
       return res.status(400).json({ error: "Please enter a search query." });
@@ -2433,7 +2489,7 @@ MANDATORY INSTRUCTIONS:
     };
 
     // 0. Instant Time & Live Weather Query Streaming Resolution
-    const timeCheck = resolveTimeAnswer(cleanQuery, req.query.tz as string);
+    const timeCheck = resolveTimeAnswer(cleanQuery, (req.query.tz || req.body?.tz) as string);
     if (timeCheck.isTimeQuery && timeCheck.answer) {
       const combinedAnswer = await enrichTimeAnswerWithWeather(timeCheck);
       safeWrite({ type: "init", intent: "direct_answer", query: cleanQuery });
@@ -2487,8 +2543,8 @@ MANDATORY INSTRUCTIONS:
     const isCurrentInfoRequest = isWorldNewsRequest || /\b(latest|recent|current|news|today|updates?|schemes?|202[5-9])\b/i.test(cleanQuery);
     const detectedIntent = isWorldNewsRequest ? "news_event" : isWebsiteRequest ? "web_request" : isCurrentInfoRequest ? "current_info" : "direct_answer";
 
-    // Instant Cache Replay for fast queries (never cache current info or news)
-    if (!isCurrentInfoRequest && searchResponseCache.has(cacheKey)) {
+    // Instant Cache Replay for fast standalone queries (never cache current info, news, or follow-ups)
+    if (!isCurrentInfoRequest && !hasConversationHistory && searchResponseCache.has(cacheKey)) {
       const cached = searchResponseCache.get(cacheKey)!;
       if (Date.now() - cached.timestamp < 3600000) {
         safeWrite({ type: "init", intent: cached.data.intent, query: cleanQuery });
@@ -2510,7 +2566,7 @@ MANDATORY INSTRUCTIONS:
       if (isAborted) return safeEnd();
 
       const topSnippets = validWebResults.slice(0, 6).map(r => `[${r.siteName}] ${r.title} (${r.url}): ${r.snippet}`).join("\n\n");
-      const prompt = buildSearchPrompt(cleanQuery, detectedIntent, topSnippets);
+      const prompt = buildSearchPrompt(cleanQuery, detectedIntent, topSnippets, conversationHistory);
 
       let fullText = "";
       let aiErrorMsg: string | null = null;
@@ -2613,7 +2669,7 @@ MANDATORY INSTRUCTIONS:
         relatedSearches: []
       };
 
-      if (!isCurrentInfoRequest && fullText) {
+      if (!isCurrentInfoRequest && !hasConversationHistory && fullText) {
         searchResponseCache.set(cacheKey, { data: finalPayload, timestamp: Date.now() });
       }
 
@@ -2630,6 +2686,7 @@ MANDATORY INSTRUCTIONS:
   app.get("/api/search", handleSearchSynthesis);
   app.post("/api/search", handleSearchSynthesis);
   app.get("/api/search/stream", handleSearchStream);
+  app.post("/api/search/stream", handleSearchStream);
 
   // In-memory cache for AI answers to save quota and speed up duplicate queries
   const aiAnswerCache = new Map<string, { answer: string; timestamp: number }>();
