@@ -2148,6 +2148,7 @@ ${conversationBlock ? `${conversationBlock}\n` : `The user asked a direct questi
     ? "The user explicitly asked about OMNI's leadership/creator; answer using the verified platform context above accurately and concisely."
     : "If the user searches for a general person's name (for example, 'Hemanth Kumar' or 'Hemanth'), list the world's well-known and notable public figures sharing that name (such as athletes, actors, filmmakers, scientists, authors, or business leaders). Do NOT assume they are asking about OMNI's founder or CEO unless they explicitly ask for OMNI's founder, CEO, or creator."}
 - Keep the answer concise by default (1-3 paragraphs or bullet points if listing notable people or explaining a process).
+- Use natural, relevant emojis sparingly to make answers friendly and easy to scan (avoid emojis inside code blocks or overly formal/sensitive answers).
 - Do NOT repeat the user's question.
 - Do NOT add unrelated background information, unsolicited suggestions, or filler text.
 - Do NOT add website links or a list of websites unless the user explicitly requested them.

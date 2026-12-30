@@ -165,7 +165,7 @@ export default function SearchHome({
           }}
           enterKeyHint="search"
           aria-label="Search or ask anything"
-          placeholder="Ask OMNI anything..."
+          placeholder="Ask OMNI anything... ✨"
           className="flex-1 min-w-0 bg-transparent border-none focus:ring-0 focus:outline-none font-body text-base text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant py-1.5 resize-none leading-relaxed max-h-28 overflow-y-auto"
           id="search-input"
           autoComplete="off"

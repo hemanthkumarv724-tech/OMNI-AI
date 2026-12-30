@@ -148,7 +148,7 @@ function CodeBlock({
           className="inline-flex items-center gap-1.5 text-xs font-medium text-light-on-surface-variant dark:text-[#D4D4D4] hover:text-light-on-surface dark:hover:text-white transition-colors cursor-pointer"
         >
           {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-          <span>{copied ? "Copied" : "Copy"}</span>
+          <span>{copied ? "Copied ✅" : "Copy"}</span>
         </button>
       </div>
       <div className="p-4 overflow-x-auto">
@@ -742,7 +742,7 @@ export default function SearchResults({
                   : "text-light-on-surface-variant dark:text-[#A3A3A3] hover:text-light-on-surface dark:hover:text-white"
               }`}
             >
-              <Sparkles className={`w-3.5 h-3.5 ${activeTab === "answer" ? "omni-accent-text" : ""}`} />
+              <span aria-hidden="true">✨</span>
               <span>Direct Answer</span>
             </button>
 
@@ -755,7 +755,7 @@ export default function SearchResults({
                   : "text-light-on-surface-variant dark:text-[#A3A3A3] hover:text-light-on-surface dark:hover:text-white"
               }`}
             >
-              <Globe className={`w-3.5 h-3.5 ${activeTab === "web" ? "omni-accent-text" : ""}`} />
+              <span aria-hidden="true">🌐</span>
               <span>Web Results</span>
               {webResults.length > 0 && (
                 <span className="font-mono tabular-nums opacity-75">{webResults.length}</span>
@@ -1071,7 +1071,7 @@ export default function SearchResults({
               <div className="py-16 text-center rounded-2xl border border-dashed border-light-outline-variant dark:border-white/10 bg-white dark:bg-[#141414] p-8 space-y-2">
                 <Globe className="w-7 h-7 text-light-on-surface-variant dark:text-[#8E8E8E] mx-auto mb-2" />
                 <h4 className="text-sm font-semibold text-light-on-surface dark:text-white">
-                  No Web Results Found
+                  No Web Results Found 🔍
                 </h4>
                 <p className="text-xs max-w-sm mx-auto text-light-on-surface-variant dark:text-[#8E8E8E]">
                   No verified websites were returned for &ldquo;{query}&rdquo;.
@@ -1162,7 +1162,7 @@ export default function SearchResults({
                 }
               }}
               enterKeyHint="send"
-              placeholder="Reply to OMNI..."
+              placeholder="Reply to OMNI... 💬"
               aria-label="Ask a follow-up question"
               className="flex-1 min-w-0 bg-transparent border-none text-[15px] outline-none py-2 px-1 resize-none max-h-[120px] overflow-y-auto text-light-on-surface dark:text-white placeholder:text-light-on-surface-variant dark:placeholder:text-[#9E9E9E]"
               id="input-results-editable-search"

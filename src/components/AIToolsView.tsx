@@ -56,11 +56,11 @@ interface InlineToolConfig {
 }
 
 const CATEGORIES: { id: ToolCategoryId; label: string }[] = [
-  { id: "all", label: "All Tools" },
-  { id: "language", label: "Language and Communication" },
-  { id: "vision", label: "Image and Vision" },
-  { id: "documents", label: "Documents and Education" },
-  { id: "productivity", label: "AI Productivity" },
+  { id: "all", label: "✨ All Tools" },
+  { id: "language", label: "🌐 Language and Communication" },
+  { id: "vision", label: "🖼️ Image and Vision" },
+  { id: "documents", label: "📄 Documents and Education" },
+  { id: "productivity", label: "⚡ AI Productivity" },
 ];
 
 const INLINE_TOOL_CONFIGS: Record<InlineToolId, InlineToolConfig> = {

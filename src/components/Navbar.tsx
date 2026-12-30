@@ -22,25 +22,25 @@ interface NavbarProps {
   onOpenVoice?: () => void;
 }
 
-const navItems: Array<{ id: AppView; label: string; icon: React.ComponentType<{ className?: string }> }> = [
-  { id: "home", label: "Home", icon: Home },
-  { id: "ai-tools", label: "AI Tools", icon: Cpu },
-  { id: "ai-mode", label: "AI Mode", icon: Sparkles },
-  { id: "landing", label: "Explore", icon: Compass },
-  { id: "workspace", label: "Workspace", icon: Layers },
-  { id: "world-updates", label: "World Updates", icon: Globe },
-  { id: "folders", label: "Folders", icon: Folder },
-  { id: "saved", label: "Saved Vault", icon: Bookmark },
-  { id: "dashboard", label: "History & Profile", icon: History },
-  { id: "translator", label: "Translator", icon: Globe },
-  { id: "pdf-reader", label: "Document Reader", icon: FileText },
-  { id: "student-assistant", label: "Student Helper", icon: GraduationCap },
-  { id: "image-generator", label: "Image Generator", icon: ImageIcon },
-  { id: "image-editor", label: "Image Editor", icon: Sliders },
-  { id: "cinematic-studio", label: "Cinematic Studio", icon: Film },
-  { id: "downloads", label: "Downloads", icon: Download },
-  { id: "settings", label: "Settings & Themes", icon: Settings },
-  { id: "about", label: "About OMNI", icon: Shield },
+const navItems: Array<{ id: AppView; label: string; emoji: string; icon: React.ComponentType<{ className?: string }> }> = [
+  { id: "home", label: "Home", emoji: "🏠", icon: Home },
+  { id: "ai-tools", label: "AI Tools", emoji: "🛠️", icon: Cpu },
+  { id: "ai-mode", label: "AI Mode", emoji: "✨", icon: Sparkles },
+  { id: "landing", label: "Explore", emoji: "🧭", icon: Compass },
+  { id: "workspace", label: "Workspace", emoji: "🗂️", icon: Layers },
+  { id: "world-updates", label: "World Updates", emoji: "🌍", icon: Globe },
+  { id: "folders", label: "Folders", emoji: "📁", icon: Folder },
+  { id: "saved", label: "Saved Vault", emoji: "🔖", icon: Bookmark },
+  { id: "dashboard", label: "History & Profile", emoji: "🕘", icon: History },
+  { id: "translator", label: "Translator", emoji: "🌐", icon: Globe },
+  { id: "pdf-reader", label: "Document Reader", emoji: "📄", icon: FileText },
+  { id: "student-assistant", label: "Student Helper", emoji: "🎓", icon: GraduationCap },
+  { id: "image-generator", label: "Image Generator", emoji: "🎨", icon: ImageIcon },
+  { id: "image-editor", label: "Image Editor", emoji: "🖌️", icon: Sliders },
+  { id: "cinematic-studio", label: "Cinematic Studio", emoji: "🎬", icon: Film },
+  { id: "downloads", label: "Downloads", emoji: "⬇️", icon: Download },
+  { id: "settings", label: "Settings & Themes", emoji: "⚙️", icon: Settings },
+  { id: "about", label: "About OMNI", emoji: "ℹ️", icon: Shield },
 ];
 
 export default function Navbar({
@@ -191,7 +191,7 @@ export default function Navbar({
                 id="nav-item-ai-tools"
                 className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-light-on-surface dark:text-neutral-100 hover:bg-light-surface-container dark:hover:bg-white/10 text-left transition-colors cursor-pointer"
               >
-                <Cpu className="w-4 h-4 shrink-0" />
+                <span aria-hidden="true" className="text-sm leading-none">🛠️</span>
                 <span>AI Tools</span>
               </button>
 
@@ -206,12 +206,12 @@ export default function Navbar({
               >
                 {theme === "dark" ? (
                   <>
-                    <Sun className="w-4 h-4 shrink-0" />
+                    <span aria-hidden="true" className="text-sm leading-none">☀️</span>
                     <span>Light Mode</span>
                   </>
                 ) : (
                   <>
-                    <Moon className="w-4 h-4 shrink-0" />
+                    <span aria-hidden="true" className="text-sm leading-none">🌙</span>
                     <span>Dark Mode</span>
                   </>
                 )}
@@ -222,7 +222,7 @@ export default function Navbar({
                 onClick={() => goTo("settings")}
                 className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-light-on-surface dark:text-neutral-100 hover:bg-light-surface-container dark:hover:bg-white/10 text-left transition-colors cursor-pointer"
               >
-                <Settings className="w-4 h-4 shrink-0" />
+                <span aria-hidden="true" className="text-sm leading-none">⚙️</span>
                 <span>Settings &amp; Themes</span>
               </button>
 
@@ -231,7 +231,7 @@ export default function Navbar({
                 onClick={() => goTo("about")}
                 className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-light-on-surface dark:text-neutral-100 hover:bg-light-surface-container dark:hover:bg-white/10 text-left transition-colors cursor-pointer"
               >
-                <Shield className="w-4 h-4 shrink-0" />
+                <span aria-hidden="true" className="text-sm leading-none">ℹ️</span>
                 <span>About OMNI</span>
               </button>
 
@@ -246,7 +246,7 @@ export default function Navbar({
                   }}
                   className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-light-on-surface dark:text-white hover:bg-light-surface-container dark:hover:bg-white/10 text-left transition-colors cursor-pointer"
                 >
-                  <LogIn className="w-4 h-4 shrink-0" />
+                  <span aria-hidden="true" className="text-sm leading-none">🔐</span>
                   <span>Sign In</span>
                 </button>
               ) : (
@@ -258,7 +258,7 @@ export default function Navbar({
                   }}
                   className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-light-error dark:text-dark-error hover:bg-light-surface-container dark:hover:bg-white/10 text-left transition-colors cursor-pointer"
                 >
-                  <LogOut className="w-4 h-4 shrink-0" />
+                  <span aria-hidden="true" className="text-sm leading-none">🚪</span>
                   <span>Sign Out</span>
                 </button>
               )}
@@ -323,7 +323,6 @@ export default function Navbar({
             {/* Links */}
             <div className="flex-1 overflow-y-auto px-2.5 py-2 space-y-0.5">
               {navItems.map(item => {
-                const Icon = item.icon;
                 const isActive = activeView === item.id;
                 return (
                   <button
@@ -336,7 +335,9 @@ export default function Navbar({
                         : "text-light-on-surface-variant dark:text-neutral-300 hover:text-light-on-surface dark:hover:text-white hover:bg-light-surface-container-low dark:hover:bg-white/8 font-medium"
                     }`}
                   >
-                    <Icon className="w-4 h-4 shrink-0" />
+                    <span aria-hidden="true" className="text-sm leading-none w-4 text-center shrink-0">
+                      {item.emoji}
+                    </span>
                     <span className="truncate">{item.label}</span>
                   </button>
                 );
@@ -352,12 +353,12 @@ export default function Navbar({
               >
                 {theme === "dark" ? (
                   <>
-                    <Sun className="w-4 h-4 shrink-0" />
+                    <span aria-hidden="true" className="text-sm leading-none">☀️</span>
                     <span>Switch to Light Mode</span>
                   </>
                 ) : (
                   <>
-                    <Moon className="w-4 h-4 shrink-0" />
+                    <span aria-hidden="true" className="text-sm leading-none">🌙</span>
                     <span>Switch to Dark Mode</span>
                   </>
                 )}
@@ -372,7 +373,7 @@ export default function Navbar({
                   }}
                   className="w-full py-2.5 px-3 rounded-xl omni-accent-bg text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
                 >
-                  <LogIn className="w-3.5 h-3.5" />
+                  <span aria-hidden="true">🔐</span>
                   <span>Sign In</span>
                 </button>
               ) : (
@@ -384,7 +385,7 @@ export default function Navbar({
                   }}
                   className="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium text-light-error dark:text-dark-error hover:bg-light-surface-container dark:hover:bg-white/10 text-left transition-colors cursor-pointer"
                 >
-                  <LogOut className="w-4 h-4 shrink-0" />
+                  <span aria-hidden="true" className="text-sm leading-none">🚪</span>
                   <span>Sign Out</span>
                 </button>
               )}
